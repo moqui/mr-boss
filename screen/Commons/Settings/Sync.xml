@@ -26,8 +26,14 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
     <transition name="createAppPassword" method="post">
-        <service-call name="org.moqui.impl.UserServices.create#UserAppPassword" in-map="{name:name, scope:(scope === 'ssh' ? 'ssh' : 'dav')}" out-map="passwordOut"/>
-        <actions><!-- shown once, after the redirect -->
+        <actions>
+            <!-- one for SFTP where the app that mounts the screen has it; one for contacts alone where that app offers it (ScreenMount.js) -->
+            <set field="syncMount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/>
+            <if condition="scope === 'ssh' &amp;&amp; syncMount.hide.syncShell"><message error="true">Files over SFTP are not offered here</message></if>
+            <check-errors/>
+            <set field="asked" from="scope === 'ssh' ? 'ssh' : scope === 'carddav' &amp;&amp; syncMount.words.syncContacts ? 'carddav' : 'dav'"/>
+            <service-call name="org.moqui.impl.UserServices.create#UserAppPassword" in-map="{name:name, scope:asked}" out-map="passwordOut"/>
+            <!-- shown once, after the redirect -->
             <script>if (!ec.message.hasError()) { ec.web.sessionAttributes.newAppPassword = passwordOut.password ?? ''; ec.web.sessionAttributes.newAppPasswordName = name ?? '' }</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
@@ -68,7 +74,14 @@ along with this software (see the LICENSE.md file). If not, see
                     use: ec.l10n.localize('For scripts and file transfer apps')}]
             const L = (text) => ec.l10n.localize(text)
             // SFTP is left out where the app that mounts the screen does (ScreenMount.js), and a phone's steps come first
-            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
+            const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+            shellShown = !mount.hide.syncShell
+            // what the app that mounts the screen says of it: its title, what a password opens there, and a password for contacts alone, which
+            // is offered only where there are words for it
+            syncTitle = mount.words.syncTitle || L('Sync')
+            syncOpens = mount.words.syncOpens || ''
+            syncListed = mount.words.syncListed || ''
+            contactsText = mount.words.syncContacts || ''
             if (!shellShown) addressRows.pop()
             guideKeys = shellShown ? ['Iphone', 'Mac', 'Android', 'Windows', 'Thunderbird', 'Linux'] : ['Iphone', 'Android', 'Mac', 'Windows', 'Thunderbird', 'Linux']
             const projected = (row) => String(row.collectionId || '').startsWith('projected-')
@@ -86,14 +99,18 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <container style="row items-center q-mb-sm">
-            <label type="h5" text="Sync" style="q-my-none"/>
+            <label type="h5" text="${syncTitle}" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="NewAppPasswordDialog" button-text="New app password" icon="sym_o_add" width="480" title="New app password">
                 <label type="p" text="Make one for each phone, computer or app, so that losing one means revoking only its password. You see the password once, when it is made." style="m-muted"/>
+                <label type="p" condition="syncOpens" text="${syncOpens}"/>
                 <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
                 <form-single name="NewAppPassword" transition="createAppPassword" focus-field="name">
                     <field name="name"><default-field title="Device or app"><text-line size="40"/></default-field></field>
-                    <field name="scope"><conditional-field condition="!shellShown"><hidden default-value="dav"/></conditional-field>
+                    <field name="scope"><conditional-field condition="!shellShown &amp;&amp; !contactsText"><hidden default-value="dav"/></conditional-field>
+                        <conditional-field condition="!shellShown" title="For"><radio no-current-selected-key="dav">
+                            <option key="dav" text="Calendars, contacts and files"/>
+                            <option key="carddav" text="${contactsText}"/></radio></conditional-field>
                         <default-field title="For"><radio no-current-selected-key="dav">
                         <option key="dav" text="Calendars, contacts and files (CalDAV, CardDAV, WebDAV)"/>
                         <option key="ssh" text="Files over SFTP"/></radio></default-field></field>
@@ -133,8 +150,9 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/DeviceSync#efmzb -->
             <form-list name="Addresses" list="addressRows" skip-form="true" paginate="false">
                 <field name="what"><default-field title=""><display/></default-field></field>
-                <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>
+                <field name="address"><default-field title="Address"><display style="text-weight-medium m-wrap-anywhere"/></default-field></field>
                 <field name="use"><default-field title=""><display style="m-muted"/></default-field></field>
+                <columns type="mobile"><column><field-ref name="what"/><field-ref name="address"/><field-ref name="use"/></column></columns>
             </form-list>
         </box-body-nopad></container-box>
 
@@ -151,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <column><field-ref name="accessText"/></column>
                 </columns>
             </form-list>
+            <label type="p" condition="syncListed" text="${syncListed}" style="m-muted q-pa-sm q-mb-none"/>
             <section name="NothingSyncs" condition="!syncRows.length"><widgets>
                 <label type="p" text="Nothing to sync yet: no calendar or contact book is yours or shared with you." style="m-muted q-pa-sm q-mb-none"/>
             </widgets></section>
