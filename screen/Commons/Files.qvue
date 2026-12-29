@@ -520,7 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="text-body1 q-mt-sm">{{t('This browser cannot play this file')}}</div>
                     <q-btn unelevated no-caps color="primary" class="q-mt-md" icon="sym_o_download" :label="t('Download')" @click="downloadRow(preview.row)"></q-btn></div>
                 <div v-else-if="preview.kind === 'video'">
-                    <video :key="preview.media.src" :src="preview.media.src" :poster="preview.hasImage ? thumbUrl(preview.row, 1200) : undefined" controls
+                    <video :key="preview.media.src" data-sound="video" :src="preview.media.src" :poster="preview.hasImage ? thumbUrl(preview.row, 1200) : undefined" controls
                         style="max-width:100%;max-height:72vh" @error="playVariant"></video>
                     <div v-if="mediaFacts" class="text-caption m-muted q-mt-xs">{{mediaFacts}}</div></div>
                 <div v-else-if="preview.kind === 'audio'" class="q-my-lg">
@@ -528,7 +528,7 @@ along with this software (see the LICENSE.md file). If not, see
                         role="img" :aria-label="t('Waveform')" class="text-primary" style="width:100%;max-width:640px;height:64px">
                         <rect v-for="(peak, index) in preview.media.peaks" :key="index" :x="index + 0.15" :width="0.7"
                             :y="32 - Math.max(1, peak / 8)" :height="Math.max(2, peak / 4)" fill="currentColor"></rect></svg>
-                    <div><audio :key="preview.media.src" :src="preview.media.src" controls class="q-mt-sm" @error="playVariant"></audio></div>
+                    <div><audio :key="preview.media.src" data-sound="music" :src="preview.media.src" controls class="q-mt-sm" @error="playVariant"></audio></div>
                     <div v-if="mediaFacts" class="text-caption m-muted q-mt-xs">{{mediaFacts}}</div></div>
                 <q-card v-else-if="preview.kind === 'text'" flat bordered class="text-left q-pa-md scroll" style="max-height:72vh">
                     <div class="text-body2" style="white-space:pre-wrap;font-family:ui-monospace,monospace">{{preview.text}}</div>
