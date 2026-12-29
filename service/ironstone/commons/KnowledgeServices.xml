@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
             pageName = pagePath ? pagePath.substring(pagePath.lastIndexOf('/') + 1) : (space.description || wikiSpaceId)
             isNotes = String(wikiSpaceId).startsWith('NOTES_')
             isMyNotes = !!ec.user.userId && wikiSpaceId === 'NOTES_' + ec.user.userId
-            access = {canView: !!rights.canView, canUpdate: !!rights.canUpdate, canAdmin: !!rights.canAdmin, storage: rights.storage || null,
+            access = {canView: !!rights.canView, canUpdate: !!rights.canUpdate, canDelete: !!rights.canDelete, canAdmin: !!rights.canAdmin, storage: rights.storage || null,
                 repositoryId: rights.repositoryId || null, repositoryKind: rights.repositoryKind || null, readOnly: !!rights.readOnly}
         ]]></script></actions>
     </service>
@@ -261,7 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                 parentPath: segments.length > 1 ? segments.slice(0, -1).join('/') : '', spaceDescription: space.description || ref.wikiSpaceId,
                 exists: !!ref.exists, folderPage: !!ref.folderPage, isRoot: !path, isNotes: !!ref.isNotes, isMyNotes: !!ref.isMyNotes,
                 folderSpace: !!ec.resource.script('component://framework/service/org/moqui/resource/WikiPageName.js').isFolderRoot(space.rootPageLocation),
-                canUpdate: !!ref.access.canUpdate,
+                canUpdate: !!ref.access.canUpdate, canDelete: !!ref.access.canDelete,
                 canAdmin: !!ref.access.canAdmin, storage: ref.access.storage, repositoryKind: ref.access.repositoryKind, readOnly: !!ref.access.readOnly,
                 restrictView: row?.restrictView === 'Y', restrictUpdate: row?.restrictUpdate === 'Y',
                 spaceRestrictView: space.restrictView === 'Y', spaceRestrictUpdate: space.restrictUpdate === 'Y',
@@ -1669,7 +1669,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="delete" noun="Attachment">
         <description>Removes a file from a page's attachments (WikiServices.delete#WikiPageAttachment, for a user who may
-            update the page).</description>
+            delete the page).</description>
         <in-parameters>
             <parameter name="wikiPageId" required="true"/>
             <parameter name="filename" required="true"/>
@@ -1792,7 +1792,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="NotesList">
         <description>The user's notes (the notes space of WikiServices.ensure#UserNotesSpace, made on first use) for the Notes
             list (get#WikiSpacePages with the detail): title, snippet, when changed, tags and pin; pinned first, then the most
-            recently changed. text narrows by search#WikiPages in the notes space and by the title and snippet; tag by a tag.
+            recently changed. canCreate is false for an account from outside, which has no notes of its own but what it wrote before: those are
+            listed, and no space is made. text narrows by search#WikiPages in the notes space and by the title and snippet; tag by a tag.
             tagList has every tag of the notes with its count.</description>
         <in-parameters>
             <parameter name="text"/>
@@ -1800,6 +1801,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters>
             <parameter name="wikiSpaceId"/>
+            <parameter name="canCreate" type="Boolean"/>
             <parameter name="noteList" type="List"/>
             <parameter name="tagList" type="List"/>
             <parameter name="totalCount" type="Integer"/>
@@ -1809,9 +1811,15 @@ along with this software (see the LICENSE.md file). If not, see
             tagList = []
             totalCount = 0
             const L = (text) => ec.l10n.localize(text)
-            const space = ec.service.sync().name('org.moqui.resource.WikiServices.ensure#UserNotesSpace').call()
-            if (ec.message.hasError() || !space?.wikiSpaceId) return
-            wikiSpaceId = space.wikiSpaceId
+            canCreate = !ec.user.isOutsideAccount()
+            if (canCreate) {
+                const space = ec.service.sync().name('org.moqui.resource.WikiServices.ensure#UserNotesSpace').call()
+                if (ec.message.hasError() || !space?.wikiSpaceId) return
+                wikiSpaceId = space.wikiSpaceId
+            } else {
+                wikiSpaceId = 'NOTES_' + ec.user.userId
+                if (!ec.entity.find('moqui.resource.wiki.WikiSpace').condition({wikiSpaceId}).disableAuthz().count()) return
+            }
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiSpacePages').parameters({wikiSpaceId: wikiSpaceId, includeDetail: true}).call()
             if (ec.message.hasError()) return
             const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')

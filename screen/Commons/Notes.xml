@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="notes" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#NotesList').parameters({text: text || null, tag: tag || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiSpaceId: out.wikiSpaceId, noteList: out.noteList, tagList: out.tagList,
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiSpaceId: out.wikiSpaceId, canCreate: out.canCreate, noteList: out.noteList, tagList: out.tagList,
                 totalCount: out.totalCount, ...ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').offer()})
         ]]></script></actions>
         <default-response type="none"/>

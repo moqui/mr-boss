@@ -12,14 +12,14 @@ spec({
             <body><div id="app"></div><script src="/libs/vue/vue.global.prod.js"></script>
             <script src="/libs/quasar/quasar.umd.prod.js"></script><script src="/js/MoquiLib.js"></script>
             <script src="/js/WebrootVue.qvt.js"></script><script>
-            window.loads = 0; window.canUpdate = true;
+            window.loads = 0; window.canUpdate = true; window.canDelete = false;
             window.settle = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => Vue.nextTick());
             moqui.notifyMessages = () => {}; moqui.handleAjaxError = () => {};
             moqui.watch = {on: true, follow() {}, state: Vue.reactive({people: []})};
             moqui.request = (url) => {
                 const name = url.split('/').pop();
                 if (name === 'page') { loads++; return Promise.resolve({json: {page: {wikiPageId: 'K1', wikiSpaceId: 'S', pagePath: 'Home', title: 'Home', text: 'Saved ' + loads,
-                    exists: true, canUpdate, wikiType: 'md', tags: [], records: [], links: [], attachments: [], reviews: [], crumbs: [], breadcrumbs: [], children: [], backlinks: [], watchers: [], versionCount: 1, currentVersionName: 'v1'}}}); }
+                    exists: true, canUpdate, canDelete, wikiType: 'md', tags: [], records: [], links: [], attachments: [{filename: 'a.txt'}], reviews: [], crumbs: [], breadcrumbs: [], children: [], backlinks: [], watchers: [], versionCount: 1, currentVersionName: 'v1'}}}); }
                 return Promise.resolve({json: {spaceList: [{wikiSpaceId: 'S', title: 'Space', description: 'Space', value: 'S', label: 'Space'}], recentList: [], pageList: [], childList: []}});
             };
             window.writes = editing => { moqui.watch.state.people = editing === null ? [] : [{entity: 'moqui.resource.wiki.WikiPage', id: 'K1', people: [{editing}]}]; return settle(); };
@@ -144,10 +144,20 @@ feature("nothing takes the page away from who is typing on it, and who may only 
             await writes(true)
             await docStatus("readonly", true)
             out.reader = Object.assign(now(), {note: document.getElementById("boss-knowledge-following").textContent})
+            // who may not write may still delete, in their notes from before
+            const icons = () => { const {page, canEdit, canDelete} = vm.$refs.screen; return [canEdit, canDelete, document.querySelectorAll(".q-btn .q-icon.text-negative, .q-btn.text-negative").length, page.canDelete] }
+            const none = icons()
+            canDelete = true
+            vm.$refs.screen.reloadPage()
+            await settle()
+            await settle()
+            out.deletes = [none, icons()]
+            canDelete = false
             return out
         })
     },
-    then({typing, reader}) {
+    then({typing, reader, deletes}) {
+        assert.deepEqual(deletes, [[false, false, 0, false], [false, true, 1, true]])
         [typing.following, typing.offer] == ["", true]
         [reader.following, reader.shown, reader.note.includes("may write")] == ["on", true, false]
     }
