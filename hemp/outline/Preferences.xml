@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>as much as the server collects, less, or nothing</interaction>
             <response>nothing ends it in every open page and deletes what was sent before</response>
             <link type="designs" ref="story/KeepOwnOffice#aihw5" pin="385f2328"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#ClientTelemetry"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveReports:post"/>
+            <link type="implements" artifact="form:component://webroot/screen/webroot/apps/ReportsOfUse.xml#ClientTelemetry"/>
+            <link type="implements" artifact="transition:component://webroot/screen/webroot/apps/ReportsOfUse.xml#saveReports:post"/>
         </element>
         <element id="eaide" kind="table" label="Keyboard shortcuts">
             <link type="designs" ref="story/KeepOwnOffice#aihw5" pin="385f2328"/>

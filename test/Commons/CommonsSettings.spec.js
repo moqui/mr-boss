@@ -109,7 +109,7 @@ feature("the notification topics are described in the user's language", {
 feature("What one's pages report is chosen up to what the server collects, and is one's own", {
     when() {
         const KEY = "telemetry.client.level"
-        const read = () => JSON.parse(ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/Settings/Preferences/actions", {}, null).output || "{}")
+        const read = () => JSON.parse(ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/Settings/Preferences/actions", {}, null).output || "{}").reportChoice
         const nothing = read()
         return withConf("telemetry/client@level", "error", () => {
             try {
@@ -125,21 +125,20 @@ feature("What one's pages report is chosen up to what the server collects, and i
     },
     then({ nothing, first, above, kept, off, chosen, after }) {
         // a server that collects nothing has nothing to choose
-        nothing.showsReports == false
-        first.showsReports == true
-        first.reportChoice.level == "error"
-        first.reportChoice.levelList.map((row) => row.level).join() == "error,crash,off"
+        nothing.levelList.length == 0
+        first.level == "error"
+        first.levelList.map((row) => row.level).join() == "error,crash,off"
         above.errors != ""
         !kept
         off.errors == ""
         chosen == "off"
-        after.reportChoice.level == "off"
+        after.level == "off"
     },
 })
 
 feature("Preferences shows the keys of the shell and of the apps, saves an override in KEYMAP and resets it", {
     when() {
-        const before = render("Settings/Preferences")
+        const before = withConf("telemetry/client@level", "error", () => render("Settings/Preferences"))
         const saved = post("Settings/Preferences/setKey", { scope: "global", id: "g c", keys: "g x", defaultKeys: "g c" })
         const keymap = ec.user.getPreference("KEYMAP")
         const after = render("Settings/Preferences")
@@ -156,6 +155,8 @@ feature("Preferences shows the keys of the shell and of the apps, saves an overr
         before.output.includes("Contacts")
         // the Calendar box, whose defaults CalendarSettings saves
         before.output.includes("Week starts on")
+        // the framework's box of what one's pages report, shown while the server offers a choice
+        before.output.includes("Reports of errors and use")
         // The static template binds this hidden field and posts the one cached /apps action from every shell, so the
         // prepared value (withStaticData appends each value on a line of its own) is what tells the Material shell apart.
         before.output.includes("appearanceUiPrefix")
