@@ -34,7 +34,9 @@ the reason is shown under the header.
   and keeps it on record. Only members who work for your organizations are named; the others are counted. A member who
   also works, or starts later, for an organization you do not administer is added or ended by an administrator of every
   organization that person works for (with all organizations chosen), one who is limited to no organization, or a holder
-  of `ADMIN_IDENTITY_GLOBAL`.
+  of `ADMIN_IDENTITY_GLOBAL`. A group for people from outside, such as the village's visitors, is given by an instance
+  administrator: type a part of the person's name or address to choose among the accounts of nobody who works here. It is
+  offered for no account of staff and in no invitation. The dialog says what is still checked for a member.
 - **Capabilities**: the permissions granted, each with its kind and whether it is sealed, and the app gates with their
   row rules. **Grant** chooses a registered bundle and the whole bundle, one of its permissions or one of its app gates;
   **Preview** shows the effect, and **Apply** makes the change with a reason. **End** ends a grant the same way.

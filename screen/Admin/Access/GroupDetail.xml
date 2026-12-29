@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
-                    in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
+                    in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected, userGroupId:userGroupId}"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
@@ -116,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Add a member to ${group.description || userGroupId}" disable-condition="!canManage"
                                 disable-message="Needs access management access, which an administrator can grant.">
                             <label type="p" text="The member gets this group's permissions and app gates from the date given. Ending a membership keeps it on record."/>
+                            <section-include name="GroupConditions" location="component://tools/screen/System/Access/GroupDetail.xml"/>
                             <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                             <form-single name="AddMember" extends="component://tools/screen/System/Access/GroupDetail.xml#AddMember" transition="addMember"
                                     map="{userGroupId:userGroupId}" recent-auth="true">
@@ -123,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field title="User">
                                         <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                    parameter-map="{choice:'members'}"/>
+                                                    parameter-map="{choice:'members', userGroupId:userGroupId}"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
