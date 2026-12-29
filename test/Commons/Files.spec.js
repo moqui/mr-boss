@@ -287,6 +287,36 @@ feature("an upload: a new file, then replace (a version with its note), keep bot
     },
 })
 
+feature("the page sends a file in parts: the screen's start, then the webroot's parts, for any user and their own alone", {
+    when() {
+        const parts = (name, parameters) => render("component://webroot/screen/webroot.xml", `qapps/${name}`, { uploadId: "spec-parts", ...parameters }, "post")
+        const part = (text, offset) => parts("uploadPart", { offset, finish: "true", uploadPart: uploadedFile("part", text) })
+        return withConf("resource-facade/upload-parts@min-part-bytes", "4", () => {
+            const start = post("uploadStart", { uploadId: "spec-parts", fileName: "long.txt", relativePath: "Parts/long.txt", totalSize: "11", modifiedDate: "1700000000000",
+                driveId: personalDriveId, path: "Spec folder", conflictPolicy: "replace" })
+            const first = part("hello ", 0)
+            login("joe.developer")
+            const other = { state: parts("uploadState"), part: part("hello world", 0), list: parts("uploadList"),
+                start: post("uploadStart", { uploadId: "spec-parts", fileName: "a.txt", totalSize: "1", driveId: personalDriveId, path: "" }) }
+            login("john.doe")
+            const list = parts("uploadList")
+            const last = part("world", 6)
+            return { start, first, other, list, last, finish: parts("uploadFinish"), folder: get("folder", { driveId: personalDriveId, path: "Spec folder/Parts" }),
+                cancel: parts("uploadCancel") }
+        })
+    },
+    then({ start, first, other, list, last, finish, folder, cancel }) {
+        start.errors == "" && start.json.status == "open" && start.json.receivedSize == 0
+        first.errors == "" && first.json.receivedSize == 6 && first.json.status == "open"
+        other.state.json.found == false && other.part.json.found == false && other.list.json.uploadList.length == 0
+        other.start.errors == "Folder not found"
+        list.json.uploadList.map((row) => [row.uploadId, row.fileName, row.receivedSize, row.modifiedDate].join()) == ["spec-parts,long.txt,6,1700000000000"]
+        last.errors == "" && last.json.status == "finished" && last.json.result.path == "Spec folder/Parts/long.txt"
+        finish.json.result.path == last.json.result.path && cancel.json.status == "finished"
+        names(folder) == ["long.txt"] && row(folder, "long.txt").size == 11
+    },
+})
+
 feature("versions: compare two, restore one as the newest, download a past one", {
     when() {
         const versions = get("versions", { driveId: personalDriveId, path: "Documents/Meeting notes.md" })

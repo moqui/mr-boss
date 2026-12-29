@@ -60,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                 is not saved over what someone else saved meanwhile until the user, who can compare the two, says so</response>
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadStart:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#text:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#compareText:post"/>

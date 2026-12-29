@@ -710,7 +710,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the user's file transcript job: its progress while it waits or runs (with a stop), then Save or Discard once it is
         done, or why it failed -->
     <q-card v-if="transcript.job" flat bordered class="fixed-bottom-right q-mr-md shadow-4 boss-files-transcribing" :class="dark ? 'bg-dark' : 'bg-white'"
-            :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: uploads.length ? '320px' : '48px'}">
+            :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: uploadsShown ? '360px' : '48px'}">
         <div class="row items-center no-wrap q-px-md q-py-sm q-gutter-x-sm">
             <q-icon name="sym_o_speech_to_text" :color="transcript.job.state === 'failed' ? 'negative' : 'primary'" size="20px"></q-icon>
             <div class="col">
@@ -726,27 +726,6 @@ along with this software (see the LICENSE.md file). If not, see
             <q-btn flat round dense size="sm" icon="close" class="boss-files-transcript-discard" :aria-label="transcriptActive ? t('Stop') : t('Discard')"
                     @click="transcriptDiscard"><q-tooltip>{{transcriptActive ? t('Stop') : t('Discard')}}</q-tooltip></q-btn>
         </div>
-    </q-card>
-
-    <!-- the uploads under way and just done -->
-    <q-card v-if="uploads.length" flat bordered class="fixed-bottom-right q-mr-md shadow-4" :class="dark ? 'bg-dark' : 'bg-white'"
-            style="width:320px;max-width:92vw;z-index:2000;bottom:48px">
-        <div class="row items-center no-wrap q-px-md q-py-xs">
-            <div class="col text-subtitle2">{{uploadsTitle}}</div>
-            <q-btn flat round dense size="sm" icon="close" :aria-label="t('Close')" :disable="uploads.some((item) => item.state === 'sending')" @click="uploads = []"></q-btn>
-        </div>
-        <q-separator></q-separator>
-        <q-list dense style="max-height:220px;overflow:auto">
-            <q-item v-for="batch in uploads" :key="batch.id">
-                <q-item-section avatar style="min-width:30px"><q-icon :name="batch.state === 'done' ? 'sym_o_check_circle' : (batch.state === 'failed' ? 'sym_o_error' : 'sym_o_upload')"
-                        :color="batch.state === 'done' ? 'positive' : (batch.state === 'failed' ? 'negative' : 'primary')" size="20px"></q-icon></q-item-section>
-                <q-item-section>
-                    <q-item-label class="ellipsis">{{batch.label}}</q-item-label>
-                    <q-linear-progress v-if="batch.state === 'sending'" :value="batch.total ? batch.loaded / batch.total : 0" rounded size="5px" class="q-mt-xs"></q-linear-progress>
-                    <q-item-label v-else caption class="ellipsis">{{batch.message}}</q-item-label>
-                </q-item-section>
-            </q-item>
-        </q-list>
     </q-card>
 </div></template>
 
@@ -787,7 +766,7 @@ module.exports = {
             diff: { open: false, title: '', html: '', loading: false },
             // the picture being marked up, shown once no dialog is over the page
             markup: { row: null, driveId: null, src: '', shown: false, busy: false }, converting: false,
-            uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
+            picked: null, pickedFolder: null,
             // a file's transcript: the user's job (transcriptStatus: state, progress, fileName, message), its poll, and the save
             // dialog's source (the job's id: its document stays on the server)
             transcript: { job: null, open: false, source: {}, timer: null, polls: 0 }
@@ -969,10 +948,8 @@ module.exports = {
             const count = this.conflicts.list.length;
             return count === 1 ? t('One file of this upload has the name of a file in the folder.') : count + ' ' + t('files of this upload have the names of files in the folder.');
         },
-        uploadsTitle() {
-            const sending = this.uploads.filter((item) => item.state === 'sending').length;
-            return sending ? t('Uploading') + '…' : t('Uploads');
-        },
+        // the card of the files being sent (WebrootUploads.js) is where this page's own would be
+        uploadsShown() { return !!(moqui.uploads && moqui.uploads.state.items.length); },
         hiddenText() { return this.hiddenCount + ' ' + t('more records are not listed: search to find them'); },
         emptyState() {
             if (this.typeFilter !== 'all' && this.rows.length) return { icon: 'sym_o_filter_alt_off', text: t('Nothing of this type here') };
@@ -2025,55 +2002,17 @@ module.exports = {
             this.conflicts.resolve = null;
             if (resolve) resolve(policy);
         },
-        // answers, once the server has, whether every file is kept
+        // Send files in parts, which go on under other screens (moqui.uploads); answers, once none is under way, whether every one is
+        // kept.
         sendUpload(driveId, path, entries, policy, note) {
-            let answer;
-            const answered = new Promise((resolve) => { answer = resolve; });
-            const form = new FormData();
-            form.append('driveId', driveId);
-            form.append('path', path || '');
-            form.append('conflictPolicy', policy);
-            if (note) form.append('versionNote', note);
-            const folderUpload = entries.some((entry) => String(entry.relativePath || '').includes('/'));
-            entries.forEach((entry) => {
-                form.append('contentFile', entry.file, entry.file.name);
-                if (folderUpload) form.append('relativePath', entry.relativePath || entry.file.name);
-            });
-            if (moqui.sessionToken) form.append('moquiSessionToken', moqui.sessionToken);
-            const total = entries.reduce((sum, entry) => sum + (entry.file.size || 0), 0);
-            this.uploads.unshift({ id: ++this.uploadSeq, label: entries.length === 1 ? entries[0].file.name : entries.length + ' ' + t('files'), total, loaded: 0,
-                state: 'sending', message: '' });
-            // the tracked row (reactive), changed as the upload goes
-            const batch = this.uploads[0];
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', this.url('upload'));
-            xhr.setRequestHeader('Accept', 'application/json');
-            if (moqui.sessionToken) xhr.setRequestHeader('X-CSRF-Token', moqui.sessionToken);
-            // the page's own save, not one made elsewhere
-            Object.entries((moqui.tabHeaders && moqui.tabHeaders()) || {}).forEach(([name, value]) => xhr.setRequestHeader(name, value));
-            xhr.upload.onprogress = (event) => { if (event.lengthComputable) { batch.loaded = event.loaded; batch.total = event.total; } };
-            xhr.onload = () => {
-                let json = {};
-                try { json = JSON.parse(xhr.responseText || '{}'); } catch (err) { json = {}; }
-                const token = xhr.getResponseHeader('X-CSRF-Token');
-                if (token && moqui.onSessionToken) moqui.onSessionToken(token);
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    batch.state = 'done';
-                    batch.message = ((json.messageInfos || [])[0] || {}).message || t('Uploaded');
-                    moqui.notifyMessages(json.messageInfos, json.errors);
-                } else {
-                    batch.state = 'failed';
-                    batch.message = json.errors || t('The upload failed');
-                    moqui.notifyMessages(null, batch.message);
-                }
-                if (this.driveId === driveId && this.path === path) this.loadMain();
+            const isHere = () => this.driveId === driveId && this.path === path;
+            return moqui.uploads.add({ url: this.url('uploadStart'), files: entries, target: 'drive ' + driveId + ' ' + (path || ''),
+                params: Object.assign({ driveId, path: path || '', conflictPolicy: policy }, note ? { versionNote: note } : {}) }).then((answer) => {
+                if (this.isGone) return answer.isWhole;
+                if (isHere()) this.loadMain();
                 this.loadRail();
-                setTimeout(() => { this.uploads = this.uploads.filter((item) => item !== batch || item.state === 'sending'); }, 8000);
-                answer(batch.state === 'done' && (json.uploadedList || []).every((row) => row.outcome !== 'failed'));
-            };
-            xhr.onerror = () => { batch.state = 'failed'; batch.message = t('The upload failed: no connection'); answer(false); };
-            xhr.send(form);
-            return answered;
+                return answer.isWhole;
+            });
         },
         // rows dragged onto a folder of the list move into it
         onRowDragStart(row, event) {
@@ -2237,10 +2176,17 @@ module.exports = {
         if (!this.subActive) this.loadFirst();
         setTimeout(() => this.measure(), 300);
         this.transcriptResume();
+        // each file that is there now, also one that went on after the page was loaded anew
+        const refresh = moqui.debounce(() => { if (!this.isGone) this.loadMain(); }, 700);
+        if (moqui.uploads) this.unwatchUploads = moqui.uploads.watch(({ result }) => {
+            if (result && result.driveId === this.driveId && (!this.path || String(result.path).startsWith(this.path + '/'))) refresh();
+        });
     },
     beforeUnmount() {
+        if (this.unwatchUploads) this.unwatchUploads();
         // the job goes on on the server; the page asks for it again when it opens
         this.transcriptGone = true;
+        this.isGone = true;
         clearTimeout(this.transcript.timer);
         if (moqui.unregisterScreenForm) moqui.unregisterScreenForm(this);
         window.removeEventListener('resize', this.onResize);
