@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="PageRef" allow-remote="false">
         <description>A page by wikiPageId, or by its space and exact path (an old path of a moved page finds the page at its
             new place), with what the user may do (WikiServices.get#WikiPageAccess) checked against need: view (a page the user
-            may not view is "Page not found"), update or admin (an administrator of the space, or the ADMIN group). A page that
+            may not view is "Page not found"), update, delete (also a page of notes that take nothing new) or admin (an administrator of the space, or the ADMIN group). A page that
             has no file yet (a link to a page not made) is found with exists false; access is then the space's. A folder page
             (folderPage, a folder of a space kept in a folder) exists when its folder does; its pageReference is its README.md.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
-            <parameter name="need" default-value="view"><description>view, update or admin</description></parameter>
+            <parameter name="need" default-value="view"><description>view, update, delete or admin</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="found" type="Boolean"/>
@@ -88,7 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
                 return notFound()
             }
             if (need === 'admin' && !rights.canAdmin) { ec.message.addError(L('Only an administrator of this space may do that')); return }
-            if (need === 'update' && !rights.canUpdate) {
+            // a page is deleted also where nothing new comes in: the notes of somebody who is from outside now
+            if ((need === 'update' && !rights.canUpdate) || (need === 'delete' && !rights.canDelete)) {
                 ec.message.addError(rights.readOnly ? L('This space is a read-only mirror') : L('You may not change this page'))
                 return
             }
@@ -1112,7 +1113,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="delete" noun="Page">
-        <description>Deletes a page the user may update (WikiServices.delete#WikiPage, deleteAttachments) with its files,
+        <description>Deletes a page the user may delete (WikiServices.delete#WikiPage, deleteAttachments) with its files,
             history, tags, links and reviews, and Mantle's joins to it (its SECA: the comments' WikiPageCommunicationEvent rows,
             the linked tasks and requests, the followers; the comments themselves stay); a page with pages under it, or the
             home page of a space, is not deleted. A page record with no file goes too.</description>
@@ -1122,7 +1123,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="parentPath"/>
         </out-parameters>
         <actions><script><![CDATA[
-            const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'update'}).call()
+            const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'delete'}).call()
             if (ec.message.hasError() || !ref?.found) return
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.delete#WikiPage').parameters({wikiPageId: wikiPageId, deleteAttachments: true}).call()
             if (ec.message.hasError()) return

@@ -398,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const access = ec.service.sync().name(`${FILES}.get#DriveAccess`).parameter('driveId', driveId).call()
                 if (!access.drive || access.level < 1) { ec.message.addError(L('Drive not found')); return }
                 const records = access.drive.driveKindEnumId === 'RdkRecords'
-                drive = Object.assign({}, access.drive, {canWrite: !records && access.canWrite})
+                drive = Object.assign({}, access.drive, {canWrite: !records && access.canWrite, canTrash: !records && access.canTrash})
                 const listed = Array.from(ec.service.sync().name(`${FILES}.list#Trash`).parameter('driveId', driveId).call().trashList || [])
                 const recordTrash = records ? ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js') : null
                 // a records drive's trash rows in one read, and each record's info, content type and change check once for
@@ -424,7 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
                         } finally { ec.message.clearErrors(); ec.message.popErrors() }
                     }
                     rows.push(Object.assign({}, row, {driveId, driveName: access.drive.driveName, modified: row.trashedDate,
-                        trashedByName: nameOf(row.trashedByUserId), canRestore: records || access.canWrite}))
+                        trashedByName: nameOf(row.trashedByUserId), canRestore: records || access.canTrash}))
                 }
             } else { ec.message.addError(`Unknown view ${view}`); return }
             if (ec.message.hasError()) return
