@@ -575,6 +575,13 @@ along with this software (see the LICENSE.md file). If not, see
                                     <section name="WhereRead" condition="!canEdit"><widgets>
                                         <label type="p" text="${event.location || 'No place set'}" style="text-body2"/>
                                     </widgets></section>
+                                    <!-- Mantle's event adapter, in an app that has a word for it (ScreenMount.js): it reads the event's own location, so
+                                        what is typed below shows once it is saved -->
+                                    <section name="WhereMap" condition="mount.words.eventMap &amp;&amp; event.location"><widgets>
+                                        <dynamic-dialog id="LocalMapDialog" button-text="${mount.words.eventMap}" icon="sym_o_map" title="${event.name}" width="760"
+                                                transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'event', recordKey: JSON.stringify({workEffortId}),
+                                                dialogId: mapDialogId}"/>
+                                    </widgets></section>
                                     <section name="RoomsList" condition="roomRows.length || equipmentRows.length"><widgets>
                                         <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-list name="EventRooms" list="roomRows" skip-form="true" skip-header="true" paginate="false">
