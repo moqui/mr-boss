@@ -468,7 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets><container-box type="warning"><box-header title="Recovery code for ${shownCode.username}"/><box-body>
                         <label type="p" text="Give it to the person now, in the conversation in which you verified them. They sign in with their password, choose that they lost their second factor, and enter it before ${codeExpiresText}. It sets up one new app and is shown only now."/>
                         <section name="RecoveryCode" ai-opt-out="true"><widgets><render-mode>
-                            <text type="qvt"><![CDATA[<q-input class="m-recovery-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(shownCode.recoveryCode)}" aria-label="Recovery code" input-class="text-h6" style="max-width: 24em"></q-input>]]></text>
+                            <text type="qvt"><![CDATA[<q-input class="m-recovery-code m-shown-once" readonly outlined dense model-value="${WebUtilities.encodeHtml(shownCode.recoveryCode)}" aria-label="Recovery code" input-class="text-h6" style="max-width: 24em"></q-input>]]></text>
                             <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(shownCode.recoveryCode)}</strong></p>]]></text>
                             <text type="tui">${JSON.stringify({t: 'text', text: shownCode.recoveryCode})}</text>
                         </render-mode></widgets></section>
