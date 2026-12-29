@@ -124,6 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
             organizationZoneText = screenMount.word('organizationZone', ec.l10n.localize("My organization's time zone"))
             organizationZoneHelp = screenMount.word('organizationZoneHelp',
                 ec.l10n.localize("A second hour column in the day and week views; your organization's zone shows only when it is not yours"))
+            timeZoneText = screenMount.word('timeZonePlace',
+                ec.l10n.localize("Your time zone is on your Account; the calendar shows every time in it, and an event that is local to another zone (its room's, its organizer's) its time there too."))
             reportLevels = Array.from(reportChoice.levelList || [])
             showsReports = reportLevels.length > 0
             reportsTiming = !!reportChoice.tracing
@@ -196,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="saveButton"/>
                         </field-layout>
                     </form-single>
-                    <label type="p" text="Your time zone is on your Account; the calendar shows every time in it, and an event that is local to another zone (its room's, its organizer's) its time there too." style="text-caption m-muted q-mb-none q-mt-sm"/>
+                    <label type="p" text="${timeZoneText}" style="text-caption m-muted q-mb-none q-mt-sm"/>
                 </box-body></container-box>
                 <container-box condition="!hidesMail"><box-header title="Mail"/><box-body>
                     <!-- hemp: mr-boss:outline/Preferences#eqgk5 -->
