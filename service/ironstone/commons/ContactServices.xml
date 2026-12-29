@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             isSalesEditor = false; canEditIdentity = false
             isContactAdmin = !!userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')
             const found = ec.entity.find('mantle.party.PartyDetail').condition('partyId', partyId).one()
-            // nor a person who is only an applicant, but to who recruits them
+            // nor a person who is only an applicant, but to who recruits them, nor at work who is here by a household alone
             const reach = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js')
             const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
             if (home.isHome()) {
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ? '${name} was merged or deleted' : need === 'delete' ? 'You may not delete ${name}' : 'You may not change ${name}', '', {name: home.refOf(partyId)}))
                 return
             }
-            if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId) && reach.withoutApplicants([found]).length) {
+            if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId) && reach.reached([found]).length) {
                 visible = true
                 party = found.getMap()
                 isPersonal = !!found.privateOwnerUserId
@@ -326,8 +326,8 @@ along with this software (see the LICENSE.md file). If not, see
             } else if (scope === 'all' || scope === 'directory') {
                 // the directory is the parties with a role (customer, supplier, employee, contact, account, ...); a personal contact has none
                 const found = findParties(scope === 'directory' ? {personalContacts: 'exclude', hasRole: true} : {hasRole: true})
-                // those the user reaches, so nobody who is here by a household alone
-                ids = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').visibleParties(found.ids)
+                // at work nobody who is here by a household alone
+                ids = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').reached(found.ids)
                 total = found.count - (found.ids.length - ids.length)
             } else if (scope === 'mine') {
                 ids = mine()
