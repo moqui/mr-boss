@@ -25,7 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>People the user may reach (search#Users) who have an active vault key, by name or username, as options
             {value (userId), label}; with recoveryHolders, only those who also hold VAULT_RECOVERY through a group, to split a
             recovery key to (the server refuses any other holder again), and only for a caller who holds VAULT_RECOVERY, who
-            alone makes one: anyone else gets none, so who holds it is not told.</description>
+            alone makes one: anyone else gets none, so who holds it is not told. In a household's request not its guests, who
+            have no page there to open a vault.</description>
         <in-parameters>
             <parameter name="term"/>
             <parameter name="recoveryHolders" type="Boolean" default="false"/>
@@ -33,10 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             optionList = []
-            if (ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js').refused()) return
+            const vaults = ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js')
+            if (vaults.refused()) return
             if (recoveryHolders && !ec.user.hasPermission('VAULT_RECOVERY')) return
             const found = ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: term || '', limit: 50}).call()
-            const users = Array.from(found?.userList || []).filter((user) => user.id !== ec.user.userId)
+            const others = Array.from(found?.userList || []).filter((user) => user.id !== ec.user.userId)
+            const guests = vaults.guestsOf(others.map((user) => user.id))
+            const users = others.filter((user) => !guests.has(user.id))
             const ids = users.map((user) => user.id)
             let keyed = new Set()
             let holders = null

@@ -44,6 +44,18 @@ function knownElsewhere(userIds) {
     const known = new Set([...atHome, ...atWork])
     return accounts.filter(account => known.has(account.partyId)).map(account => account.userId)
 }
+// Of these users the guests of the household in use, whom a vault is not shared with there: they have no vault page in it
+function guestsOf(userIds) {
+    if (!userIds.length || !households.mode()?.householdPartyId) return new Set()
+    const {householdPartyId} = households.mode()
+    const accounts = ec.entity.find("moqui.security.UserAccount").condition("userId", "in", userIds).disableAuthz().list()
+    const isGuest = ({partyId}) => households.membershipOf(householdPartyId, partyId)?.memberKindEnumId === "HmkGuest"
+    return new Set(
+        Array.from(accounts)
+            .filter(isGuest)
+            .map(account => account.userId)
+    )
+}
 // What the terminal says in the place of the page, whose keys never reach the server
 const tuiText = (id, text) => {
     const {vaultNote} = ec.resource.script("component://framework/service/org/moqui/ui/ScreenMount.js").state().words
@@ -51,4 +63,4 @@ const tuiText = (id, text) => {
     return lines.map((line, i) => ({t: "text", id: id + (i || ""), text: line}))
 }
 
-;({isHome, mayUse, offText, refused, knownElsewhere, tuiText})
+;({isHome, mayUse, offText, refused, knownElsewhere, guestsOf, tuiText})
