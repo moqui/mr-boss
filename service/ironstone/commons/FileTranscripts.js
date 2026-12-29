@@ -56,7 +56,7 @@ function plain(reasonCode, subject) {
         case "noSummary":
             return L("No model is set up to make a summary.")
         case "summaryNotLocal":
-            return L("The summary would be made outside this organization's own servers: confirm it in the dialog first.")
+            return L("The summary would be made outside this server: confirm it in the dialog first.")
         default:
             return null
     }

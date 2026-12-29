@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- IronStone's cards on the Comms settings index: Calls, and the reading defaults and keys in Commons Preferences. -->
+<!-- IronStone's cards on the Comms settings index: Calls, and the reading defaults and keys in Preferences. -->
 <!-- hemp: mr-boss:outline/CommsInBoss -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <actions-extend when="after"><script><![CDATA[
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="../Calls" text="Calls" icon="sym_o_call"/>
         </box-body></container-box></row-col>
         <row-col md="4" sm="6"><container-box><box-header title="Reading and keys"/><box-body>
-            <label type="p" text="Where the reading pane goes, marking mail read, undo send, pictures in mail, and the keyboard shortcuts are in Commons Preferences." style="m-muted"/>
+            <label type="p" text="Where the reading pane goes, marking mail read, undo send, pictures in mail, and the keyboard shortcuts are in Preferences." style="m-muted"/>
             <container style="row q-gutter-sm">
                 <link url="//Commons/Settings/Preferences" text="Preferences" icon="sym_o_tune" condition="commonsSettings"/>
                 <link url="${preferencesUrl}" url-type="plain" text="Preferences" icon="sym_o_tune" condition="preferencesUrl"/>
