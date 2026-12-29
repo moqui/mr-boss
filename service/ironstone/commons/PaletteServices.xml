@@ -589,12 +589,14 @@ along with this software (see the LICENSE.md file). If not, see
             const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             // Same IdLookup pattern as Records, even when the shell asks only for Pages.
             const byId = idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())
-            const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4), retrieval: byId ? 'lexical' : 'hybrid'}).call() || {}
+            const homeSearch = ec.resource.script('component://mr-mantle/service/mantle/search/HomeSearch.js')
+            const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4),
+                retrieval: byId ? 'lexical' : 'hybrid', wikiSpaceIdList: homeSearch.pageSpaces()}).call() || {}
             const mine = ec.user.userId ? 'NOTES_' + ec.user.userId : null
             const isHome = appPaths.inHousehold()
             const homeHits = ec.resource.script('component://mr-boss/service/ironstone/commons/HomeHits.js')
             const pages = Array.from(out.pageList || [])
-            const spaceIds = ec.resource.script('component://mr-mantle/service/mantle/search/HomeSearch.js').spaces(pages.map((page) => page.wikiSpaceId))
+            const spaceIds = homeSearch.spaces(pages.map((page) => page.wikiSpaceId))
             for (const page of pages) {
                 if (rows.length >= (limit || 5)) break
                 if (!spaceIds.includes(page.wikiSpaceId)) continue

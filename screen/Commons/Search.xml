@@ -77,8 +77,10 @@ along with this software (see the LICENSE.md file). If not, see
             if (q && !entityType && pageIndexNum === 0) {
                 ec.message.pushErrors()
                 try {
-                    const found = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: q, limit: 24}).call()
-                    const files = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js').found(Array.from(found.fileList || []))
+                    const homeFiles = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js')
+                    const found = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: q, limit: 24,
+                        excludeLocationPrefixList: homeFiles.placesApart()}).call()
+                    const files = homeFiles.found(Array.from(found.fileList || []))
                     if (!ec.message.hasError()) fileHits = files.slice(0, 8).map((row) => Object.assign({}, row,
                         {placeText: [row.driveName, row.folderPath].filter((part) => part).join(' / '),
                             url: appPaths.path('files', {drive: row.driveId, path: row.isDirectory ? row.path : (row.folderPath || ''), file: row.isDirectory ? '' : row.path, q: ''})}))

@@ -325,6 +325,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="modifiedPeriod"/>
             <parameter name="modifiedByUserId"/>
             <parameter name="limit" type="Integer" default="100"/>
+            <parameter name="excludeLocationPrefixList" type="List"><description>Of a search: the places left out before the limit
+                (FileServices.find#Resources)</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="fileList" type="List"/>
@@ -385,7 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                 rows = Array.from(found.resultList || []).map((row) => Object.assign({}, row))
             } else if (view === 'search') {
                 const parameters = {limit: limit || 100, text: text || null, fileType: fileType || null, modifiedPeriod: modifiedPeriod || null,
-                    modifiedByUserId: modifiedByUserId || null}
+                    modifiedByUserId: modifiedByUserId || null, excludeLocationPrefixList}
                 if (driveId) { parameters.driveId = driveId; parameters.path = path || null }
                 const found = ec.service.sync().name(`${FILES}.find#Resources`).parameters(parameters).call()
                 if (ec.message.hasError()) return
@@ -909,10 +911,11 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/><parameter name="moreUrl"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
-            const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: text, limit: (limit || 5) * 3}).call()
+            const {found, placesApart} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js')
+            const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: text, limit: (limit || 5) * 3,
+                excludeLocationPrefixList: placesApart()}).call()
             if (ec.message.hasError()) return
             const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
-            const {found} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js')
             for (const row of found(Array.from(out.fileList || [])).slice(0, limit || 5)) {
                 rows.push({title: row.name, subtitle: [row.driveName, row.folderPath].filter((part) => part).join(' · '), icon: row.icon,
                     url: appPaths.path('files', {drive: row.driveId, path: row.isDirectory ? row.path : row.folderPath, file: row.isDirectory ? null : row.path})})
