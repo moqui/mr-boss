@@ -710,7 +710,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the user's file transcript job: its progress while it waits or runs (with a stop), then Save or Discard once it is
         done, or why it failed -->
     <q-card v-if="transcript.job" flat bordered class="fixed-bottom-right q-mr-md shadow-4 boss-files-transcribing" :class="dark ? 'bg-dark' : 'bg-white'"
-            :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: uploadsShown ? '360px' : '48px'}">
+            :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: 'calc(var(--m-foot, 0px) + ' + (uploadsShown ? '360px' : '48px') + ')'}">
         <div class="row items-center no-wrap q-px-md q-py-sm q-gutter-x-sm">
             <q-icon name="sym_o_speech_to_text" :color="transcript.job.state === 'failed' ? 'negative' : 'primary'" size="20px"></q-icon>
             <div class="col">

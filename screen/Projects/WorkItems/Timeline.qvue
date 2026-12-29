@@ -529,7 +529,7 @@ module.exports = {
         headH() { return this.mode === 'items' ? 84 : 44; },
         gridW() { return this.phone ? 150 : (this.wide ? 380 : 260); },
         showDates() { return this.wide && this.mode !== 'portfolio'; },
-        scrollHeight() { return this.inProject ? 'calc(100vh - 290px)' : 'calc(100vh - 210px)'; },
+        scrollHeight() { return this.inProject ? 'calc(100vh - var(--m-foot, 0px) - 290px)' : 'calc(100vh - var(--m-foot, 0px) - 210px)'; },
         planItems() { return (this.timeline && this.timeline.planItemList) || []; },
         // the days drawn: the rows' and plan items' dates and today, a little before and after, whole months
         range() {
