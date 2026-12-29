@@ -1078,6 +1078,8 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="calendarIds" type="Object"/>
+            <parameter name="onlyHere" type="Boolean"><description>Without the events of an organization that the request is not of
+                (mr-mantle WorkScope.js eventsHere): in a household's request those of a business or of another household</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="resultList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -1117,7 +1119,8 @@ along with this software (see the LICENSE.md file). If not, see
                             .call()?.canView
                 } catch (err) { return false } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
-            const rows = Array.from(eventRows.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids))).list())
+            const found = Array.from(eventRows.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids))).list())
+            const rows = (onlyHere ? ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js').eventsHere(found, partyId) : found)
                     .filter(opens)
             const recurring = new Set(Array.from(eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids)))
                     .selectField('workEffortId').list()).map((row) => row.workEffortId))

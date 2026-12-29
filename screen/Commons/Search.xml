@@ -14,12 +14,16 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- hemp: mr-boss:outline/SearchEverything -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Search" default-menu-include="false">
+        default-menu-title="Search" default-menu-include="false" menu-image="sym_o_search" menu-image-type="icon">
     <!-- One search box over the authorized Mantle documents (mantle.search.UniversalSearchServices.search#Universal), and the
         files of the drives the user may open by name, tag and the text in them (PDFs, spreadsheets and text files:
         ironstone.commons.DriveServices.find#FileRows over FileServices.find#Resources) on the first page, without a type filter.
         Each hit opens its record's screen in an app (ironstone.commons.PaletteServices.get#SearchResultLink, as the palette's
-        Records), or is its title alone where no app has one. -->
+        Records), or is its title alone where no app has one.
+
+        IronStone HOME mounts it in Today. What is found in a household is said by the services (mr-mantle HomeSearch.js); here
+        a hit then has a home's words for what it is in place of its type, id, fields and marked words, and the app that
+        mounts it says which types there are to choose, in its words (ScreenMount.js: searchSyntax, and a word for each type). -->
 
     <parameter name="q"/><parameter name="entityType"/><parameter name="mode"/><parameter name="pageIndex"/>
 
@@ -32,9 +36,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="suggestOut"
                     in-map="{q:term, mode:'autocomplete', limit:10, highlight:false, linkSet:searchLinkSets}"/>
             <!-- a task the user may not name is no suggestion, as it is no hit (get#SearchResultLink) -->
-            <script>ec.web.sendJsonResponse(Array.from(suggestOut.results || []).filter((result) => !ec.service.sync()
-                    .name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call()?.hidden)
-                    .map((result) => ({value: result.title, label: result.entityTypeName + ': ' + result.title})))</script>
+            <script>ec.web.sendJsonResponse(Array.from(suggestOut.results || [])
+                    .map((result) => ({result, link: ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}}))
+                    .filter(({link}) => !link.hidden)
+                    .map(({result, link}) => ({value: result.title, label: (link.kindText || result.entityTypeName) + ': ' + result.title})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -43,31 +48,48 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="pageSize" from="20"/>
         <set field="pageIndexNum" from="parseInt(pageIndex || '0', 10) || 0"/>
         <set field="capabilities" from="ec.search.isAvailable() ? ec.search.capabilities() : []"/>
+        <set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')"/>
+        <set field="hide" from="mount.state().hide"/>
+        <set field="appPaths" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')"/>
+        <set field="isHome" from="appPaths.inHousehold()"/>
+        <entity-find entity-name="moqui.entity.document.DataDocument" list="documentList" cache="true">
+            <econdition field-name="indexName" from="searchIndexName"/><order-by field-name="documentName"/>
+        </entity-find>
         <if condition="q || entityType">
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="searchOut"
                     in-map="{q:q, entityType:entityType, mode:(mode || 'lexical'), offset:pageIndexNum * pageSize, limit:pageSize,
-                        facets:['entityType', 'category'], linkSet:searchLinkSets}"/>
+                        facets:(isHome ? ['entityType'] : ['entityType', 'category']), highlight:!isHome, linkSet:searchLinkSets}"/>
         </if>
         <script><![CDATA[
             results = searchOut ? searchOut.results : []
             total = searchOut ? searchOut.total : 0
             typeFacets = searchOut && searchOut.facetCounts ? (searchOut.facetCounts.entityType || []) : []
+            typeOptions = Array.from(documentList).map((row) => ({value: row.dataDocumentId, label: row.documentName}))
+            if (isHome) {
+                const {TYPES} = ec.resource.script('component://mr-mantle/service/mantle/search/HomeSearch.js')
+                const inWords = (rows) => mount.named(rows, 'value', 'label').map((row) => ({...row, label: ec.l10n.localize(row.label)}))
+                typeOptions = inWords(typeOptions.filter((row) => TYPES.includes(row.value)))
+                typeFacets = inWords(typeFacets)
+            }
             categoryFacets = searchOut && searchOut.facetCounts ? (searchOut.facetCounts.category || []) : []
             // the files whose name, tags or text match, on the first page of results for any type
             fileHits = []
             if (q && !entityType && pageIndexNum === 0) {
                 ec.message.pushErrors()
                 try {
-                    const found = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: q, limit: 8}).call()
-                    if (!ec.message.hasError()) fileHits = Array.from(found.fileList || []).slice(0, 8).map((row) => Object.assign({}, row,
+                    const found = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: q, limit: 24}).call()
+                    const files = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js').found(Array.from(found.fileList || []))
+                    if (!ec.message.hasError()) fileHits = files.slice(0, 8).map((row) => Object.assign({}, row,
                         {placeText: [row.driveName, row.folderPath].filter((part) => part).join(' / '),
-                            fileParameters: {drive: row.driveId, path: row.isDirectory ? row.path : (row.folderPath || ''), file: row.isDirectory ? '' : row.path, q: ''}}))
+                            url: appPaths.path('files', {drive: row.driveId, path: row.isDirectory ? row.path : (row.folderPath || ''), file: row.isDirectory ? '' : row.path, q: ''})}))
                 } catch (err) {
                     ec.logger.warn(`Commons search: the files were not searched: ${err}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
+            allFilesUrl = fileHits.length ? appPaths.path('files', {q}) : null
             hasPrevious = pageIndexNum > 0
-            hasNext = (pageIndexNum + 1) * pageSize < total
+            // a total that counts the page alone ('gte') says nothing of the next, which a full page may have
+            hasNext = (pageIndexNum + 1) * pageSize < total || (searchOut?.totalRelation === 'gte' && results.length >= pageSize)
             modeOptions = [{key: 'lexical', text: ec.l10n.localize('Words')}].concat(capabilities.includes('hybrid') ? [{key: 'hybrid', text: ec.l10n.localize('Words and meaning')}] : [])
                     .concat(capabilities.includes('semantic') ? [{key: 'semantic', text: ec.l10n.localize('Meaning')}] : [])
 
@@ -85,6 +107,8 @@ along with this software (see the LICENSE.md file). If not, see
             results = Array.from(results).filter((result) => {
                 const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
                 result.url = link.url || null
+                result.kindText = link.kindText || null
+                result.homeText = link.detailText || null
                 if (link.hidden) {
                     hiddenTasks++
                     if (result.category != null) hiddenCategories[result.category] = (hiddenCategories[result.category] || 0) + 1
@@ -103,6 +127,10 @@ along with this software (see the LICENSE.md file). If not, see
             // more contacts' staff notes matched the words than the party results took in
             noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
             for (const result of results) {
+                if (isHome) {
+                    Object.assign(result, {entityTypeName: result.kindText, code: null, category: null, subtitle: null, detailText: result.homeText, snippetHtml: ''})
+                    continue
+                }
                 const shown = result.attributes || {}
                 result.detailText = (details[result.entityType] || []).filter((name) => shown[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(shown[name], 'dd MMM yyyy') : String(shown[name]))
@@ -117,15 +145,14 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <!-- hemp: mr-boss:outline/SearchEverything#evp1n -->
         <form-single name="UniversalSearch" transition="." focus-field="q">
-            <field name="q"><default-field title="" tooltip="Words match the start of words; use quotes for a phrase and field:value to search one field">
-                <text-line size="60" ac-transition="suggest" ac-min-length="2"/></default-field></field>
+            <field name="q">
+                <conditional-field condition="hide.searchSyntax" title="">
+                    <text-line size="60" ac-transition="suggest" ac-min-length="2"/></conditional-field>
+                <default-field title="" tooltip="Words match the start of words; use quotes for a phrase and field:value to search one field">
+                    <text-line size="60" ac-transition="suggest" ac-min-length="2"/></default-field></field>
             <field name="entityType"><default-field title=""><drop-down allow-empty="true" no-current-selected-key="">
                 <option key="" text="Any Type"/>
-                <entity-options key="${dataDocumentId}" text="${documentName}">
-                    <entity-find entity-name="moqui.entity.document.DataDocument" cache="true">
-                        <econdition field-name="indexName" from="searchIndexName"/><order-by field-name="documentName"/>
-                    </entity-find>
-                </entity-options>
+                <list-options list="typeOptions" key="${value}" text="${label}"/>
             </drop-down></default-field></field>
             <field name="mode"><conditional-field condition="modeOptions.length &gt; 1" title="">
                 <drop-down><list-options list="modeOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
@@ -146,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text=" · More contacts' notes matched than are listed; add words to narrow the search" type="span"
                         style="text-grey-8" condition="noteMatchesTruncated"/>
                 <section-iterate name="TypeFacets" list="typeFacets" entry="facet"><widgets>
-                    <link url="." text="${facet.label} (${facet.count})" link-type="anchor" btn-type="${facet.value === entityType ? 'primary' : 'default'}"
+                    <link url="." text="${facet.label} (${facet.count})" link-type="anchor" style="q-ml-md" btn-type="${facet.value === entityType ? 'primary' : 'default'}"
                             parameter-map="{q:q, entityType:(facet.value === entityType ? '' : facet.value), mode:mode}"/>
                 </widgets></section-iterate>
             </container>
@@ -162,12 +189,13 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Files"/><box-body>
                     <section-iterate name="FileHitRows" list="fileHits" entry="file"><widgets>
                         <container style="q-my-xs">
-                            <link url="../Files" text="${file.name}" link-type="anchor" parameter-map="file.fileParameters"/>
+                            <link url="${file.url}" url-type="plain" text="${file.name}" link-type="anchor" condition="file.url"/>
+                            <label text="${file.name}" type="strong" condition="!file.url"/>
                             <label text=" ${file.placeText}" type="span" style="text-grey-7"/>
                             <label text="${file.whenText ? ' · ' + file.whenText : ''}${file.byName ? ' · ' + file.byName : ''}" type="span" style="text-grey-7"/>
                         </container>
                     </widgets></section-iterate>
-                    <link url="../Files" text="All matching files" link-type="anchor" parameter-map="{q:q}"/>
+                    <link url="${allFilesUrl}" url-type="plain" text="All matching files" link-type="anchor" condition="allFilesUrl"/>
                 </box-body></container-box>
             </widgets></section>
 
@@ -189,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Next" condition="hasNext" parameter-map="{q:q, entityType:entityType, mode:mode, pageIndex:pageIndexNum + 1}"/>
             </container>
         </widgets></section>
-        <label text="Search syntax: words match the start of words, &quot;a phrase&quot; matches the words in order, field:value searches one field, AND, OR, NOT, and parentheses" type="p" style="text-muted"/>
+        <label text="Search syntax: words match the start of words, &quot;a phrase&quot; matches the words in order, field:value searches one field, AND, OR, NOT, and parentheses" type="p" style="text-muted"
+                condition="!hide.searchSyntax"/>
     </widgets>
 </screen>

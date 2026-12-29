@@ -898,7 +898,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="search" noun="PaletteFiles">
         <description>The palette's Files group (a palette-source of Commons): files and folders by name across the drives the
-            user may open (FileServices.find#Resources), without records the user may not see, each to its place in Files.</description>
+            user may open (FileServices.find#Resources), without records the user may not see, each to its place in Files. At work
+            none of a household's drive.</description>
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="limit" type="Integer" default="5"/>
@@ -911,7 +912,8 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: text, limit: (limit || 5) * 3}).call()
             if (ec.message.hasError()) return
             const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
-            for (const row of Array.from(out.fileList || []).slice(0, limit || 5)) {
+            const {found} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js')
+            for (const row of found(Array.from(out.fileList || [])).slice(0, limit || 5)) {
                 rows.push({title: row.name, subtitle: [row.driveName, row.folderPath].filter((part) => part).join(' · '), icon: row.icon,
                     url: appPaths.path('files', {drive: row.driveId, path: row.isDirectory ? row.path : row.folderPath, file: row.isDirectory ? null : row.path})})
             }

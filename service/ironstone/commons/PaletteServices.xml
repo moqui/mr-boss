@@ -475,9 +475,14 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The BOSS screen of a result of mantle.search.UniversalSearchServices.search#Universal (the palette's
             Records group and Commons Search): get#RecordLink by its document type and id (the first field of its key), with
             its icon; null when no app the user has has a screen for it, never the search's own link (for most types the raw
-            entity editor). hidden: a task the user may not name (HiddenItems.js mayName), which is no row at all.</description>
+            entity editor). hidden: a task the user may not name (HiddenItems.js mayName), which is no row at all. In a
+            household's request kindText and detailText say what it is in place of its type, id and status (HomeHits.js), and a
+            task of somebody without HOME's Commons is there with no link.</description>
         <in-parameters><parameter name="result" type="Map" required="true"/></in-parameters>
-        <out-parameters><parameter name="url"/><parameter name="icon"/><parameter name="hidden" type="Boolean"/></out-parameters>
+        <out-parameters>
+            <parameter name="url"/><parameter name="icon"/><parameter name="hidden" type="Boolean"/>
+            <parameter name="kindText"/><parameter name="detailText"/>
+        </out-parameters>
         <actions><script><![CDATA[
             const key = result.key || {}
             const id = key[Object.keys(key)[0]] || result.id
@@ -485,10 +490,13 @@ along with this software (see the LICENSE.md file). If not, see
                 partyTypeEnumId: result.attributes ? result.attributes.partyTypeEnumId : null}).call() || {}
             url = link.url || null
             icon = link.icon || null
+            const home = ec.resource.script('component://mr-boss/service/ironstone/commons/HomeHits.js').of({entityType: result.entityType, id})
+            kindText = home?.kindText || null
+            detailText = home?.detailText || null
             // a task is named only with its own link and to a user who may see it: never its title for one who may not
             hidden = result.entityType === 'MantleTask'
-                && (!url || !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(id))
-            if (hidden) { url = null; icon = null }
+                && ((!url && !home) || !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(id))
+            if (hidden) { url = null; icon = null; kindText = null; detailText = null }
         ]]></script></actions>
     </service>
 
@@ -518,7 +526,8 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const result of (found.results || [])) {
                     const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
                     if (link.hidden || !link.url) continue
-                    const subtitle = [result.entityTypeName, result.code, result.subtitle].filter((part) => part).join(' · ')
+                    const parts = link.kindText ? [link.kindText, link.detailText] : [result.entityTypeName, result.code, result.subtitle]
+                    const subtitle = parts.filter((part) => part).join(' · ')
                     rows.push({title: result.title, subtitle: subtitle, icon: link.icon, url: link.url})
                 }
                 moreUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('search', {q: text})
@@ -529,7 +538,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="search" noun="People">
         <description>The palette's People group (prefix @): the directory and the user's own personal contacts, through
             mantle.party.PartyServices.find#Party by name (organization, first or last name), or by email address when the
-            text has an @; to Commons/Contacts/ContactDetail.</description>
+            text has an @; to Commons/Contacts/ContactDetail. In a household's request its people, by what they share of
+            themselves, the contacts it shares and the user's own, each with what they are there and to HOME's page of them.</description>
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="limit" type="Integer" default="5"/>
@@ -539,19 +549,22 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/><parameter name="moreUrl"/></out-parameters>
         <actions>
             <set field="rows" from="[]"/>
+            <set field="isHome" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').inHousehold()"/>
+            <set field="homeHits" from="ec.resource.script('component://mr-boss/service/ironstone/commons/HomeHits.js')"/>
             <set field="findIn" from="text.includes('@') ? {emailAddress:text} : {combinedName:text}"/>
             <script>Object.assign(findIn, {pageSize: limit || 5, orderByField: 'combinedName'})</script>
             <service-call name="mantle.party.PartyServices.find#Party" in-map="findIn" out-map="found"/>
             <iterate list="found.partyIdList ?? []" entry="foundPartyId">
                 <entity-find-one entity-name="mantle.party.PartyDetail" value-field="party">
                     <field-map field-name="partyId" from="foundPartyId"/></entity-find-one>
-                <if condition="party == null"><continue/></if>
+                <if condition="party == null || (isHome &amp;&amp; party.disabled === 'Y')"><continue/></if>
                 <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="link"
                         in-map="{docType:'MantleParty', id:party.partyId, partyTypeEnumId:party.partyTypeEnumId}"/>
                 <script><![CDATA[
                     const title = ec.resource.expand('PartyNameOnlyTemplate', '', party) || party.partyId
                     const kind = party.partyTypeEnumId === 'PtyOrganization' ? ec.l10n.localize('Organization') : ec.l10n.localize('Person')
-                    rows.push({title: title.trim() || party.partyId, subtitle: [kind, party.pseudoId || party.partyId].join(' · '), icon: link.icon, url: link.url})
+                    if (!isHome) rows.push({title: title.trim() || party.partyId, subtitle: [kind, party.pseudoId || party.partyId].join(' · '), icon: link.icon, url: link.url})
+                    else if (link.url && title.trim()) rows.push({title: title.trim(), subtitle: homeHits.party(party.partyId)[0], icon: link.icon, url: link.url})
                 ]]></script>
             </iterate>
             <set field="moreUrl" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('contacts', {combinedName: text})"/>
@@ -562,8 +575,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The palette's Pages and files group: org.moqui.resource.WikiServices.search#WikiPages (the search documents on
             WikiPage, MantleWikiPage, for the title and text when search is available, else the page paths), which leaves out
             the spaces and restricted pages the user may not view; another user's notes are left out too (an administrator
-            may view them), the user's own notes are in. Each to Commons/Knowledge, a note to Commons/Notes. Files and drives
-            join with M8.</description>
+            may view them), the user's own notes are in. Each to Commons/Knowledge, a note to Commons/Notes. In a household's
+            request the pages are its own and the user's notes, and in a business's no household's (mr-mantle HomeSearch.js).</description>
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="limit" type="Integer" default="5"/>
@@ -578,21 +591,34 @@ along with this software (see the LICENSE.md file). If not, see
             const byId = idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4), retrieval: byId ? 'lexical' : 'hybrid'}).call() || {}
             const mine = ec.user.userId ? 'NOTES_' + ec.user.userId : null
-            for (const page of Array.from(out.pageList || [])) {
+            const isHome = appPaths.inHousehold()
+            const homeHits = ec.resource.script('component://mr-boss/service/ironstone/commons/HomeHits.js')
+            const pages = Array.from(out.pageList || [])
+            const spaceIds = ec.resource.script('component://mr-mantle/service/mantle/search/HomeSearch.js').spaces(pages.map((page) => page.wikiSpaceId))
+            for (const page of pages) {
                 if (rows.length >= (limit || 5)) break
+                if (!spaceIds.includes(page.wikiSpaceId)) continue
                 const isNotes = String(page.wikiSpaceId).startsWith('NOTES_')
                 if (isNotes && page.wikiSpaceId !== mine) continue
                 const path = String(page.pagePath || '')
+                const url = appPaths.path(isNotes ? 'note' : 'wiki', {wikiPageId: page.wikiPageId})
+                if (isHome) {
+                    if (url) rows.push({title: page.title || page.pageName || path, subtitle: homeHits.pageKind(page.wikiSpaceId),
+                        icon: isNotes ? 'sym_o_sticky_note_2' : 'sym_o_description', url})
+                    continue
+                }
                 rows.push({title: page.title || page.pageName || path, subtitle: (isNotes ? ec.l10n.localize('My notes') : (page.spaceDescription || page.wikiSpaceId))
                         + (path ? ' · ' + path : ''), icon: isNotes ? 'sym_o_sticky_note_2' : 'sym_o_description',
-                    url: appPaths.path(isNotes ? 'note' : 'wiki', {wikiPageId: page.wikiPageId})})
+                    url})
             }
         ]]></script></actions>
     </service>
 
     <service verb="search" noun="Events">
         <description>The palette's Events group: the user's upcoming events (WetEvent starting from now) whose name has the
-            text, the ones the user's party is on or owns, soonest first; to Commons/Calendar/EventDetail.</description>
+            text, the ones the user's party is on or owns, soonest first; to Commons/Calendar/EventDetail. None that is in the
+            calendar of a household. In a household's request instead those of its calendar, whoever is on them, and the user's
+            own of no business, with the ones that repeat (CalendarServices.search#CalendarEvents).</description>
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="limit" type="Integer" default="5"/>
@@ -604,6 +630,16 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="rows" from="[]"/>
             <set field="userPartyId" from="ec.user.userAccount?.partyId"/>
             <if condition="!userPartyId"><return/></if>
+            <if condition="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').inHousehold()">
+                <script><![CDATA[
+                    const calendarId = ec.resource.script('component://mr-mantle/service/mantle/search/HomeSearch.js').calendarId()
+                    const found = ec.service.sync().name('ironstone.commons.CalendarServices.search#CalendarEvents')
+                        .parameters({text, calendarIds: calendarId ? [calendarId] : [], onlyHere: true}).call() || {}
+                    rows = Array.from(found.resultList || []).filter((event) => event.upcoming && event.url).slice(0, limit || 5)
+                        .map((event) => ({title: event.name, subtitle: event.whenText, icon: 'sym_o_event', url: event.url}))
+                ]]></script>
+                <return/>
+            </if>
             <entity-find entity-name="mantle.work.effort.WorkEffortAndParty" list="eventList" limit="100">
                 <econdition field-name="workEffortTypeEnumId" value="WetEvent"/>
                 <econdition field-name="workEffortName" operator="contains" value="${text}" ignore-case="true"/>
@@ -619,7 +655,8 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find>
             <script><![CDATA[
                 const seen = new Set()
-                for (const event of eventList) {
+                const {eventsHere} = ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js')
+                for (const event of eventsHere(eventList, userPartyId)) {
                     if (seen.has(event.workEffortId) || rows.length >= (limit || 5)) continue
                     seen.add(event.workEffortId)
                     const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({docType: 'MantleEvent', id: event.workEffortId}).call()
