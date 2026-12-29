@@ -330,7 +330,9 @@ function organizationUsers(parameters) {
 function organizationGroups(parameters) {
     const userIds = organizationUserIds(parameters)
     const query = policy.find("moqui.security.UserGroup").orderBy("description")
-    if (userIds == null) return query
+    // the households of the organization's people are none of its groups, for an administrator of every organization either
+    const theirs = Array.from(ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").groupIds())
+    if (userIds == null) return theirs.length ? query.condition("userGroupId", "not-in", theirs) : query
     const groupIds = userIds.length
         ? Array.from(
               policy
@@ -342,9 +344,7 @@ function organizationGroups(parameters) {
                   .list()
           ).map(row => row.userGroupId)
         : []
-    // the households of the organization's people are none of its groups
-    const isOffered = ec.resource.script("component://mr-mantle/service/mantle/party/HouseholdShares.js").offered()
-    const offered = groupIds.filter(isOffered)
+    const offered = groupIds.filter(groupId => !theirs.includes(groupId))
     return query.condition("userGroupId", "in", offered.length ? offered : ["_NA_"])
 }
 

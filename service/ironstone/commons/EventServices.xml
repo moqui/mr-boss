@@ -642,9 +642,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="duplicate" noun="Event">
         <description>A copy of an event the user may see (mantle.work.WorkEffortServices.clone#WorkEffort): the same time, place,
-            description, repeat and calendars (those the user may add to, else the user's default), the attendees invited again
-            (not answered, no invitation yet), the user its organizer; the copy is planned, and nobody is told until Send
-            invitations.</description>
+            description, repeat and calendars (those the user may add to in this request, CalendarChoices.js, else the user's default), the
+            attendees invited again (not answered, no invitation yet), the user its organizer; the copy is planned, and nobody is told until
+            Send invitations. The user is on it too, but not on one that goes in a household's calendar when they are not on the event
+            itself.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="newWorkEffortId"/><parameter name="message"/></out-parameters>
         <actions>
@@ -668,16 +669,20 @@ along with this software (see the LICENSE.md file). If not, see
                 if (recurrence?.rrule) ec.service.sync().name('create#mantle.work.effort.WorkEffortRecurrence').parameters({workEffortId: newWorkEffortId,
                     rrule: recurrence.rrule, exdates: recurrence.exdates, rdates: recurrence.rdates, timeZone: recurrence.timeZone}).disableAuthz().call()
                 const now = ec.user.nowTimestamp
-                ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: newWorkEffortId, partyId: partyId,
-                    roleTypeId: 'Assignee', fromDate: now, statusId: 'WeptAssigned'}).disableAuthz().call()
-                for (const wep of eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
-                        .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) {
+                const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
+                const calendarIds = Array.from(eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', workEffortId).list())
+                    .map((row) => row.calendarId).filter((id) => choices.isTakenHere(id))
+                const attendees = Array.from(eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
+                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())
+                if (!calendarIds.some(choices.isOfHousehold) || attendees.some((wep) => wep.partyId === partyId))
+                    ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: newWorkEffortId, partyId: partyId,
+                        roleTypeId: 'Assignee', fromDate: now, statusId: 'WeptAssigned'}).disableAuthz().call()
+                for (const wep of attendees) {
                     if (wep.partyId === partyId) continue
                     if (eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', newWorkEffortId).condition('partyId', wep.partyId).count() > 0) continue
                     ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: newWorkEffortId, partyId: wep.partyId,
                         roleTypeId: wep.roleTypeId || 'Assignee', fromDate: now, statusId: 'WeptOffered', expectationEnumId: wep.expectationEnumId, mustRsvp: 'Y'}).disableAuthz().call()
                 }
-                const calendarIds = Array.from(eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', workEffortId).list()).map((row) => row.calendarId)
                 const calendarAccess = calendarIds.length ? ec.service.sync().name('mantle.work.CalendarServices.check#CalendarAccess').parameters({calendarIdList: calendarIds}).call() : null
                 let added = 0
                 for (const id of calendarIds) if (['CalpEdit', 'CalpManage'].includes(calendarAccess?.permissionMap?.[id])) {

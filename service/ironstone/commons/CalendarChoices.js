@@ -21,16 +21,20 @@ function seenBy(calendar) {
     const isAlone = calendar.isOwner && !calendar.shareCount && !calendar.hasPublishLink
     return ec.l10n.localize(isAlone ? "Only you see it" : "Others see it too")
 }
-// Whether an event may be put in the calendar in this request, with an error for one that the forms do not offer. Whether the user may
-// change it is add#CalendarEvent's to say.
-function mayTake(calendarId) {
-    if (!households.mode() || !calendarId) return true
+// Whether an event may be put in the calendar in this request: not in one that the forms do not offer. Whether the user may change it is
+// add#CalendarEvent's to say.
+function isTakenHere(calendarId) {
+    if (!households.mode()) return true
     const row = one("mantle.work.calendar.Calendar", {calendarId})
-    if (row && !households.elsewhere(row.ownerPartyId)) return true
+    return !!row && !households.elsewhere(row.ownerPartyId)
+}
+// The same of one that was chosen, with an error for one that is not
+function mayTake(calendarId) {
+    if (!calendarId || isTakenHere(calendarId)) return true
     ec.message.addError(ec.l10n.localize("Choose a calendar of yours or of the household"))
     return false
 }
 const isOfHousehold = calendarId =>
     !!calendarId && isHousehold({ownerPartyId: one("mantle.work.calendar.Calendar", {calendarId})?.ownerPartyId})
 
-;({isHousehold, isOffered, nameOf, seenBy, mayTake, isOfHousehold})
+;({isHousehold, isOffered, nameOf, seenBy, isTakenHere, mayTake, isOfHousehold})

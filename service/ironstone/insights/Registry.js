@@ -946,7 +946,7 @@ function copySavedReport(p) {
     if (!userScope.capabilities.author) denied("INSIGHTS_AUTHOR_REQUIRED", ec.l10n.localize("Saving a copy needs Insights authoring"))
     if (blank(p.title)) denied("TITLE_REQUIRED", ec.l10n.localize("Name the copy"))
     const group = blank(p.userGroupId) ? null : String(p.userGroupId)
-    if (group && (group === "ALL_USERS" || !Array.from(ec.user.getUserGroupIdSet() || []).includes(group)))
+    if (group && !insights.shareGroupIds().includes(group))
         denied("SHARE_GROUP_UNAVAILABLE", "Share only with a group you belong to")
     const source = engine(R + "get#Definition", {definitionId: p.definitionId}).definition
     if (!savedTypes.includes(source.type))

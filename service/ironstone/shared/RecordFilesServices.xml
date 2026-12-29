@@ -441,6 +441,9 @@ along with this software (see the LICENSE.md file). If not, see
                 // the record's folder in the records drive (Files, M8): each file's path there for its versions, and the folder's
                 // other files; a drive that cannot be read is logged and the content rows stand alone
                 // Payment Files uses only its authorized content list, so a drive's other files cannot expose a check.
+                // At home no request knows the records drive (Mantle's HouseholdFiles.js): the panel then has a picture, a PDF and a
+                // download by the content row, and no versions. recordsDriveId says there that files may be added from Files.
+                const isAtHome = !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
                 if (!isPayment && !content.clientRequest) {
                 ec.message.pushErrors()
                 try {
@@ -451,13 +454,13 @@ along with this software (see the LICENSE.md file). If not, see
                         recordFolderPath = folder.folderPath
                         for (const file of fileList) {
                             const path = file.location ? (folder.drivePathByLocation[file.location] ?? null) : null
-                            file.drivePath = !file.isImmutable && path && folder.folderPath &&
+                            file.drivePath = !isAtHome && !file.isImmutable && path && folder.folderPath &&
                                 (path === folder.folderPath || path.startsWith(folder.folderPath + '/')) ? path : null
                         }
                         // The mapping is useful for uploads before the first write creates the folder. Only list and
                         // link to a directory that exists, checking drive access before looking at the resource.
                         const canListFolder = () => {
-                            if (!folder.folderPath || (content.recordEntityName && entityName !== 'mantle.request.Request')) return false
+                            if (isAtHome || !folder.folderPath || (content.recordEntityName && entityName !== 'mantle.request.Request')) return false
                             const access = ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess')
                                 .parameters({driveId: folder.driveId, path: folder.folderPath}).call()
                             if (!access.drive || access.level < 1) return false
