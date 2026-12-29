@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-space></q-space>
                         <template v-if="view === 'trash'">
                             <q-btn v-if="selectedRows.length && selectedRows.every(row => row.canRestore)" unelevated dense no-caps class="m-btn-tonal" icon="sym_o_restore_from_trash" :label="t('Restore')" @click="restoreSelected"></q-btn>
-                            <q-btn v-if="trashCanWrite" unelevated dense no-caps class="m-btn-tonal text-negative" icon="sym_o_delete_forever" :label="isPhone ? undefined : t('Delete forever')"
+                            <q-btn v-if="trashCanDelete" unelevated dense no-caps class="m-btn-tonal text-negative" icon="sym_o_delete_forever" :label="isPhone ? undefined : t('Delete forever')"
                                     @click="deleteForeverSelected"></q-btn>
                         </template>
                         <template v-else-if="view === 'drive'">
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-btn v-if="canShareHere && selectedRows.length === 1" flat round dense icon="sym_o_person_add" :aria-label="t('Share')" @click="openShare(selectedRows[0])">
                                 <q-tooltip>{{t('Share')}}</q-tooltip></q-btn>
                             <q-btn flat round dense icon="sym_o_star" :aria-label="t('Add to favorites')" @click="favoriteSelected(true)"><q-tooltip>{{t('Add to favorites')}}</q-tooltip></q-btn>
-                            <q-btn v-if="canWriteHere" flat round dense icon="sym_o_delete" :aria-label="t('Move to the trash')" @click="trashSelected"><q-tooltip>{{t('Move to the trash')}} (Delete)</q-tooltip></q-btn>
+                            <q-btn v-if="canTrashHere" flat round dense icon="sym_o_delete" :aria-label="t('Move to the trash')" @click="trashSelected"><q-tooltip>{{t('Move to the trash')}} (Delete)</q-tooltip></q-btn>
                         </template>
                         <template v-else>
                             <q-btn flat round dense icon="sym_o_star" :aria-label="t('Add to favorites')" @click="favoriteSelected(true)"><q-tooltip>{{t('Add to favorites')}}</q-tooltip></q-btn>
@@ -193,7 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </q-btn>
                         <q-btn v-if="canWriteHere" unelevated dense no-caps class="m-btn-tonal" icon="sym_o_create_new_folder" :label="isPhone ? undefined : t('New folder')"
                                 :aria-label="t('New folder')" @click="openNewFolder"></q-btn>
-                        <q-btn v-if="view === 'trash' && rows.length && trashCanWrite" unelevated dense no-caps class="m-btn-tonal text-negative" icon="sym_o_delete_sweep"
+                        <q-btn v-if="view === 'trash' && rows.length && trashCanDelete" unelevated dense no-caps class="m-btn-tonal text-negative" icon="sym_o_delete_sweep"
                                 :label="t('Empty trash')" @click="emptyTrash"></q-btn>
                         <q-btn v-if="record && record.url" flat dense no-caps color="primary" icon="sym_o_open_in_new" :label="isPhone ? undefined : t('Open the record')"
                                 @click="go(record.url)"></q-btn>
@@ -816,9 +816,11 @@ module.exports = {
             return drive && !drive.isRecords ? drive : null;
         },
         usageDriveId() { return this.usageDrive ? this.usageDrive.driveId : null; },
-        trashDrives() { return this.rail.drives.filter((drive) => drive.isRecords || drive.canWrite); },
-        trashDriveId() { return this.view === 'trash' ? this.driveId : ((this.currentRailDrive && (this.currentRailDrive.isRecords || this.currentRailDrive.canWrite)) ? this.driveId : this.rail.personalDriveId); },
-        trashCanWrite() { return !!(this.trashDrive && !this.trashDrive.isRecords && this.trashDrive.canWrite); },
+        trashDrives() { return this.rail.drives.filter((drive) => drive.isRecords || drive.canTrash); },
+        trashDriveId() { return this.view === 'trash' ? this.driveId : ((this.currentRailDrive && (this.currentRailDrive.isRecords || this.currentRailDrive.canTrash)) ? this.driveId : this.rail.personalDriveId); },
+        // also in a drive that takes nothing new, whose owner is from outside now
+        trashCanDelete() { return !!(this.trashDrive && !this.trashDrive.isRecords && this.trashDrive.canTrash); },
+        canTrashHere() { return this.view === 'drive' && !!(this.folder && this.folder.canTrash) && !this.isRecordsView; },
         isRecordsView() { return this.view === 'drive' && !!(this.drive && this.drive.driveKindEnumId === 'RdkRecords'); },
         canWriteHere() { return this.view === 'drive' && !!(this.folder && this.folder.canWrite) && !this.isRecordsView; },
         canUploadHere() { return this.view === 'drive' && !!(this.folder && this.folder.canUpload) && !this.isRecordsView; },
@@ -1269,7 +1271,7 @@ module.exports = {
             const add = (key, label, icon, danger) => actions.push({ key, label, icon, danger: !!danger });
             if (this.view === 'trash') {
                 if (row.canRestore) add('restore', row.fileOnly ? t('Restore file only') : t('Restore'), 'sym_o_restore_from_trash');
-                if (this.trashCanWrite) add('deleteForever', t('Delete forever'), 'sym_o_delete_forever', true);
+                if (this.trashCanDelete) add('deleteForever', t('Delete forever'), 'sym_o_delete_forever', true);
                 return actions;
             }
             if (this.view === 'sharedByMe') {
@@ -1298,7 +1300,7 @@ module.exports = {
             if (!row.isRecordFolder) add('details', t('Details'), 'sym_o_info');
             if (row.isRecordFolder === undefined && row.recordUrl) add('record', t('Open the record'), 'sym_o_open_in_new');
             if (this.view === 'shared' && row.pending) { add('accept', t('Accept'), 'sym_o_check'); add('decline', t('Decline'), 'sym_o_close'); }
-            if (this.canWriteHere) add('trash', t('Move to the trash'), 'sym_o_delete', true);
+            if (this.canTrashHere) add('trash', t('Move to the trash'), 'sym_o_delete', true);
             return actions;
         },
         runRowAction(key, row) {
@@ -1767,7 +1769,7 @@ module.exports = {
                 toPath: move.path }).then(() => { move.saving = false; move.open = false; this.clearSelection(); this.loadMain(); this.loadRail(); }, () => { move.saving = false; });
         },
         trashRows(rows) {
-            if (!rows.length || !this.canWriteHere) return;
+            if (!rows.length || !this.canTrashHere) return;
             const paths = rows.map((row) => row.path);
             this.post('trash', { driveId: this.driveId, pathListJson: JSON.stringify(paths) }).then((json) => {
                 this.clearSelection();
@@ -2108,7 +2110,7 @@ module.exports = {
                 key('Space', t('Preview'), () => { const row = this.focusedRow(); if (!row || row.isDirectory) return false; this.openPreview(row); return true; }, 'preview'),
                 key('x', t('Select the item'), () => { const row = this.focusedRow(); if (!row) return false; this.checkRow(row, this.focusIndex); return true; }),
                 key('Delete', t('Move to the trash'), () => {
-                    if (!this.canWriteHere) return false;
+                    if (!this.canTrashHere) return false;
                     const rows = this.selectedRows.length ? this.selectedRows : (this.focusedRow() ? [this.focusedRow()] : []);
                     if (!rows.length) return false;
                     this.trashRows(rows);

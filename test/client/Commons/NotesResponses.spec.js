@@ -223,3 +223,42 @@ feature("a save that failed is tried again with what its text was made from, and
         banner.includes("takes out what others wrote since")
     }
 })
+
+feature("who keeps no new notes reads and deletes the old ones, and is offered nothing that is refused", {
+    when() {
+        return page.evaluate(async () => {
+            const request = moqui.request
+            const screen = vm.$refs.screen
+            const wait = async () => { for (let at = 0; at < 8; at++) await settle() }
+            // the buttons, the menu of the note and the lines to type in
+            const offered = async () => {
+                document.querySelector('[aria-label="Note actions"]').click()
+                await wait()
+                const menu = Array.from(document.querySelectorAll(".q-menu .q-item"), item => item.innerText.split("\n").pop()).join()
+                document.querySelector('[aria-label="Note actions"]').click()
+                await wait()
+                return {menu, newNote: document.body.innerText.includes("New note"), pins: document.querySelectorAll('[aria-label="Pin"]').length,
+                    lines: ["boss-notes-tag", "boss-notes-record", "boss-notes-closed"].map(id => !!document.getElementById(id)), readonly: document.getElementById("boss-notes-editor").readOnly}
+            }
+            const as = async (canCreate, wikiPageId) => {
+                Object.assign(pages[wikiPageId], {canUpdate: canCreate, canDelete: true, tags: ["Home"]})
+                moqui.request = (url, options) => request(url, options).then(({json}) => ({json: url.endsWith("/notes") ? {...json, canCreate} : json}))
+                await screen.loadList()
+                screen.loadNote(wikiPageId)
+                await wait()
+                return offered()
+            }
+            const [staff, outside] = [await as(true, "N1"), await as(false, "N2")]
+            const before = calls.length
+            screen.newNote()
+            await wait()
+            moqui.request = request
+            return {staff, outside, asked: calls.slice(before).map(call => call.name)}
+        })
+    },
+    then({staff, outside, asked}) {
+        assert.deepEqual(staff, {menu: "Save a named version,Move to a space,Copy link,Delete", newNote: true, pins: 3, lines: [true, true, false], readonly: false})
+        assert.deepEqual(outside, {menu: "Copy link,Delete", newNote: false, pins: 0, lines: [false, false, true], readonly: true})
+        asked == []
+    }
+})

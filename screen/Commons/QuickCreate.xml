@@ -294,7 +294,10 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- note: on the record's Chatter, or in the user's notes -->
-        <section name="NoteKind" condition="kind === 'note'"><widgets>
+        <section name="NoNotes" condition="kind === 'note' &amp;&amp; !hasRecord &amp;&amp; ec.user.isOutsideAccount()"><widgets>
+            <label type="p" text="Your account keeps no new notes on this server."/>
+        </widgets></section>
+        <section name="NoteKind" condition="kind === 'note' &amp;&amp; (hasRecord || !ec.user.isOutsideAccount())"><widgets>
             <label type="p" text="${hasRecord ? 'A note on ' + recordLabel + ', with its other notes and messages.' : 'Saved in your notes, which only you see.'}" style="m-muted"/>
             <!-- hemp: mr-boss:outline/QuickCreate#e5lb9 -->
             <form-single name="QuickNote" transition="createNote" focus-field="noteText">
