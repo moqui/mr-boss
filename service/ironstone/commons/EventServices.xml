@@ -116,20 +116,25 @@ along with this software (see the LICENSE.md file). If not, see
                 // the calendars it may go in: the user's that take events
                 calendarOptions = []
                 attempt('calendars', () => {
+                    const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
                     const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').parameters({ensureDefault: false}).call()
-                    for (const calendar of Array.from(out?.calendarList || [])) if (['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId)
-                            && calendar.calendarKindEnumId !== 'CalkSubscription') calendarOptions.push({value: calendar.calendarId, label: calendar.calendarName})
+                    for (const calendar of Array.from(out?.calendarList || [])) if (choices.isOffered(calendar)) {
+                        calendarOptions.push({value: calendar.calendarId, label: choices.nameOf(calendar), isHousehold: choices.isHousehold(calendar), seenBy: choices.seenBy(calendar)})
+                        if (calendar.calendarId === event.calendar?.calendarId) event.calendar.calendarName = choices.nameOf(calendar)
+                    }
                 })
                 // free/busy at the event's time: the attendees, its rooms and the bookable rooms
                 roomOptions = []
                 equipmentOptions = []
                 const startMs = event.startText ? toMillis(ec.l10n.parseTimestamp((event.allDay ? event.startText + ' 00:00' : event.startText) + ':00.000', pattern)) : null
                 const endMs = event.endText ? toMillis(ec.l10n.parseTimestamp((event.allDay ? event.endText + ' 00:00' : event.endText) + ':00.000', pattern)) : (startMs != null ? startMs + 3600000 : null)
-                const rooms = Array.from(ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
+                // a home has no rooms and equipment to book
+                const isHome = !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
+                const rooms = isHome ? [] : Array.from(ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
                         .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(100).list())
                 // the equipment of the user's organizations or of none, as Schedules lists it (SEC-BAP-104)
                 const equipmentOwners = ['_NA_'].concat(Array.from(ec.service.sync().name('mantle.party.PartyServices.get#PartyOrganizationInfo').call()?.userOrgIds || []))
-                const assets = Array.from(ec.entity.find('mantle.product.asset.Asset').condition('assetTypeEnumId', 'AstTpEquipment').condition('bookable', 'Y')
+                const assets = isHome ? [] : Array.from(ec.entity.find('mantle.product.asset.Asset').condition('assetTypeEnumId', 'AstTpEquipment').condition('bookable', 'Y')
                         .condition(cf.makeCondition('classEnumId', 'not-in', ['AsClsMfgEquip'], true))
                         .condition(cf.makeCondition([cf.makeCondition('ownerPartyId', 'in', equipmentOwners), cf.makeCondition('ownerPartyId', 'is-null', null)], 'or'))
                         .orderBy('assetName').limit(100).list())
@@ -336,6 +341,9 @@ along with this software (see the LICENSE.md file). If not, see
                     end = isAllDay ? endDay : endDay + ' ' + (time(endTime) || time(startTime) || '10:00')
                 }
                 if (infoUrl && !/^https?:\/\//i.test(String(infoUrl).trim())) { ec.message.addError(L('The join link is a web address (https://...)')); return }
+                // at home an event is seen by its people and calendars, or is private: "everyone" there would be everyone on this server
+                if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode() && visibilityEnumId && visibilityEnumId !== 'WevRestricted' && visibilityEnumId !== access.workEffort.visibilityEnumId) {
+                    ec.message.addError(L('Choose who sees the event')); return }
                 const changed = ec.service.sync().name('mantle.work.EventServices.update#EventOccurrence').parameters({workEffortId: workEffortId,
                     instanceStart: instanceStart || null, scope: scope || 'this', start: start, end: end, allDay: isAllDay ? 'Y' : 'N',
                     workEffortName: workEffortName, location: location == null ? null : location, description: description == null ? null : description,
@@ -355,6 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const seriesId = link ? link.seriesWorkEffortId : targetWorkEffortId
                     const current = Array.from(eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()).map((row) => row.calendarId)
                     if (!current.includes(calendarId)) {
+                        if (!ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js').mayTake(calendarId)) return
                         ec.service.sync().name('mantle.work.CalendarServices.add#CalendarEvent').parameters({calendarId: calendarId, workEffortId: seriesId}).call()
                         if (ec.message.hasError()) return
                         // out of the user's other calendars it was in (the ones the user may change)

@@ -41,6 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.DriveServices.get#SharesData" out-map="sharesOut"/>
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
+            // who may give out none, as a household says it, is offered none; those there are still end here
+            linksShown = !!(sharesOut.linkList || []).length || ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js').mayLink()
             incomingList = Array.from(sharesOut.incomingList || [])
             outgoingList = Array.from(sharesOut.outgoingList || [])
             linkList = Array.from(sharesOut.linkList || []).map((link) => Object.assign({}, link, {passwordText: link.hasPassword ? L('Yes') : L('No'),
@@ -99,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
         </box-body-nopad></container-box>
 
-        <container-box><box-header title="Links"/><box-body-nopad>
+        <container-box condition="linksShown"><box-header title="Links"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/Shares#eai36 -->
             <form-list name="Links" list="linkList" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Item"><link url="${url}" url-type="plain" link-type="anchor" text="${name}"/></default-field></field>

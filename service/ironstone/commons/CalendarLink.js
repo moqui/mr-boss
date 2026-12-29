@@ -5,7 +5,10 @@
 // signs in to nothing, whoever manages an organization's calendar. They alone make or change a link here, as nobody else could give
 // its address to anyone. Another manager of a person's calendar sees that a link is there and what it shows, and may end it. The
 // address is in no message, log line or notification, and no agent's render of the page has it.
+// Where households are (Mantle's HouseholdShares.js), an organizer says who may give out a link, share#Calendar asks who they are again,
+// and so does showing its address.
 const M = "mantle.work.CalendarServices."
+const {mayLink, linkWaits} = ec.resource.script("component://mr-mantle/service/mantle/party/HouseholdShares.js")
 const L = text => ec.l10n.localize(text)
 const permissionTexts = {CalpFreeBusy: "only the busy times", CalpView: "all the details"}
 const format = (millis, pattern) => ec.l10n.format(new Date(millis), pattern)
@@ -60,11 +63,13 @@ function owned(calendarId) {
     return null
 }
 
-// The path of the link, for its owner
+// The path of the link, for its owner; waits for one who has to say first who they are
 function get({calendarId}) {
     const access = owned(calendarId)
-    const share = access ? currentLink(calendarId) : null
-    return {linkPath: share ? "/cal/" + share.publishToken : null}
+    const ownerPartyId = access?.calendar?.ownerPartyId
+    const share = access && mayLink(ownerPartyId) ? currentLink(calendarId) : null
+    if (share && linkWaits(ownerPartyId)) return {linkPath: null, waits: true}
+    return {linkPath: share ? "/cal/" + share.publishToken : null, waits: false}
 }
 // The end of the link's last day by the user's clock; undefined for a day that is over or none, with an error
 function endOf(lastDay) {

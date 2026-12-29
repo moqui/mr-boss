@@ -55,7 +55,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="shareCalendar" method="post">
         <actions><script><![CDATA[
             if (!shareUserId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user'), null); return }
-            ec.service.sync().name('mantle.work.CalendarServices.share#Calendar').parameters({calendarId: calendarId, userId: shareUserId,
+            // a user, or in a household's request all of the household (searchUsers)
+            const isGroup = String(shareUserId).startsWith('group:')
+            ec.service.sync().name('mantle.work.CalendarServices.share#Calendar').parameters({calendarId: calendarId,
+                userId: isGroup ? null : shareUserId, userGroupId: isGroup ? String(shareUserId).slice(6) : null,
                 permissionEnumId: permissionEnumId || 'CalpView'}).call()
             if (!ec.message.hasError()) ec.message.addMessage(ec.l10n.localize('Shared'), 'success')
         ]]></script></actions>
@@ -149,7 +152,15 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
-            <script>ec.web.sendJsonResponse(Array.from(found.userList || []).filter((user) =&gt; user.value !== ec.user.userId).map((user) =&gt; ({value: user.value, label: user.label})))</script>
+            <script><![CDATA[
+                // in a household's request all of the household first (Mantle's HouseholdShares.js)
+                const {audience, groupName} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
+                const household = audience()
+                const all = household ? [{value: 'group:' + household, label: ec.resource.expand('Everyone in ${householdName}', '', {householdName: groupName(household)})}] : []
+                const asked = String(term || '').trim().toLowerCase()
+                ec.web.sendJsonResponse(all.filter((option) => option.label.toLowerCase().includes(asked)).concat(Array.from(found.userList || [])
+                    .filter((user) => user.value !== ec.user.userId).map((user) => ({value: user.value, label: user.label}))))
+            ]]></script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -166,10 +177,11 @@ along with this software (see the LICENSE.md file). If not, see
             // the address of a link, for the calendar's owner, at the address this server is set up with
             let siteRoot = ''
             try { siteRoot = String(ec.web.getWebappRootUrl(true, null) || '').replace(/\/+$/, '') } catch (err) { siteRoot = '' }
+            // that of a household's waits until the user has said again who they are
             const linkAddress = (calendar) => {
-                if (!calendar.link || !calendar.mayPublish) return ''
-                const {linkPath} = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarLink').parameters({calendarId: calendar.calendarId}).call() || {}
-                return linkPath ? siteRoot + linkPath : ''
+                if (!calendar.link || !calendar.mayPublish) return {}
+                const {linkPath, waits} = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarLink').parameters({calendarId: calendar.calendarId}).call() || {}
+                return {linkAddress: linkPath ? siteRoot + linkPath : '', linkWaits: waits === true}
             }
             const linkText = (link) => link ? [link.permissionText, L(link.hasPassword ? 'with a password' : 'no password'),
                 link.thruText ? ec.resource.expand('until ${date}', '', {date: link.thruText}) : L('no end date')].join(' · ') : ''
@@ -179,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                 youText: calendar.isOwner ? L('Yours') : calendar.permissionText,
                 sharedText: calendar.sharedWithText || (calendar.canManage ? L('Only you') : ''),
                 shareRows: shares.filter((share) => share.calendarId === calendar.calendarId),
-                linkText: linkText(calendar.link), linkAddress: linkAddress(calendar),
+                linkText: linkText(calendar.link), linkAddress: '', linkWaits: false, ...linkAddress(calendar),
                 linkValues: {calendarId: calendar.calendarId, permissionEnumId: calendar.link?.permissionEnumId || 'CalpFreeBusy', lastDay: calendar.link?.lastDay || ''},
                 canChange: calendar.canManage, canDelete: calendar.canManage && !calendar.isDefault})
             calendarList = (settings.mineList || []).concat(settings.sharedList || []).map(decorate)
@@ -188,13 +200,19 @@ along with this software (see the LICENSE.md file). If not, see
                 statusHtml: '<q-chip dense square class="q-ma-none m-tonal text-' + (calendar.fetchStatus === 'ok' ? 'positive' : calendar.fetchStatus === 'error' ? 'negative' : 'grey-7') + '">'
                     + enc(calendar.fetchStatusText) + '</q-chip>', refreshText: calendar.refreshMinutes ? L('every') + ' ' + (Number(calendar.refreshMinutes) % 60 === 0
                     ? (Number(calendar.refreshMinutes) / 60) + ' h' : calendar.refreshMinutes + ' min') : ''}))
+            // an app that has no page for it says less of it (ScreenMount.js)
+            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
+            // the page where a device's own password is made, in the app of this request; a page beside this one in BOSS
+            devicesUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('devices')
             // each calendar a phone may read over CalDAV: those the user may see the events of
             davCalendarRows = syncAddresses.calendarsUrl ? calendarList.concat(subscriptionList).filter((calendar) => calendar.permissionEnumId !== 'CalpFreeBusy')
                     .map((calendar) => ({calendarName: calendar.calendarName, davAddress: syncAddresses.calendarsUrl + encodeURIComponent(calendar.calendarId) + '/',
                         accessText: ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId) && calendar.calendarKindEnumId !== 'CalkSubscription'
                             ? L('Read and change') : L('Read only')})) : []
-            importOptions = calendarList.filter((calendar) => ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId) && calendar.calendarKindEnumId !== 'CalkSubscription')
-                    .map((calendar) => ({key: calendar.calendarId, text: calendar.calendarName}))
+            // as the form of an event offers them, with who sees what is put in one
+            const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
+            importOptions = calendarList.filter(choices.isOffered).map((calendar) => ({key: calendar.calendarId,
+                text: [choices.nameOf(calendar), choices.seenBy(calendar)].filter((part) => part).join(' · ')}))
             importCalendarId = settings.defaultCalendarId || (importOptions[0] ? importOptions[0].key : null)
             // the file another screen's menu opened this one with: named here, read when Import is pressed
             importFile = null
@@ -358,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="html"><![CDATA[<p>${WebUtilities.encodeHtml(calendar.linkAddress)}</p>]]></text>
                                 <text type="tui">${JSON.stringify({t: 'text', text: calendar.linkAddress})}</text>
                             </render-mode></widgets></section>
+                            <link url="." link-type="anchor-button" text="Show the address" icon="sym_o_visibility" recent-auth="true" condition="calendar.linkWaits"/>
                             <container style="row items-center q-gutter-xs">
                                 <container-dialog id="CalendarLinkDialog" button-text="${ec.l10n.localize(calendar.link ? 'Change the link' : 'Make a link')}" icon="sym_o_link" width="560"
                                         title="Link to the calendar ${calendar.calendarName}" condition="calendar.mayPublish">
@@ -413,14 +432,15 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- CalDavInfo: the CalDAV addresses -->
         <section name="CalDavInfo" condition="syncAddresses.calendarsUrl"><widgets>
             <container-box><box-header title="Phones and desktop apps (CalDAV)"/><box-body-nopad>
-                <label type="p" text="A phone or a calendar app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds all of these from ${syncAddresses.davUrl}, with your tasks as a Tasks list. An app that asks for one calendar takes its address." style="m-muted q-pa-sm q-mb-none"/>
+                <label type="p" condition="shellShown" text="A phone or a calendar app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds all of these from ${syncAddresses.davUrl}, with your tasks as a Tasks list. An app that asks for one calendar takes its address." style="m-muted q-pa-sm q-mb-none"/>
+                <label type="p" condition="!shellShown" text="A phone or a calendar app logged in with your username ${syncAddresses.username} and an app password finds all of these from ${syncAddresses.davUrl}, with your tasks as a Tasks list. An app that asks for one calendar takes its address." style="m-muted q-pa-sm q-mb-none"/>
                 <!-- hemp: mr-boss:outline/CalendarSettings#eygab -->
                 <form-list name="CalDavCalendars" list="davCalendarRows" skip-form="true" paginate="false">
                     <field name="calendarName"><default-field title="Calendar"><display/></default-field></field>
                     <field name="davAddress"><default-field title="CalDAV address"><display/></default-field></field>
                     <field name="accessText"><default-field title="On the device"><display/></default-field></field>
                 </form-list>
-                <container style="q-pa-sm"><link url="../Sync" text="Set up a device" icon="sym_o_sync" link-type="anchor"/></container>
+                <container style="q-pa-sm"><link url="${devicesUrl}" url-type="plain" text="Set up a device" icon="sym_o_sync" link-type="anchor" condition="devicesUrl"/></container>
             </box-body-nopad></container-box>
         </widgets><fail-widgets>
             <container-box type="info"><box-header title="Phones and desktop apps"/><box-body>

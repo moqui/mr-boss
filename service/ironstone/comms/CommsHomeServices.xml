@@ -248,7 +248,9 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('mantle.work.EventServices.get#FullCalendarData').parameters({partyId: partyId, start: fmt(fromMillis, 'yyyy-MM-dd'),
                 end: fmt(thruMillis, 'yyyy-MM-dd'), excludeCancelled: true, titleGString: '${workEffort.workEffortName || workEffort.workEffortId}'}).call()
             if (ec.message.hasError()) return
-            const events = Array.from(out?.eventList || []).filter((event) => (event.endMillis == null || Number(event.endMillis) > fromMillis)
+            // those of a household's calendar are on its own pages alone, as on Today (Mantle's WorkScope.js)
+            const events = ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js').eventsHere(out?.eventList, partyId)
+                .filter((event) => (event.endMillis == null || Number(event.endMillis) > fromMillis)
                     && Number(event.startMillis || 0) <= thruMillis)
                 .sort((left, right) => Number(left.startMillis || 0) - Number(right.startMillis || 0)).slice(0, Math.min(Math.max(Number(limit) || 10, 1), 50))
             if (!events.length) return

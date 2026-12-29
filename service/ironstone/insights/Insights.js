@@ -380,8 +380,10 @@ function context(p) {
 // shareGroups), and are then read by the registered displays, each showing only what its own display account's grants and
 // organizations give.
 const wallDisplayGroupId = "BOSS_INSIGHTS_DISPLAY"
+// A household of the user's is none of them either: what is shared here is a business's.
 function shareGroupIds() {
-    return Array.from(ec.user.getUserGroupIdSet() || []).filter(groupId => groupId !== "ALL_USERS")
+    const isOffered = ec.resource.script("component://mr-mantle/service/mantle/party/HouseholdShares.js").offered()
+    return Array.from(ec.user.getUserGroupIdSet() || []).filter(groupId => groupId !== "ALL_USERS" && isOffered(groupId))
 }
 function shareGroups() {
     required()

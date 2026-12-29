@@ -52,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             const {fileRecords} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveList: fileRecords ? Array.from(out.driveList).filter((drive) => !drive.isRecords) : out.driveList,
                 personalDriveId: out.personalDriveId, recordsDriveId: fileRecords ? null : out.recordsDriveId, tagList: out.tagList, pendingShareCount: out.pendingShareCount, isAdmin: out.isAdmin,
+                isHome: !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode(),
                 userId: ec.user.userId})
         ]]></script></actions>
         <default-response type="none"/>

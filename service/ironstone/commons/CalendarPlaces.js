@@ -59,14 +59,16 @@ function notInvited(skippedList) {
 // Find a time: the hours in which the people (the user too) and the room are free, at most 12, from a day on.
 function freeTimes({partyIds, fromDay, dayCount, durationMinutes, facilityId, workingHoursOnly}) {
     const ids = list(partyIds), me = ec.user.userAccount?.partyId
+    // a home has no rooms to book and no working hours
+    const isHome = !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
     if (me && !ids.includes(me)) ids.unshift(me)
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(fromDay || '')) ? String(fromDay) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
     const days = Math.min(14, Math.max(1, Number(dayCount) || 5))
     const startOf = (text) => Number(String(ec.l10n.parseTimestamp(text + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')))
     const [y, m, d] = day.split('-').map(Number)
-    const out = call('mantle.work.EventServices.get#FreeBusy', {partyIdList: ids, facilityIdList: facilityId ? [facilityId] : [],
+    const out = call('mantle.work.EventServices.get#FreeBusy', {partyIdList: ids, facilityIdList: facilityId && !isHome ? [facilityId] : [],
         fromDate: new Date(startOf(day)), thruDate: new Date(startOf(new Date(Date.UTC(y, m - 1, d + days)).toISOString().substring(0, 10))),
-        workingHoursOnly, durationMinutes: Math.max(15, Number(durationMinutes) || 60), slotMinutes: 30, suggestionLimit: 12})
+        workingHoursOnly: workingHoursOnly && !isHome, durationMinutes: Math.max(15, Number(durationMinutes) || 60), slotMinutes: 30, suggestionLimit: 12})
     return {partyIds: ids, fromDay: day, days, freeBusyList: list(out.freeBusyList), slots: list(out.suggestedSlotList)}
 }
 

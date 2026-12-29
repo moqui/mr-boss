@@ -183,8 +183,11 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the user's calendars to put an event in, and the books for a contact -->
         <if condition="kind === 'event'">
             <service-call name="mantle.work.CalendarServices.get#UserCalendars" out-map="calendarsOut"/>
-            <set field="calendarOptions" from="Array.from(calendarsOut.calendarList || []).filter((calendar) => ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId)
-                    &amp;&amp; calendar.calendarKindEnumId !== 'CalkSubscription')"/>
+            <script><![CDATA[
+                const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
+                calendarOptions = Array.from(calendarsOut.calendarList || []).filter(choices.isOffered)
+                    .map((calendar) => ({calendarId: calendar.calendarId, calendarName: choices.nameOf(calendar)}))
+            ]]></script>
             <set field="calendarId" from="calendarsOut.defaultCalendarId"/>
         </if>
         <if condition="kind === 'contact'">

@@ -334,7 +334,8 @@ along with this software (see the LICENSE.md file). If not, see
             (the userId), value (the same), label, partyId}. Only the people the user may reach, as the framework's people search:
             a user the apps' chat-target providers refuse (IronStone's: the users of parties the user may see, Comms.xml) is left out, as one that
             does not exist (org.moqui.chat.ChatServices get#RefusedUsers; SEC-COM-01). A project's client contact may be found,
-            as Projects mentions them.</description>
+            as Projects mentions them. In a household's request those of the household in use and its guests, and nobody else to a guest or
+            who is in none.</description>
         <in-parameters>
             <parameter name="term"/>
             <parameter name="limit" type="Integer" default="10"/>
@@ -343,6 +344,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="termText" from="String(term || '').trim()"/>
             <set field="pageLimit" from="Math.min(Math.max(Number(limit) || 10, 1), 50)"/>
+            <script><![CDATA[
+                const households = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js')
+                const now = households.mode()
+                homePartyIds = !now ? null : households.inside(now) ? households.peopleOf(now.householdPartyId, true) : ['_NA_']
+            ]]></script>
             <!-- more than a page, so the people left out below seldom leave it short -->
             <entity-find entity-name="moqui.security.UserAccount" list="accountList" limit="${Math.min(pageLimit * 3, 150)}">
                 <econditions combine="or">
@@ -351,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <econdition field-name="partyId" from="String(term || '').trim()"/>
                 </econditions>
                 <econdition field-name="partyId" operator="is-not-null"/>
+                <econdition field-name="partyId" operator="in" from="homePartyIds" ignore="homePartyIds == null"/>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>
                 <order-by field-name="^userFullName,^username"/>
             </entity-find>

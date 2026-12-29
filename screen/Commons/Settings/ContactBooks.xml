@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (user) who = user.userFullName || user.username
                     } else if (share.userGroupId) {
                         const group = ec.entity.find('moqui.security.UserGroup').condition('userGroupId', share.userGroupId).useCache(true).one()
-                        if (group) who = (group.description || group.userGroupId) + ' (' + L('group') + ')'
+                        if (group) who = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js').groupName(share.userGroupId) || (group.description || group.userGroupId) + ' (' + L('group') + ')'
                     }
                     return {contactBookShareId: share.contactBookShareId, contactBookId: book.contactBookId, who: who, isMe: share.userId === ec.user.userId,
                         permissionText: permissionText[share.permissionEnumId] || share.permissionEnumId}
@@ -119,6 +119,17 @@ along with this software (see the LICENSE.md file). If not, see
             davBookRows = syncAddresses.addressBooksUrl ? bookList.map((book) => ({contactBookName: book.contactBookName,
                 davAddress: syncAddresses.addressBooksUrl + encodeURIComponent(book.contactBookId) + '/',
                 accessText: book.isOwner && !book.isShared ? L('Read and change') : L('Read only: change its contacts here')})) : []
+            // an app that has no page for it says less of it (ScreenMount.js)
+            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
+            // the page where a device's own password is made, in the app of this request
+            devicesUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('devices')
+            // the groups a book may be shared with: at home all of the household, at work none of a household (Mantle's HouseholdShares.js)
+            const {offered, groupName, audience} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
+            const isOffered = offered()
+            groupOptions = Array.from(ec.entity.find('moqui.security.UserGroup').orderBy('description').useCache(true).list())
+                .filter((group) => isOffered(group.userGroupId)).map((group) => ({key: group.userGroupId,
+                    text: groupName(group.userGroupId) || group.description || group.userGroupId}))
+            groupFieldTitle = L(audience() ? 'Or all of the household' : 'Or a user group')
             // a household is the only organization of its request. Where the app that mounts the screen has no choice of one, it is
             // shown as text, in the app's word for it (ScreenMount.js)
             const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
@@ -195,10 +206,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="contactBookId" from="book.contactBookId"><default-field><hidden/></default-field></field>
                                 <field name="shareUserId"><default-field title="User">
                                     <drop-down allow-empty="true"><dynamic-options transition="searchUsers" server-search="true" min-length="1"/></drop-down></default-field></field>
-                                <field name="shareUserGroupId"><default-field title="Or a user group">
-                                    <drop-down allow-empty="true"><entity-options key="${userGroupId}" text="${description || userGroupId}">
-                                        <entity-find entity-name="moqui.security.UserGroup" cache="true"><order-by field-name="description"/></entity-find>
-                                    </entity-options></drop-down></default-field></field>
+                                <field name="shareUserGroupId"><conditional-field condition="groupOptions.length" title="${groupFieldTitle}">
+                                    <drop-down allow-empty="true"><list-options list="groupOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                                    <default-field><ignored/></default-field></field>
                                 <field name="permissionEnumId"><default-field title="May">
                                     <radio no-current-selected-key="CbpView"><option key="CbpView" text="View and export"/><option key="CbpEdit" text="Edit members and groups"/>
                                         <option key="CbpManage" text="Manage the book and its shares"/></radio></default-field></field>
@@ -258,14 +268,15 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- CardDavInfo: the CardDAV addresses (design §11 Sync) -->
         <section name="CardDavInfo" condition="syncAddresses.addressBooksUrl"><widgets>
             <container-box><box-header title="Phones and desktop apps (CardDAV)"/><box-body-nopad>
-                <label type="p" text="A phone or a contacts app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds these books from ${syncAddresses.davUrl}. A contact made or changed on the device is a personal contact of yours; a shared book is read there and changed here." style="m-muted q-pa-sm q-mb-none"/>
+                <label type="p" condition="shellShown" text="A phone or a contacts app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds these books from ${syncAddresses.davUrl}. A contact made or changed on the device is a personal contact of yours; a shared book is read there and changed here." style="m-muted q-pa-sm q-mb-none"/>
+                <label type="p" condition="!shellShown" text="A phone or a contacts app finds these books from ${syncAddresses.davUrl}, with your username ${syncAddresses.username} and an app password. A contact made there is your own; a shared book is only read there." style="m-muted q-pa-sm q-mb-none"/>
                 <!-- hemp: mr-boss:outline/ContactBooks#elcug -->
                 <form-list name="CardDavBooks" list="davBookRows" skip-form="true" paginate="false">
                     <field name="contactBookName"><default-field title="Book"><display/></default-field></field>
                     <field name="davAddress"><default-field title="CardDAV address"><display/></default-field></field>
                     <field name="accessText"><default-field title="On the device"><display/></default-field></field>
                 </form-list>
-                <container style="q-pa-sm"><link url="../Sync" text="Set up a device" icon="sym_o_sync" link-type="anchor"/></container>
+                <container style="q-pa-sm"><link url="${devicesUrl}" url-type="plain" text="Set up a device" icon="sym_o_sync" link-type="anchor" condition="devicesUrl"/></container>
             </box-body-nopad></container-box>
         </widgets><fail-widgets>
             <container-box type="info"><box-header title="Phones and desktop apps"/><box-body>

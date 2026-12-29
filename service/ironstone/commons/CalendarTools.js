@@ -312,7 +312,7 @@ function planNew(p) {
     const span = start.ms ? {startMs: start.ms, endMs: end ? end.ms : start.ms + HOUR} : {first: start.day, last: end ? end.day : start.day}
     if (span.first ? span.last < span.first : span.endMs <= span.startMs) throw refused('The end is after the start')
     if (given(p.repeat) && !REPEATS[p.repeat]) throw refused(`repeat is ${Object.keys(REPEATS).join(', ')}; any other rule is set on the event's own screen`)
-    const setup = setupOf(), options = list(setup.calendarList).filter((calendar) => calendar.canAdd).map((calendar) => ({value: calendar.calendarId, label: calendar.calendarName, calendar}))
+    const setup = setupOf(), options = list(setup.calendarList).filter((calendar) => calendar.canAdd).map((calendar) => ({value: calendar.calendarId, label: calendar.choiceName || calendar.calendarName, calendar}))
     const calendar = given(p.calendar) ? pick(options, p.calendar, 'calendar that takes new events').calendar : options.find((one) => one.value === setup.defaultCalendarId)?.calendar || options.find((one) => one.calendar.group === 'mine')?.calendar || null
     const reminder = given(p.reminderMinutes) ? Number(p.reminderMinutes) : given(setup.defaults?.defaultReminder) ? Number(setup.defaults.defaultReminder) : null
     if (reminder !== null && !(reminder >= 0 && reminder <= 43200)) throw refused('reminderMinutes is 0 to 43200')
@@ -320,7 +320,7 @@ function planNew(p) {
         where: given(p.where) ? String(p.where).trim() : null, description: given(p.description) ? plainLines(p.description) : null}
 }
 const calendarWords = (calendar) => !calendar ? 'In a calendar of your own, which is made with it.'
-    : `In the calendar ${quoted(calendar.calendarName, 60)}` + (calendar.group === 'shared' ? `, which others see too.` : Number(calendar.shareCount) > 0 ? `, which you share with others.` : '.') + (calendar.hasPublishLink ? ' Its public link shows it to anyone who has the link.' : '')
+    : `In the calendar ${quoted(calendar.choiceName || calendar.calendarName, 60)}` + (['shared', 'household'].includes(calendar.group) ? `, which others see too.` : Number(calendar.shareCount) > 0 ? `, which you share with others.` : '.') + (calendar.hasPublishLink ? ' Its public link shows it to anyone who has the link.' : '')
 // With the words of a card go the names of the values that they tell whole: people, a room and a calendar by their names, a
 // time by its day and hour.
 const toldWhole = (text, max) => plain(text, max) === String(text ?? '').replace(/\s+/g, ' ').trim()

@@ -261,6 +261,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></if>
         <service-call name="ironstone.commons.EventServices.get#EventDetail" in-map="{workEffortId:workEffortId, instanceStart:instanceStart}" out-map="detail"/>
         <set field="recordFound" from="!!detail.visible"/>
+        <!-- what the app that mounts the page leaves out of it (ScreenMount.js) -->
+        <set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/>
         <!-- the mounting app's links above the tabs (impl-marketing P16: Marketing's Registration setup): eventAppLinks, a list its own area
             sets in its always-actions, data and never a right (a request carrying eventAppLinks, text or a JSON body's list, shows none);
             each target checks again -->
@@ -278,7 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
             canEdit = !!detail.canEdit
             // the rooms and equipment: an editor, or the organizer of an event an application keeps (impl-maintenance F356)
             // nothing is booked where the app that mounts the page has no rooms and equipment (ScreenMount.js)
-            canBook = !!detail.canBook && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.calendarRooms
+            canBook = !!detail.canBook && !mount.hide.calendarRooms
             managedBy = detail.managedBy || ''
             canRsvp = !!detail.canRsvp
             canSetReminders = !!detail.canSetReminders
@@ -290,6 +292,9 @@ along with this software (see the LICENSE.md file). If not, see
             equipmentList = event.equipment || []
             reminderList = detail.reminderList || []
             calendarOptions = detail.calendarOptions || []
+            const households = calendarOptions.filter((option) => option.isHousehold && option.value !== edit.calendarId)
+            moveNoteCalendarIds = households.map((option) => option.value)
+            moveNote = !households.length ? '' : households.length === 1 ? households[0].seenBy : L('Everyone in that household sees it')
             roomOptions = detail.roomOptions || []
             equipmentOptions = detail.equipmentOptions || []
             linkedRecordList = detail.linkedRecordList || []
@@ -299,6 +304,8 @@ along with this software (see the LICENSE.md file). If not, see
             myStatusId = event.myStatusId || ''
             visibilityOptions = [{key: '', text: L('Its people and calendars')}, {key: 'WevAllUsers', text: event.allUsersLabel}, {key: 'WevWorkGroup', text: L('Its work group')},
                 {key: 'WevRestricted', text: L("Private: the people on it and its calendar's editors")}]
+            // at home "everyone" would be everyone on this server; one that has it keeps it
+            if (mount.hide.calendarEveryone) visibilityOptions = visibilityOptions.filter(({key}) => !['WevAllUsers', 'WevWorkGroup'].includes(key) || key === edit.visibilityEnumId)
             scopeOptions = [{key: 'this', text: L('This event')}, {key: 'following', text: L('This and following events')}, {key: 'all', text: L('All events')}]
             // the header: the calendar's color chip, the status, when and the facts
             const color = event.calendar?.color && /^#[0-9a-fA-F]{3,8}$/.test(event.calendar.color) ? event.calendar.color : null
@@ -324,7 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
                 + (myAnswer ? fact('Your answer', enc(myAnswer[0]), myAnswer[1]) : '')
                 + (event.joinUrl ? fact('Video call', '<a href="' + enc(event.joinUrl) + '" target="_blank" rel="noopener noreferrer">' + enc(L('Join')) + '</a>', '') : '')
                 + '</div>'
-            captionText = [L('Event') + ' ' + workEffortId, event.timeZone ? L('Time zone') + ' ' + event.timeZone : null].filter((part) => part).join(' · ')
+            captionText = [mount.hide.eventKeys ? null : L('Event') + ' ' + workEffortId, event.timeZone ? L('Time zone') + ' ' + event.timeZone : null].filter((part) => part).join(' · ')
             // the tabs: Chatter is a tab only below 1440 px, beside the overview from there
             const tabs = [['overview', 'Overview'], ['attendees', 'Attendees' + (otherAttendees.length ? ' (' + otherAttendees.length + ')' : '')], ['reminders', 'Reminders'],
                 ['files', 'Files'], ['chatter', 'Chatter']]
@@ -368,7 +375,8 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="EventNotFound" condition="!recordFound"><widgets>
             <container-box type="warning"><box-header title="Not available"/><box-body>
-                <label type="p" text="Event ${workEffortId} is not available: it does not exist, or you are not on it and it is in no calendar you see."/>
+                <label type="p" condition="!mount.hide.eventKeys" text="Event ${workEffortId} is not available: it does not exist, or you are not on it and it is in no calendar you see."/>
+                <label type="p" condition="mount.hide.eventKeys" text="This event is not available. It may be gone, or in a calendar you do not see."/>
                 <link url="calendar" text="Back to the calendar" link-type="anchor"/>
             </box-body></container-box>
         </widgets></section>
@@ -634,11 +642,14 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="description"><default-field title="Description"><text-area rows="5" cols="50"/></default-field></field>
                                             <field name="calendarId" co-edit="false"><default-field title="Calendar">
                                                 <drop-down allow-empty="true"><list-options list="calendarOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                                            <!-- an event moved to a household's calendar is seen by all of its people: said as it is chosen -->
+                                            <field name="moveNote" co-edit="false"><conditional-field condition="moveNote" title=""><display text="${moveNote}" also-hidden="false" style="text-body2 text-warning"/>
+                                                <visible-when field="calendarId" from="moveNoteCalendarIds"/></conditional-field><default-field><ignored/></default-field></field>
                                             <field name="visibilityEnumId"><default-field title="Who sees it">
                                                 <drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                             <field-layout><field-ref name="description"/><field-row><field-ref name="calendarId"/><field-ref name="visibilityEnumId"/></field-row>
-                                                <field-ref name="submitButton"/></field-layout>
+                                                <field-ref name="moveNote"/><field-ref name="submitButton"/></field-layout>
                                         </form-single>
                                     </widgets><fail-widgets>
                                         <label type="p" text="${descriptionText}" style="text-body2" condition="descriptionText"/>
@@ -666,7 +677,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="instanceStart"><default-field><hidden/></default-field></field>
                                                 <field name="tab" from="tab"><default-field><hidden/></default-field></field>
-                                                <field name="record"><default-field title="Link to a record (an id or a name)">
+                                                <field name="record"><default-field title="${mount.hide.eventKeys ? 'Link to a task or a contact' : 'Link to a record (an id or a name)'}">
                                                     <drop-down allow-empty="true"><dynamic-options transition="searchRecords" server-search="true" min-length="2"/></drop-down>
                                                 </default-field></field>
                                                 <field name="submitButton"><default-field title="Link"><submit/></default-field></field>

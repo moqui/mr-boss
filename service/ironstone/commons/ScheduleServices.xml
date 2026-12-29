@@ -38,6 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (value) => ec.l10n.localize(value)
             const cf = ec.entity.conditionFactory
             resourceList = []
+            // a home has no rooms and equipment to book
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()) return
             // narrowed in the finds, before their limit: each word of the text is in the name or in the name of the site
             const narrowed = (find, idField, nameField, siteField) => {
                 if (resourceId) find = find.condition(idField, resourceId)
@@ -145,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             bookingList = []
             failedSources = []
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()) return // as get#Resources
             const keyList = (Array.isArray(keys) ? keys : String(keys).split(',')).map((key) => String(key).trim()).filter((key) => /^(room|equipment)\|.+/.test(key)).slice(0, 100)
             if (!/^\d{4}-\d{2}-\d{2}$/.test(String(start)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(end))) { ec.message.addError(L('The range is two days, yyyy-MM-dd')); return }
             const partyId = ec.user.userAccount?.partyId || null

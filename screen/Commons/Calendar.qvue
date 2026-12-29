@@ -409,7 +409,9 @@ along with this software (see the LICENSE.md file). If not, see
                             :rules="[value => quickEndRule(value, formProps.fields)]"></m-date-time></div>
                 </div>
                 <div class="row q-col-gutter-sm q-mt-none">
-                    <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.calendarId" name="calendarId" id="BossCalQuickCalendar" :options="calendarOptions" :label="t('Calendar')"></m-drop-down></div>
+                    <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.calendarId" name="calendarId" id="BossCalQuickCalendar" :options="calendarOptions" :label="t('Calendar')"></m-drop-down>
+                        <!-- who sees it, where that follows the calendar: a household's -->
+                        <div v-if="seenBy(formProps.fields.calendarId)" class="text-caption m-muted" data-state="calendar-seen-by">{{seenBy(formProps.fields.calendarId)}}</div></div>
                     <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.repeat" name="repeat" id="BossCalQuickRepeat" :options="repeatOptions(formProps.fields.start)" :label="t('Repeat')" allow-empty></m-drop-down></div>
                 </div>
                 <div class="q-mt-sm"><m-drop-down v-model="formProps.fields.attendeePartyIds" name="attendeePartyIds" id="BossCalQuickPeople" multiple server-search :server-min-length="1"
@@ -508,7 +510,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Find a time ===== -->
     <m-dialog v-model="find.open" :title="t('Find a time')" width="560">
         <div>
-            <div class="text-body2 m-muted q-mb-sm">{{roomsShown ? t('The free times of you, the people and the room you pick, in their working hours.')
+            <div class="text-body2 m-muted q-mb-sm">{{!hoursShown ? t('The times when you and the people you pick are all free.') : roomsShown ? t('The free times of you, the people and the room you pick, in their working hours.')
                 : t('The free times of you and the people you pick, in their working hours.')}}</div>
             <m-drop-down v-model="find.partyIds" name="findPartyIds" id="BossCalFindPeople" multiple server-search :server-min-length="1" :options-url="url('searchPeople')" options-method="get" :label="t('People')"></m-drop-down>
             <div class="row q-col-gutter-sm q-mt-none">
@@ -518,7 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
             </div>
             <div class="row items-center q-col-gutter-sm q-mt-none">
                 <div class="col-auto"><m-date-time v-model="find.fromDay" name="findFromDay" id="BossCalFindFrom" type="date" :label="t('From')"></m-date-time></div>
-                <div class="col"><m-check v-model="find.workingOnly" name="findWorkingOnly" id="BossCalFindWorking" :options="[{value: 'Y', label: t('Working hours only')}]"></m-check></div>
+                <div class="col"><m-check v-if="hoursShown" v-model="find.workingOnly" name="findWorkingOnly" id="BossCalFindWorking" :options="[{value: 'Y', label: t('Working hours only')}]"></m-check></div>
                 <div class="col-auto"><q-btn unelevated dense no-caps color="primary" icon="search" :label="t('Find')" :loading="find.loading" @click="runFindTime"></q-btn></div>
             </div>
             <q-list v-if="find.slots.length" bordered separator class="q-mt-md rounded-borders">
@@ -570,7 +572,7 @@ module.exports = {
     data() {
         return {
             ready: false, project: null, resource: null, loadingEvents: false, settingsUrl: null, preferencesUrl: null, setupFailed: [], failedSources: [], skipped: [],
-            calendars: [], projections: [], defaultCalendarId: null, roomOptions: [], roomsShown: false, me: {}, timeZone: '', todayText: '', nowMinutes: 0,
+            calendars: [], projections: [], defaultCalendarId: null, roomOptions: [], roomsShown: false, hoursShown: true, me: {}, timeZone: '', todayText: '', nowMinutes: 0,
             secondTimeZone: null, secondTimeZoneLabel: null,
             defaults: { view: 'week', weekStart: 0, workStart: '09:00', workEnd: '17:00', workDays: [1, 2, 3, 4, 5], defaultDuration: 60,
                 defaultReminder: '10', showDeclined: false, showWeekNumbers: false, showTasks: false, hiddenCalendarIds: [] },
@@ -607,11 +609,11 @@ module.exports = {
         screenPath() { return this.$root.basePath + '/' + (this.calIndex >= 0 ? this.pathList.slice(0, this.calIndex + 1) : ['Commons', 'Calendar']).join('/'); },
         linkPath() { return this.$root.linkBasePath + '/' + (this.calIndex >= 0 ? this.pathList.slice(0, this.calIndex + 1) : ['Commons', 'Calendar']).join('/'); },
         schedulesUrl() { return this.linkPath + '/Schedules'; },
-        shownView() { return this.phone && !['day', 'agenda'].includes(this.view) ? 'day' : this.view; },
+        shownView() { return this.phone && !['day', 'agenda'].includes(this.view) ? 'day' : this.view === 'workweek' && !this.hoursShown ? 'week' : this.view; },
         isTimeGrid() { return ['day', 'workweek', 'week'].includes(this.shownView); },
         viewOptions() {
             if (this.phone) return [{ label: this.t('Day'), value: 'day' }, { label: this.t('Agenda'), value: 'agenda' }];
-            return [{ label: this.t('Day'), value: 'day' }, { label: this.t('Work week'), value: 'workweek' }, { label: this.t('Week'), value: 'week' },
+            return [{ label: this.t('Day'), value: 'day' }, ...(this.hoursShown ? [{ label: this.t('Work week'), value: 'workweek' }] : []), { label: this.t('Week'), value: 'week' },
                 { label: this.t('Month'), value: 'month' }, { label: this.t('Agenda'), value: 'agenda' }];
         },
         weekStartDay() { return this.startOfWeek(this.date || this.todayText); },
@@ -704,11 +706,11 @@ module.exports = {
             return weeks;
         },
         calendarGroups() {
-            const groups = [{ key: 'mine', label: this.t('My calendars') }, { key: 'subscription', label: this.t('Subscriptions') }, { key: 'shared', label: this.t('Shared with me') }];
+            const groups = [{ key: 'mine', label: this.t('My calendars') }, { key: 'household', label: this.t('Household') }, { key: 'subscription', label: this.t('Subscriptions') }, { key: 'shared', label: this.t('Shared with me') }];
             return groups.map((group) => Object.assign(group, { calendars: this.calendars.filter((cal) => cal.group === group.key) })).filter((group) => group.calendars.length);
         },
         calendarOptions() {
-            return this.calendars.filter((cal) => cal.canAdd).map((cal) => ({ value: cal.calendarId, label: cal.calendarName }));
+            return this.calendars.filter((cal) => cal.canAdd).map((cal) => ({ value: cal.calendarId, label: cal.choiceName || cal.calendarName }));
         },
         reminderOptions() {
             return [{ value: '0', label: this.t('At the start') }, { value: '5', label: this.t('5 min before') }, { value: '10', label: this.t('10 min before') },
@@ -970,6 +972,8 @@ module.exports = {
             }
             return out;
         },
+        // who sees an event of a calendar, as the setup says
+        seenBy(calendarId) { return (this.calendars.find((cal) => cal.calendarId === calendarId) || {}).seenBy || ''; },
         // ===== loading =====
         loadSetup() {
             return moqui.request(this.url('calendarSetup')).then((result) => {
@@ -987,6 +991,8 @@ module.exports = {
                 this.roomOptions = json.roomOptions || [];
                 // the rooms and equipment, but where the app that mounts the calendar leaves them out (ScreenMount.js)
                 this.roomsShown = !(json.hide && json.hide.calendarRooms);
+                // and the hours somebody works in
+                this.hoursShown = !(json.hide && json.hide.calendarHours);
                 this.projections = json.projectionList || [];
                 // null where the person has no such page; the other calendars of this component do not say, and go to Commons'
                 const pageUrl = (name, page) => (name in json ? json[name] : this.$root.linkBasePath + '/Commons/Settings/' + page);
@@ -1188,6 +1194,7 @@ module.exports = {
             return Object.assign(style, { background: item.color || 'var(--q-primary)' });
         },
         offBands(cell) {
+            if (!this.hoursShown) return [];
             const toMinutes = (text) => Number(String(text).slice(0, 2)) * 60 + Number(String(text).slice(3, 5));
             const work = (this.defaults.workDays || [1, 2, 3, 4, 5]).map(Number);
             if (!work.includes(weekdayOf(cell.date))) return [{ key: 'all', top: 0, height: 24 * this.hourPx }];
@@ -1577,7 +1584,7 @@ module.exports = {
             return [
                 { keys: 't', label: this.t('Calendar: today'), action: 'calendarToday', when, run: run(() => this.goToday()) },
                 { keys: 'd', label: this.t('Calendar: day view'), action: 'calendarDay', when, run: run(() => this.setView('day')) },
-                { keys: 'x', label: this.t('Calendar: work week view'), action: 'calendarWorkWeek', when, run: run(() => this.setView('workweek')) },
+                { keys: 'x', label: this.t('Calendar: work week view'), action: 'calendarWorkWeek', when: () => this.hoursShown && when(), run: run(() => this.setView('workweek')) },
                 { keys: 'w', label: this.t('Calendar: week view'), action: 'calendarWeek', when, run: run(() => this.setView('week')) },
                 { keys: 'm', label: this.t('Calendar: month view'), action: 'calendarMonth', when, run: run(() => this.setView('month')) },
                 { keys: 'a', label: this.t('Calendar: agenda'), action: 'calendarAgenda', when, run: run(() => this.setView('agenda')) },

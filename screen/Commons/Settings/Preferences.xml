@@ -115,6 +115,9 @@ along with this software (see the LICENSE.md file). If not, see
             // the organization's own zone, in the words of the app that mounts the screen (ScreenMount.js)
             const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
             hidesMail = !!screenMount.state().hide.mailPreferences
+            hidesHours = !!screenMount.state().hide.calendarHours
+            calendarViews = [['day', 'Day'], ['workweek', 'Work week'], ['week', 'Week'], ['month', 'Month'], ['agenda', 'Agenda']]
+                .filter(([key]) => !hidesHours || key !== 'workweek').map(([key, text]) => ({key, text: ec.l10n.localize(text)}))
             organizationZoneText = screenMount.word('organizationZone', ec.l10n.localize("My organization's time zone"))
             organizationZoneHelp = screenMount.word('organizationZoneHelp',
                 ec.l10n.localize("A second hour column in the day and week views; your organization's zone shows only when it is not yours"))
@@ -152,15 +155,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- hemp: mr-boss:outline/Preferences#eezo8 -->
                     <form-single name="CalendarDefaults" transition="saveCalendarDefaults" map="calendarDefaults">
                         <field name="view"><default-field title="Opens in"><drop-down>
-                            <option key="day" text="Day"/><option key="workweek" text="Work week"/><option key="week" text="Week"/><option key="month" text="Month"/>
-                            <option key="agenda" text="Agenda"/></drop-down></default-field></field>
+                            <list-options list="calendarViews" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="weekStart"><default-field title="Week starts on"><drop-down>
                             <option key="0" text="Sunday"/><option key="1" text="Monday"/><option key="6" text="Saturday"/></drop-down></default-field></field>
-                        <field name="workDays"><default-field title="Working days"><check>
+                        <field name="workDays" hide="hidesHours"><default-field title="Working days"><check>
                             <option key="1" text="Mon"/><option key="2" text="Tue"/><option key="3" text="Wed"/><option key="4" text="Thu"/><option key="5" text="Fri"/>
                             <option key="6" text="Sat"/><option key="0" text="Sun"/></check></default-field></field>
-                        <field name="workStart"><default-field title="Work starts"><date-time type="time" format="HH:mm"/></default-field></field>
-                        <field name="workEnd"><default-field title="Work ends"><date-time type="time" format="HH:mm"/></default-field></field>
+                        <field name="workStart" hide="hidesHours"><default-field title="Work starts"><date-time type="time" format="HH:mm"/></default-field></field>
+                        <field name="workEnd" hide="hidesHours"><default-field title="Work ends"><date-time type="time" format="HH:mm"/></default-field></field>
                         <field name="defaultDuration"><default-field title="A new event lasts"><drop-down>
                             <option key="15" text="15 minutes"/><option key="30" text="30 minutes"/><option key="45" text="45 minutes"/><option key="60" text="1 hour"/>
                             <option key="90" text="1½ hours"/><option key="120" text="2 hours"/></drop-down></default-field></field>

@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     org.moqui.resource.FileServices (get#UserDrives, create#Drive), which check who may do what (R21). -->
 <!-- hemp: mr-boss:outline/Drives -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Drives" default-menu-index="1" server-static="qvt" menu-image="sym_o_hard_drive" menu-image-type="icon">
+        default-menu-title="Drives" default-menu-index="1" menu-image="sym_o_hard_drive" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/Drives#eijya -->
     <transition name="createDrive" method="post">
@@ -51,15 +51,22 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             isAdmin = drivesOut.isAdmin === true
-            // what the app that mounts the screen leaves out of it (ScreenMount.js): the records drive, mirrors, and the storage of a
-            // new drive, which is then one of its further options
+            // what the app that mounts the screen leaves out of it (ScreenMount.js): the records drive, mirrors, and the choice of a new
+            // drive's storage, which is then a folder
             const {fileRecords, fileMirrors, fileStorages} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
             recordsShown = !fileRecords
             mirrorsShown = !fileMirrors
-            storageFolded = !!fileStorages
+            storageShown = !fileStorages
+            // whose members are the people of a household
+            const {householdOf} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdFiles.js')
+            const nameOfHousehold = ({driveId}) => {
+                const householdPartyId = householdOf(driveId)
+                return householdPartyId && ec.resource.expand('Everyone in ${householdName}', '', {
+                    householdName: ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js').partyName(householdPartyId, {stored: true})})
+            }
             driveList = Array.from(drivesOut.driveList || []).filter((drive) => recordsShown || !drive.isRecords).map((drive) => Object.assign({}, drive, {
                 shownName: drive.isPersonal ? L('My files') : drive.driveName,
-                membersText: drive.isPersonal ? L('Only you') : (drive.isRecords ? L('Everyone, each their own records') : String(drive.memberCount || 0)),
+                membersText: drive.isPersonal ? L('Only you') : (drive.isRecords ? L('Everyone, each their own records') : nameOfHousehold(drive) || String(drive.memberCount || 0)),
                 stateText: drive.archivedDate ? L('Archived') : (drive.isMirror && drive.lastFetchError ? L('Last fetch failed') + ': ' + drive.lastFetchError
                     : (drive.usedPercent != null && drive.usedPercent >= 90 ? L('Nearly full') : '')),
                 stateStyle: drive.archivedDate ? 'm-muted' : 'text-warning'}))
@@ -76,18 +83,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="NewDrive" transition="createDrive" focus-field="driveName">
                     <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="description"><default-field title="Description"><text-area rows="2" cols="50"/></default-field></field>
-                    <field name="moreOptions"><conditional-field condition="storageFolded" title="Storage"><check><option key="Y" text="More options"/></check></conditional-field>
-                        <default-field><ignored/></default-field></field>
-                    <field name="storage"><conditional-field condition="storageFolded" title="Storage"><radio no-current-selected-key="folder">
+                    <field name="storage"><conditional-field condition="storageShown" title="Storage"><radio no-current-selected-key="folder">
                         <option key="folder" text="Folder: each file keeps its own versions"/>
                         <option key="gitDb" text="Version-controlled in the database: every change is a commit, and it is in the backup"/>
                         <option key="gitLocal" text="Version-controlled on disk: a git repository on the server that can be cloned"/>
-                    </radio><visible-when field="moreOptions" value="Y"/></conditional-field>
-                    <default-field title="Storage"><radio no-current-selected-key="folder">
-                        <option key="folder" text="Folder: each file keeps its own versions"/>
-                        <option key="gitDb" text="Version-controlled in the database: every change is a commit, and it is in the backup"/>
-                        <option key="gitLocal" text="Version-controlled on disk: a git repository on the server that can be cloned"/>
-                    </radio></default-field></field>
+                    </radio></conditional-field><default-field><ignored/></default-field></field>
                     <field name="memberUserIds"><default-field title="Members">
                         <drop-down allow-multiple="true" allow-empty="true"><dynamic-options transition="searchUsers" server-search="true" min-length="1"/></drop-down>
                     </default-field></field>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
             <form-list name="DriveList" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Name">
                     <link url=".." link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
-                <field name="storageLabel"><default-field title="Storage"><display/></default-field></field>
+                <field name="storageLabel" hide="!storageShown"><default-field title="Storage"><display/></default-field></field>
                 <field name="membersText"><default-field title="Members"><display/></default-field></field>
                 <field name="usedText"><default-field title="Used"><display/></default-field></field>
                 <field name="levelLabel"><default-field title="You"><display style="text-caption"/></default-field></field>

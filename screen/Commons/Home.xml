@@ -127,7 +127,9 @@ along with this software (see the LICENSE.md file). If not, see
             }
             requestsAssignedCount = requests.length
             requestList = requests.slice(0, 10)
-            eventList = Array.from(calendarOut.eventList || []).filter((event) => event.endMillis == null || Number(event.endMillis) > nowMillis)
+            // those of a household's calendar are on its own pages alone, as on Today (Mantle's WorkScope.js)
+            eventList = ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js').eventsHere(calendarOut.eventList, partyId)
+                    .filter((event) => event.endMillis == null || Number(event.endMillis) > nowMillis)
                     .sort((a, b) => Number(a.startMillis || 0) - Number(b.startMillis || 0)).slice(0, 10)
                     .map((event) => ({workEffortId: event.workEffortId, title: event.title, allDay: !!event.allDay,
                         whenText: event.allDay ? fmt(Number(event.startMillis), 'EEE MMM d') + ' · ' + ec.l10n.localize('All day') :

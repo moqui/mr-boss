@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
             user's time zone, today and now in it; secondTimeZone and secondTimeZoneLabel, the zone of the grid's second hour column
             (the preference, else the zone of the user's organization when it is not the user's; none when the user turned it
             off); the user's party and name; the bookable meeting rooms for the quick event, a room in another zone with its city in
-            its label; and the projected calendars (Big-Reviews1 6.7, Joins C2-2: CalendarProjection, the read-only calendars of
+            its label (none in a household's request, nor any projected calendar, which are an employer's); and the projected calendars (Big-Reviews1 6.7, Joins C2-2: CalendarProjection, the read-only calendars of
             shifts, absences, interviews, maintenance and campaigns an app computes) whose owner admits the user, each its own
             app's check (mantle CalendarDavServices.get#ProjectionObjects checkOnly), with whether it is on (the user's choice,
             else on for My shifts, My interviews and My work orders). A part that fails is logged and named in
@@ -257,6 +257,9 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             me = {partyId: partyId, name: ec.user.userAccount?.userFullName || ec.user.username, userId: ec.user.userId}
             const rail = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarRail.js')
+            // a home has no rooms to book and no shifts, and its own calendar has a group of its own in the rail
+            const household = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
+            const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
             // the second hour column: the chosen zone, else the zone set for the user's organization (TimeZones.js), none when
             // turned off, when the organization sets none, or when it shows the user's own times
             const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
@@ -287,14 +290,15 @@ along with this software (see the LICENSE.md file). If not, see
                     if (subscription && subscription.lastFetchStatus === 'error') warning = L('Last fetch failed') + (subscription.lastFetchError ? ': ' + String(subscription.lastFetchError).substring(0, 200) : '')
                     else if (subscription && !subscription.lastFetchDate) warning = L('Not fetched yet')
                     calendarList.push(Object.assign({}, calendar, {shown: !hidden.has(calendar.calendarId),
-                        canAdd: ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId) && calendar.calendarKindEnumId !== 'CalkSubscription',
+                        group: household?.householdPartyId && calendar.ownerPartyId === household.householdPartyId ? 'household' : calendar.group,
+                        canAdd: choices.isOffered(calendar), choiceName: choices.nameOf(calendar), seenBy: choices.seenBy(calendar),
                         freeBusyOnly: calendar.permissionEnumId === 'CalpFreeBusy', warning: warning,
                         lastFetchText: subscription?.lastFetchDate ? ec.l10n.format(subscription.lastFetchDate, 'MMM d, h:mm a') : null}))
                 }
             })
             // the projected calendars the user's apps admit them to (Big-Reviews1 6.7): the owner service decides, as for CalDAV
             const projectionsOn = defaults.projectionIds == null ? ['PeopleMyShifts', 'PeopleMyInterviews', 'MaintenanceMyWork'] : defaults.projectionIds
-            attempt('projected calendars', () => {
+            if (!household) attempt('projected calendars', () => {
                 for (const row of ec.entity.find('mantle.work.calendar.CalendarProjection').orderBy('sequenceNum,calendarProjectionId')
                         .limit(50).disableAuthz().list()) {
                     if (row.disabled === 'Y' || !row.ownerServiceName) continue
@@ -305,7 +309,7 @@ along with this software (see the LICENSE.md file). If not, see
                         description: row.description || null, shown: projectionsOn.includes(row.calendarProjectionId)})
                 }
             })
-            attempt('rooms', () => {
+            if (!household) attempt('rooms', () => {
                 for (const room of ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
                         .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(200).list())
                 {
@@ -462,7 +466,8 @@ along with this software (see the LICENSE.md file). If not, see
             })
             // the projected calendars turned on, each read in its own attempt (Big-Reviews1 6.7): times from epoch millis to the
             // user's wall clock, an all-day event's days as the owner gave them (its end the day after its last)
-            const projections = textList(projectionIds).filter((id) => /^[A-Za-z0-9_.:-]+$/.test(id)).slice(0, 20)
+            // (none in a household's request, as in its setup)
+            const projections = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode() ? [] : textList(projectionIds).filter((id) => /^[A-Za-z0-9_.:-]+$/.test(id)).slice(0, 20)
             if (projections.length) {
                 const dayMillis = (day) => Number(String(ec.l10n.parseTimestamp(day + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')))
                 const fromMillis = dayMillis(start)
@@ -559,7 +564,8 @@ along with this software (see the LICENSE.md file). If not, see
             // the event past the user's filters: check#EventAccess below answers for it (mr-mantle WorkRows.js)
             const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             found = false; visible = false; canEdit = false; canBook = false; isOrganizer = false; isAttendee = false; workEffort = null; managedBy = null
-            const notAvailable = () => ec.resource.expand('Event ${workEffortId} is not available', '', {workEffortId: workEffortId})
+            const notAvailable = () => ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
+                ? ec.l10n.localize('This event is not available') : ec.resource.expand('Event ${workEffortId} is not available', '', {workEffortId: workEffortId})
             const row = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             // a production run (WepProductionRun, a WetEvent) is no event: Manufacturing's services change and copy it, so
             // EventDetail, its edits and duplicate#Event refuse it (impl-manufacturing F39)
@@ -940,7 +946,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="QuickEvent">
         <description>The calendar's quick event (a click or a drag on the grid): ironstone.commons.QuickCreateServices.create#Event (in
-            calendarId, the user's default calendar by default; attendees invited) from start to end (yyyy-MM-dd HH:mm in the user's
+            calendarId, the user's default calendar by default, one of a household's calendar with nobody on it but who is invited; attendees invited) from start to end (yyyy-MM-dd HH:mm in the user's
             time zone; days for an all-day event, end the last day), then a repeat preset (none, daily, weekdays, weekly, monthly,
             yearly: store#EventRecurrence), the user's reminder (reminderMinutes before; store#WorkEffortReminders), a meeting
             room (book#Resource: by its policy booked or requested) and last the invitations, so they tell the place, the room and
@@ -992,9 +998,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (endMs == null) endMs = isAllDay ? startMs : startMs + 3600000
             const ids = attendeePartyIds == null ? [] : (Array.isArray(attendeePartyIds) ? attendeePartyIds : String(attendeePartyIds).split(','))
             const attendees = Array.from(new Set(ids.map((id) => String(id).trim()).filter((id) => id && id !== ec.user.userAccount?.partyId)))
+            const choices = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarChoices.js')
+            if (!choices.mayTake(calendarId)) return
             const created = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Event').parameters({workEffortName: name,
                 estimatedStartDate: new Date(startMs), estimatedCompletionDate: new Date(endMs), allDay: isAllDay ? 'Y' : 'N',
-                calendarId: calendarId || null, attendeePartyIds: attendees, description: description || null, invite: false}).call()
+                calendarId: calendarId || null, attendeePartyIds: attendees, description: description || null, invite: false,
+                includeMe: !choices.isOfHousehold(calendarId)}).call()
             if (ec.message.hasError()) return
             workEffortId = created.workEffortId
             url = created.url
@@ -1163,6 +1172,8 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             const links = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js')
             const {opensFor} = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarLinks.js')
+            // who may give out a link where households are, and the name of a household that a calendar is shared with
+            const {mayLink, groupName} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
             const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
             if (ec.message.hasError()) return
             defaultCalendarId = out?.defaultCalendarId || null
@@ -1189,7 +1200,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const names = []
                     const shares = Array.from(ec.entity.find('mantle.work.calendar.CalendarShare').condition('calendarId', calendar.calendarId)
                             .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
-                    entry.mayPublish = links.ownsLink(calendar.isOwner, calendar.ownerPartyId)
+                    entry.mayPublish = links.ownsLink(calendar.isOwner, calendar.ownerPartyId) && mayLink(calendar.ownerPartyId)
                     // a link that no longer opens, as the owner's account is closed, is none
                     const current = links.linkOf(shares)
                     const link = current && opensFor(calendar.ownerPartyId) ? current : null
@@ -1208,7 +1219,7 @@ along with this software (see the LICENSE.md file). If not, see
                         } else if (share.userGroupId) {
                             whoKind = 'group'
                             const group = ec.entity.find('moqui.security.UserGroup').condition('userGroupId', share.userGroupId).one()
-                            who = group ? (group.description || share.userGroupId) : share.userGroupId
+                            who = groupName(share.userGroupId) || (group ? (group.description || share.userGroupId) : share.userGroupId)
                         } else who = nameOfParty(share.partyId)
                         names.push(who)
                         shareList.push({calendarShareId: share.calendarShareId, calendarId: calendar.calendarId, calendarName: calendar.calendarName,
@@ -1230,7 +1241,8 @@ along with this software (see the LICENSE.md file). If not, see
             person, or whoever manages an organization's calendar. Refused for others; null when it has no link. It is a secret:
             a caller shows it to the user and writes it nowhere.</description>
         <in-parameters><parameter name="calendarId" required="true"/></in-parameters>
-        <out-parameters><parameter name="linkPath"/></out-parameters>
+        <out-parameters><parameter name="linkPath"/><parameter name="waits" type="Boolean"><description>There is one, and the
+            user says first who they are, as a link of a household asks</description></parameter></out-parameters>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js').execute('get', context))</script></actions>
     </service>
     <service verb="store" noun="CalendarLink">

@@ -342,7 +342,10 @@ function organizationGroups(parameters) {
                   .list()
           ).map(row => row.userGroupId)
         : []
-    return query.condition("userGroupId", "in", groupIds.length ? groupIds : ["_NA_"])
+    // the households of the organization's people are none of its groups
+    const isOffered = ec.resource.script("component://mr-mantle/service/mantle/party/HouseholdShares.js").offered()
+    const offered = groupIds.filter(isOffered)
+    return query.condition("userGroupId", "in", offered.length ? offered : ["_NA_"])
 }
 
 const enumTypes = [

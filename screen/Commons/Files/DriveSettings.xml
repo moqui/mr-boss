@@ -127,18 +127,21 @@ along with this software (see the LICENSE.md file). If not, see
             drive = settings.drive || {}
             canManage = (settings.level || 0) >= 3 && drive.driveKindEnumId !== 'RdkRecords'
             isPersonal = drive.driveKindEnumId === 'RdkPersonal'
+            // the members of a household's own drive are the people of the household
+            canChangeMembers = canManage && !settings.isOfHousehold
             isMirror = drive.repositoryKind === 'remote' || drive.driveKindEnumId === 'RdkMirror'
             isAdmin = settings.isAdmin === true
             memberList = Array.from(settings.memberList || [])
             const STORAGE = {folder: L('Folder: each file keeps its own versions'), 'git-db': L('Version-controlled in the database'),
                 'git-local': L('Version-controlled on disk'), 'git-remote': L('Read-only mirror')}
             storageText = STORAGE[drive.storage] || drive.storage || ''
-            // SFTP and git are left out where the app that mounts the screen does (ScreenMount.js)
-            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
+            // SFTP and git, and how a drive is stored, are left out where the app that mounts the screen does (ScreenMount.js)
+            const {syncShell, fileStorages} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
+            shellShown = !syncShell
             titleText = isPersonal ? L('My files') : (drive.driveName || driveId)
             quotaMb = drive.quotaBytes != null ? String(Math.round(Number(drive.quotaBytes) / 104857.6) / 10) : ''
             const fmt = (millis) => millis ? ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd HH:mm') : ''
-            facts = [{label: L('Storage'), value: storageText}, {label: L('Owner'), value: settings.ownerName || ''},
+            facts = [{label: L('Storage'), value: fileStorages ? '' : storageText}, {label: L('Owner'), value: settings.ownerName || ''},
                 {label: L('Created'), value: fmt(drive.createdDate)}]
             if (drive.repositoryId) facts.push({label: L('Repository'), value: drive.repositoryId + (drive.branch ? ' · ' + drive.branch : '')})
             if (drive.headCommitId) facts.push({label: L('Head commit'), value: String(drive.headCommitId).slice(0, 10)})
@@ -208,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="6">
                 <section name="Members" condition="!isPersonal &amp;&amp; drive.driveKindEnumId !== 'RdkRecords'"><widgets>
                     <container-box><box-header title="Members"/><box-toolbar>
-                        <container-dialog id="AddMemberDialog" button-text="Add" icon="sym_o_person_add" width="520" title="Add a member" condition="canManage">
+                        <container-dialog id="AddMemberDialog" button-text="Add" icon="sym_o_person_add" width="520" title="Add a member" condition="canChangeMembers">
                             <!-- hemp: mr-boss:outline/Drives#ekvcx -->
                             <form-single name="AddMember" transition="addMember">
                                 <field name="driveId"><default-field><hidden/></default-field></field>
@@ -225,7 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="MemberList" list="memberList" skip-form="true" paginate="false">
                             <field name="name"><default-field title="Member"><display/></default-field></field>
                             <field name="permissionLabel"><default-field title="May"><display/></default-field></field>
-                            <field name="change" align="right"><conditional-field condition="canManage" title="">
+                            <field name="change" align="right"><conditional-field condition="canChangeMembers" title="">
                                 <link url="addMember" link-type="hidden-form-link" text="Make viewer" btn-type="secondary"
                                         parameter-map="{driveId:driveId, memberValue:(userId ? 'user:' + userId : 'group:' + userGroupId), permissionEnumId:'RdpView'}"
                                         condition="permissionEnumId !== 'RdpView'"/>
