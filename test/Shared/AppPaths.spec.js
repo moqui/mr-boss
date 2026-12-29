@@ -57,10 +57,8 @@ const NAMED = [
     // the branch of a business
     "screen/Commons/Calendar.qvue",
     "template/ContactRecord.xml",
-    // Commons' knowledge and vault, which mr-home does not mount
-    "screen/Commons/Contacts/VaultContacts.qvue",
+    // where the page is opened with no answer of its setup
     "screen/Commons/Knowledge.qvue",
-    "screen/Commons/Vault.qvue",
     // from the Approvals of another app of BOSS to all of them
     "screen/Commons/Notifications.xml",
     // a card that leads to the other app's settings

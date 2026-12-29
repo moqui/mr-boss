@@ -12,8 +12,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Commons Vault (Vault.xml; mr-moqui plans/archive/Vault-Instances.md §3.1 to §3.12, V3), and the user's vault key under Settings
-    (Settings/VaultKey.xml shows this component too: keyView). The vaults of both locks in a column (a locked one shows its lock
-    and its item count, which is all the server knows), the open vault's items by type with a client-side search over names,
+    (Settings/VaultKey.xml shows this component too: keyView). mr-home mounts both under HomeCommons (setup answers its
+    links, what it hides and its own words, and that the vault is off for who has none there). The vaults of both locks in a
+    column (a locked one shows its lock and its item count, which is all the server knows), the open vault's items by type with a client-side search over names,
     websites, tags and the fields that are not masked, and an item's page: its fields, a masked value shown only when asked for
     (Show) or copied (cleared from the clipboard after boss/vault@clipboard-seconds), its websites, tags and notes, its history,
     Edit, Send a copy, Copy to another vault and Delete; a vault's Rename seals its name again (update#VaultHeader). New vault asks for the lock: shared-key (opened by the user's vault
@@ -50,6 +51,10 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="text-h6 q-mt-sm">{{t('The vault could not start')}}</div>
         <div class="text-body2 m-muted">{{S.failed}}</div>
         <q-btn flat no-caps color="primary" class="q-mt-sm" :label="t('Try again')" @click="start"></q-btn>
+    </div>
+    <div v-else-if="S.config && S.config.off" class="q-pa-lg text-center boss-vault-off">
+        <q-icon name="sym_o_encrypted" size="40px" class="m-muted"></q-icon>
+        <div class="text-body1 q-mt-sm">{{S.config.off}}</div>
     </div>
     <div v-else-if="!S.config || !S.personal" class="q-pa-md">
         <q-skeleton type="text" width="30%" class="text-h5"></q-skeleton>
@@ -115,8 +120,9 @@ along with this software (see the LICENSE.md file). If not, see
     <template v-else-if="keyView">
         <div class="row items-center q-mb-sm">
             <div class="col text-h5">{{t('Vault key')}}</div>
-            <q-btn flat no-caps color="primary" icon="sym_o_encrypted" :label="t('Open the vault')" @click="go('/Commons/Vault')"></q-btn>
+            <q-btn flat no-caps color="primary" icon="sym_o_encrypted" :label="t('Open the vault')" @click="go('vault')"></q-btn>
         </div>
+        <div v-if="words.vaultNote" class="text-body2 m-muted q-mb-md">{{words.vaultNote}}</div>
         <div class="row q-col-gutter-md">
             <div class="col-12 col-md-6"><q-card flat bordered><q-card-section>
                 <div class="text-subtitle1 text-weight-medium">{{t('Your vault key')}}</div>
@@ -140,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                 </template>
                 <q-banner v-if="needsFactor" dense rounded class="q-mt-md m-tonal text-warning">{{t('Your vault key needs a sign-in with a second factor.')}}
-                    <template v-slot:action><q-btn flat dense no-caps color="primary" :label="t('Set one up in Account')" @click="go('/Commons/Settings/Account')"></q-btn></template></q-banner>
+                    <template v-if="links.account" v-slot:action><q-btn flat dense no-caps color="primary" :label="t('Set one up in Account')" @click="go('account')"></q-btn></template></q-banner>
             </q-card-section></q-card></div>
 
             <div class="col-12 col-md-6"><q-card flat bordered><q-card-section>
@@ -198,11 +204,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-item clickable :disable="!openVaults.length" @click="openExport"><q-item-section avatar><q-icon name="sym_o_download"></q-icon></q-item-section><q-item-section>{{t('Export, encrypted')}}</q-item-section></q-item>
                 <q-item clickable @click="openDeliveries"><q-item-section avatar><q-icon name="sym_o_inbox"></q-icon></q-item-section><q-item-section>{{t('Sent to you')}}</q-item-section>
                     <q-item-section v-if="S.deliveries.length" side><q-badge color="primary">{{S.deliveries.length}}</q-badge></q-item-section></q-item>
-                <q-item clickable @click="go('/Commons/Settings/VaultKey')"><q-item-section avatar><q-icon name="sym_o_key"></q-icon></q-item-section><q-item-section>{{t('Vault key')}}</q-item-section></q-item>
+                <q-item clickable @click="go('vaultKey')"><q-item-section avatar><q-icon name="sym_o_key"></q-icon></q-item-section><q-item-section>{{t('Vault key')}}</q-item-section></q-item>
                 <q-item clickable @click="about = true"><q-item-section avatar><q-icon name="sym_o_info"></q-icon></q-item-section><q-item-section>{{t('What the server sees')}}</q-item-section></q-item>
             </q-list></q-menu></q-btn>
             <q-btn v-if="anyUnlocked" unelevated no-caps class="m-btn-tonal boss-vault-lock" icon="sym_o_lock" :label="phone ? '' : t('Lock')" @click="lockNow"><q-tooltip>{{t('Lock: forget every key in this tab')}}</q-tooltip></q-btn>
         </div>
+        <div v-if="words.vaultNote" class="text-caption m-muted q-mb-sm">{{words.vaultNote}}</div>
         <q-input v-if="openVaults.length && phone" dense outlined clearable v-model="search" class="q-mb-sm" :placeholder="t('Search the open vaults')" autocomplete="off">
             <template v-slot:prepend><q-icon name="sym_o_search"></q-icon></template></q-input>
 
@@ -317,7 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </template>
                         <template v-else-if="!S.personal.hasKey">
                             <div class="text-body2">{{t('A shared vault opens with your vault key. Set it up first.')}}</div>
-                            <q-btn flat no-caps color="primary" class="q-mt-xs" :label="t('Set up your vault key')" @click="go('/Commons/Settings/VaultKey')"></q-btn>
+                            <q-btn flat no-caps color="primary" class="q-mt-xs" :label="t('Set up your vault key')" @click="go('vaultKey')"></q-btn>
                         </template>
                         <template v-else-if="!S.unlocked">
                             <q-input :key="'pass-' + current.vaultId" v-model="unlockForm.passphrase" outlined dense type="password" autocomplete="off" :label="t('Your vault key passphrase')" @keyup.enter="openCurrent"></q-input>
@@ -479,7 +486,7 @@ along with this software (see the LICENSE.md file). If not, see
             </div>
         </div>
         <div v-else-if="make.step === 'warn'" class="q-gutter-y-sm boss-vault-warning">
-            <q-banner rounded class="m-tonal text-negative">{{SINGLE_WARNING}}</q-banner>
+            <q-banner rounded class="m-tonal text-negative">{{words.vaultWarning || SINGLE_WARNING}}</q-banner>
             <div class="text-subtitle2">{{t('How to keep the password or key safely')}}</div>
             <ul class="q-my-none q-pl-lg text-body2">
                 <li>{{t('Keep it in a password manager you already trust that is not on this server, or write it down and keep the paper with your important papers (a safe, a safe-deposit box).')}}</li>
@@ -595,6 +602,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </template>
                 <div class="row justify-end"><q-btn unelevated no-caps color="primary" :label="t('Add')" :loading="members.busy" :disable="!members.add.key || !members.add.match" @click="submitAddMember"></q-btn></div>
             </template>
+            <template v-if="recoveryMember || !hide.vaultRecovery">
             <div class="text-subtitle2 q-mt-md">{{t('Organization recovery')}}</div>
             <template v-if="recoveryMember">
                 <div class="text-body2">{{t('On: the organization\'s recovery key can give a member who lost their key and recovery code their access again. Every member is told of a recovery.')}}
@@ -608,6 +616,7 @@ along with this software (see the LICENSE.md file). If not, see
                         :disable="!members.recoveryKeyId" :loading="members.busy" @click="submitRecoveryOn"></q-btn></div>
             </div>
             <div class="text-caption m-muted">{{t('A recovery holder needs this vault\'s id')}}: <span class="boss-vault-words">{{current.vaultId}}</span></div>
+            </template>
             <q-banner v-if="members.remove" rounded class="m-tonal text-negative">
                 {{fill(t('Remove {name}? The vault gets a new key, which they never receive, and every item key is wrapped again. A copy they made of an item before stays theirs: change those passwords at their source.'), {name: nameOf(members.remove.userId)})}}
                 <div><q-checkbox v-model="members.reencrypt" :label="t('Also encrypt every item again now, with new item keys')"></q-checkbox></div>
@@ -1142,12 +1151,17 @@ function makeSession() {
     let client = null;
     let starting = null;
     let locking = false;
+    // the app whose setup S.config is (a page of another household is a document of its own)
+    let configApp = '';
     let pending = null;
     const opened = new Set();
     const slot = (vaultId, version) => vaultId + '@' + version;
     const keyOf = (kind, vaultId) => 'bossVault.' + kind + '.' + ((S.personal && S.personal.userId) || '') + '.' + vaultId;
     const vault = (vaultId) => S.vaults.find((v) => v.vaultId === vaultId) || null;
     const enc = encodeURIComponent;
+    // the app of a page's path, /apps/HomeCommons/Vault, and the one whose Contacts and Vault are a pair: Commons, or HOME's
+    const appOf = (path) => String(path || '').split(/[?#]/)[0].split('/').filter((name) => name.length > 0)[1] || '';
+    const commonsOf = (config) => appOf(config && config.links && config.links.vault) || 'Commons';
     const blank = () => ({ open: false, name: '', items: [], entries: [], memberList: [], leftUserIds: [], info: null, warning: '', forgettable: false });
 
     /** Everything shown of the vaults is dropped: on Lock, on the idle time, a hidden tab, a lost sign-in, or a worker that failed. */
@@ -1254,18 +1268,31 @@ function makeSession() {
         return moqui.request(S.base + '/' + name, { params: params || {} }).then((result) => result.json || {});
     }
     async function init(base) {
-        if (!S.base) S.base = base;
+        S.base = base;
         if (S.loading) return;
         S.loading = true;
         S.failed = '';
         try {
-            if (!S.config) S.config = await screenRequest('setup');
-            await refresh();
+            await configure(appOf(base));
+            if (!S.config.off) await refresh();
         } catch (err) {
             S.failed = messageOf(err);
         } finally {
             S.loading = false;
         }
+    }
+    /** What the app that shows the vault says of it. Another app's page asks again, and one of another suite (Commons of the
+     * business, and HOME's) starts locked: its people, pages and texts are others. */
+    async function configure(app) {
+        if (S.config && !S.config.off && configApp === app) return;
+        const had = S.config;
+        const config = await screenRequest('setup');
+        if (had && commonsOf(had) !== commonsOf(config)) {
+            await lock();
+            S.names = {};
+        }
+        configApp = app;
+        S.config = config;
     }
     async function refresh() {
         S.personal = await api('GET', '/personalKey');
@@ -2025,7 +2052,7 @@ function makeSession() {
             try { return decodeURIComponent(name); } catch (err) { return name; }
         });
         const vaults = (window.moqui && moqui.vaultScreens && moqui.vaultScreens.length) ? moqui.vaultScreens : VAULT_SCREENS;
-        return names.some((name) => vaults.includes(name)) || names.some((name, i) => name === 'Contacts' && names[i - 1] === 'Commons');
+        return names.some((name) => vaults.includes(name)) || names.some((name, i) => name === 'Contacts' && names[i - 1] === commonsOf(S.config));
     }
     let leaveWatched = false;
     function watchLeave(rootVm) {
@@ -2119,6 +2146,10 @@ module.exports = {
         current() { return this.params.vaultId ? session.vault(this.params.vaultId) : null; },
         currentItem() { return this.current && this.current.open && this.params.itemId ? this.current.items.find((item) => item.id === this.params.itemId) || null : null; },
         needsFactor() { return this.S.needsFactor; },
+        // what the app that mounts the page leaves out, its words, and its pages
+        hide() { return (this.S.config && this.S.config.hide) || {}; },
+        words() { return (this.S.config && this.S.config.words) || {}; },
+        links() { return (this.S.config && this.S.config.links) || {}; },
         anyUnlocked() { return this.S.unlocked || this.S.vaults.some((v) => v.open); },
         openVaults() { return this.S.vaults.filter((v) => v.open); },
         writableOpen() { return this.openVaults.filter((v) => this.writable(v)); },
@@ -2238,7 +2269,8 @@ module.exports = {
         t, fill,
         passwordProblem(value) { return passwordProblem(value, this.S.config && this.S.config.username); },
         url(name) { return this.screenPath + '/' + name; },
-        go(path) { this.$root.setUrl(this.$root.linkBasePath + path); },
+        // to a page the setup names, of the app that mounts this one
+        go(name) { if (this.links[name]) this.$root.setUrl(this.links[name]); },
         nameOf(userId) { return this.S.names[userId] || userId || ''; },
         vault(vaultId) { return session.vault(vaultId) || {}; },
         typeOf(id) { return session.typeOf(id); },

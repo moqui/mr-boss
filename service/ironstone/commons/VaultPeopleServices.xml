@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     added to a vault or sent an item (people the user may reach with an active vault key), the names of the people the user's
     own vault records name, the holders a recovery key may be split to, and the groups it may be kept for. People are found
     only as Chatter's people search finds them (ironstone.shared.ChatterServices.search#Users: the users the apps'
-    chat-target providers refuse are left out, as ones that do not exist; SEC-COM-01). -->
+    chat-target providers refuse are left out, as ones that do not exist; SEC-COM-01). In a household's request both search and names
+    refuse who has no vault there (VaultAccess.js). -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
 
     <service verb="search" noun="VaultPeople" allow-remote="false">
@@ -31,7 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
-            if (recoveryHolders && !ec.user.hasPermission('VAULT_RECOVERY')) { optionList = []; return }
+            optionList = []
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js').refused()) return
+            if (recoveryHolders && !ec.user.hasPermission('VAULT_RECOVERY')) return
             const found = ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: term || '', limit: 50}).call()
             const users = Array.from(found?.userList || []).filter((user) => user.id !== ec.user.userId)
             const ids = users.map((user) => user.id)
@@ -62,13 +65,15 @@ along with this software (see the LICENSE.md file). If not, see
             whose keys they checked; the makers of the recovery keys the caller is shown (list#VaultRecoveryKeys), whose keys a
             manager checks to turn recovery on, and their holders where that names them (to a holder of VAULT_RECOVERY, the
             key's holders and its maker); and to a holder of VAULT_RECOVERY the people of the recoveries. Any other id, and a
-            user the apps' chat-target providers refuse to the caller, is answered as itself, as one with no name.</description>
+            user the apps' chat-target providers refuse to the caller, is answered as itself, as one with no name; but not somebody of
+            a household of the caller's, nor in a household's request somebody they reach at work (VaultAccess.js), as their vaults are the same in both.</description>
         <in-parameters><parameter name="userIds"/></in-parameters>
         <out-parameters><parameter name="names" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const asked = String(userIds || '').split(',').map((id) => id.trim()).filter((id) => id).slice(0, 200)
             names = {}
-            if (!asked.length || !ec.user.userId) return
+            const vaults = ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js')
+            if (vaults.refused() || !asked.length || !ec.user.userId) return
             const me = ec.user.userId
             const known = new Set([me])
             const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -88,6 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                 // the makers, and the holders where told, of the recovery keys the caller is shown
                 const shown = ec.service.sync().name('org.moqui.security.VaultServices.list#VaultRecoveryKeys').call()
                 for (const key of Array.from(shown?.recoveryKeyList || [])) {
+                    // a business's keys: in a household's request only of one that a vault of the caller's lists
+                    if (vaults.isHome() && !known.has('recovery:' + key.recoveryKeyId)) continue
                     known.add(key.record.maker_user_id)
                     for (const holder of Array.from(key.holders || [])) known.add(holder.userId)
                 }
@@ -102,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ids.length) return
             const checked = ec.service.sync().name('org.moqui.chat.ChatServices.get#RefusedUsers').parameters({userIdList: ids, hook: 'chat-target'}).call()
             const refused = new Set(checked ? Array.from(checked.refusedUserIdList || []) : ids)
+            for (const id of vaults.knownElsewhere(Array.from(refused))) refused.delete(id)
             const reach = ids.filter((id) => id === me || !refused.has(id))
             if (!reach.length) return
             const accounts = ec.entity.find('moqui.security.UserAccount').condition('userId', 'in', reach).disableAuthz().list()

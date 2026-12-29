@@ -30,6 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Vault.qvue" template="false"/>
-            <text type="tui" location="component://mr-boss/screen/Commons/Settings/VaultKey.tui.json" template="false"/></render-mode>
+            <text type="tui"><![CDATA[${JSON.stringify(ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js').tuiText('VaultKeyTui', 'Your vault key is set up and opened in the browser, in the desktop and mobile apps, or with moqui vault key init on your own computer: its passphrase never reaches the server.'))}]]></text></render-mode>
     </widgets>
 </screen>

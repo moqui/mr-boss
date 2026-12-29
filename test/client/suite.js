@@ -4,6 +4,7 @@ suite(
         "NotesResponses",
         "PageImport",
         "VaultLock",
+        "VaultHome",
         "ProjectsPlanningResponses",
         "ProjectsDiffState",
         "ProjectsTimeAsync",

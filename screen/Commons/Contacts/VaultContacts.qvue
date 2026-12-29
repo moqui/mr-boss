@@ -72,8 +72,10 @@ module.exports = {
     },
     methods: {
         t, fill,
-        openVault() { this.$root.setUrl(this.$root.linkBasePath + '/Commons/Vault'); },
-        openItem(row) { this.$root.setUrl(this.$root.linkBasePath + '/Commons/Vault?' + moqui.objToSearch({ vaultId: row.vaultId, itemId: row.id })); }
+        // the vault of the app that shows the list, Commons or HOME's
+        vaultUrl() { return this.$root.linkBasePath + '/' + (this.$root.currentPathList || [])[0] + '/Vault'; },
+        openVault() { this.$root.setUrl(this.vaultUrl()); },
+        openItem(row) { this.$root.setUrl(this.vaultUrl() + '?' + moqui.objToSearch({ vaultId: row.vaultId, itemId: row.id })); }
     }
 };
 </script>

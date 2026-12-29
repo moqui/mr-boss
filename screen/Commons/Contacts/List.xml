@@ -333,7 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                             style="text-caption m-muted q-px-sm q-mt-xs" condition="hasMore"/>
                     <!-- the private contacts of the user's open vaults, merged in the browser and marked (Contacts/VaultContacts.qvue): they
                         never reach the server, so never CardDAV, mail completion or search (mr-moqui plans/archive/Vault-Instances.md §3.6) -->
-                    <section name="ContactsVault" condition="!mount.hide.contactVault"><widgets>
+                    <section name="ContactsVault" condition="ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js').mayUse()"><widgets>
                         <dynamic-container id="ContactsVaultContacts" transition="../VaultContacts"
                                 parameter-map="{text:findText, letter:findLetter, scope:findScope, contactBookGroupId:findGroupId}"/>
                     </widgets></section>

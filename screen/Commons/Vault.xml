@@ -26,7 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
     hashes of VaultClient.js, its worker and the module, the people with a vault key the user may reach, and the names of the
     people the user's own vault records name (service/ironstone/commons/VaultPeopleServices.xml). Its path names Vault, so the page gets
     the framework's vault screens' Content-Security-Policy (vault@screen-policy), loads as a page of its own, and in the desktop and
-    mobile apps may call their native vault, as Settings/VaultKey, Contacts/VaultContacts and Admin › Security › Recovery keys. -->
+    mobile apps may call their native vault, as Settings/VaultKey, Contacts/VaultContacts and Admin › Security › Recovery keys.
+    IronStone HOME mounts it too, under a root of its own: who has a vault in a household is VaultAccess.js, and setup answers the pages it
+    leads to there and what HOME leaves out (docs/ui/Qvt-Client.md, "Parts and words of a mounted screen"). -->
 <!-- hemp: mr-boss:outline/Vault -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Vault" default-menu-index="9" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_encrypted" menu-image-type="icon">
@@ -60,6 +62,12 @@ along with this software (see the LICENSE.md file). If not, see
                 const value = Number(given)
                 return Number.isFinite(value) && value >= 0 ? value : fallback
             }
+            const paths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+            const {hide, words} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+            // the pages the vault leads to in the app that mounts it; null where the person has none
+            const links = {vault: paths.path('vault'), vaultKey: paths.path('vaultKey'), account: paths.path('account')}
+            const vaults = ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js')
+            if (!vaults.mayUse()) { ec.web.sendJsonResponse({off: vaults.offText(), hide, words, links}); return }
             const types = ec.entity.find('moqui.security.vault.VaultItemType').orderBy('sequenceNum').disableAuthz().useCache(true).list()
             const fields = ec.entity.find('moqui.security.vault.VaultItemTypeField').orderBy('sequenceNum').disableAuthz().useCache(true).list()
             const kinds = {VfText: 'text', VfSecret: 'secret', VfUrl: 'url', VfTotp: 'totp', VfMultiLine: 'multi-line', VfDate: 'date', VfFileName: 'file-name',
@@ -71,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                 clipboardSeconds: number('boss/vault@clipboard-seconds', 30), itemTypes: itemTypes, recoveryHolder: ec.user.hasPermission('VAULT_RECOVERY'),
                 // the module is built on demand (scripts/vault-wasm.sh, run by ./moq build), not kept in git
                 moduleBuilt: ec.resource.getLocationReference(base + 'moqui_vault.wasm').getExists(),
+                hide, words, links,
                 integrity: {client: sri('VaultClient.js'), worker: sri('VaultWorker.js'), wasm: sri('moqui_vault.wasm')}})
         ]]></script></actions>
         <default-response type="none"/>
@@ -108,6 +117,6 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Vault.qvue" template="false"/>
-            <text type="tui" location="component://mr-boss/screen/Commons/Vault.tui.json" template="false"/></render-mode>
+            <text type="tui"><![CDATA[${JSON.stringify(ec.resource.script('component://mr-boss/service/ironstone/commons/VaultAccess.js').tuiText('VaultTui', 'Your vault opens in the browser, in the desktop and mobile apps, or with the moqui vault command on your own computer: its keys and values never reach the server, so the terminal does not show them.'))}]]></text></render-mode>
     </widgets>
 </screen>
