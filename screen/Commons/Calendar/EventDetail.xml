@@ -579,8 +579,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         what is typed below shows once it is saved -->
                                     <section name="WhereMap" condition="mount.words.eventMap &amp;&amp; event.location"><widgets>
                                         <dynamic-dialog id="LocalMapDialog" button-text="${mount.words.eventMap}" icon="sym_o_map" title="${event.name}" width="760"
-                                                transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'event', recordKey: JSON.stringify({workEffortId}),
-                                                dialogId: mapDialogId}"/>
+                                                transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'event', recordKey: JSON.stringify({workEffortId})}"/>
                                     </widgets></section>
                                     <section name="RoomsList" condition="roomRows.length || equipmentRows.length"><widgets>
                                         <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
