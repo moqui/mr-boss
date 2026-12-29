@@ -17,7 +17,7 @@ const context = "ironstone.admin.ContextServices."
 const bundleId = "BOSS_PURCHASING_BUYER"
 const directGroupId = "SPEC_ADM_GROUP_DIRECT"
 const outsideGroupId = "SPEC_ADM_OUTSIDE"
-const outsideIds = ["SPEC_ADM_OUTSIDE1", "SPEC_ADM_OUTSIDE2"]
+const outsideIds = ["SPEC_ADM_OUTSIDE1", "SPEC_ADM_OUTSIDE2", "SPEC_ADM_OUTSIDE3"]
 const memberRows = userId =>
     system(() => Array.from(ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId: bundleId, userId}).list()))
 const find = (entityName, conditions) => ec.entity.find(entityName).condition(conditions).disableAuthz()
@@ -279,12 +279,16 @@ feature("a screen's refused read is shown as its reason, and any other failure a
     }
 })
 
-feature("a group for people from outside is given to an account of nobody who works here, by an instance administrator, and proposed for no staff", {
+feature("a group for people from outside is given to a customer's account, by an instance administrator, and proposed for no staff", {
     when() {
         const make = (entity, fields) => ec.entity.makeValue(entity).setAll(fields).createOrUpdate()
         const choices = (user, parameters) =>
             asUser(user, () => invoke(context + "get#Choices", {term: "", ...parameters}).options)
-        const members = (user, userGroupId, term) => choices(user, {choice: "members", userGroupId, term})
+        // by the page's transition, with the parameters that its drop-down has
+        const detail = (user, userGroupId) => asUser(user, () => page("Access/GroupDetail", {userGroupId})).output
+        const asks = output => JSON.parse(/GroupDetail\/choices"[^>]*:options-parameters="([^"]*)"/.exec(output)[1].replaceAll("'", '"'))
+        const members = (user, parameters, term) =>
+            JSON.parse(asUser(user, () => page("Access/GroupDetail/choices", {...parameters, term})).output)
         system(() => {
             make("moqui.security.UserGroup", {userGroupId: outsideGroupId, description: "Spec: from outside"})
             make("moqui.security.CapabilityBundle", {userGroupId: outsideGroupId, appName: "Spec", description: "Spec visitors", scopeDependency: "an address verified first"})
@@ -293,38 +297,49 @@ feature("a group for people from outside is given to an account of nobody who wo
                 fromDate: ec.user.nowTimestamp
             })
             for (const id of outsideIds) {
-                make("mantle.party.Party", {partyId: id, partyTypeEnumId: "PtyPerson"})
-                make("moqui.security.UserAccount", {userId: id, username: id.toLowerCase(), partyId: id, userFullName: "Spec " + id, emailAddress: id + "@example.com"})
+                // the last one as the public site's Register page makes it, with no person yet
+                const partyId = id === outsideIds[2] ? null : id
+                if (partyId) make("mantle.party.Party", {partyId, partyTypeEnumId: "PtyPerson"})
+                make("moqui.security.UserAccount", {userId: id, username: id.toLowerCase(), partyId, userFullName: "Spec " + id, emailAddress: id + "@example.com"})
             }
             make("moqui.security.public.VerifiedAddress", {userId: outsideIds[0], emailAddress: outsideIds[0] + "@example.com", verifiedDate: ec.user.nowTimestamp})
         })
+        const [shown, delegateShown] = [users.system, users.access].map(user => detail(user, outsideGroupId))
+        const asked = asks(shown)
         const offered = bundleChoice => choices(users.system, {choice: bundleChoice}).map(row => row.value)
         return {
-            customers: members(users.system, outsideGroupId, "spec_adm_outside").map(row => row.label),
-            untyped: members(users.system, outsideGroupId, "").length,
-            staff: members(users.system, outsideGroupId, "commerce.").length,
-            delegate: members(users.access, outsideGroupId, "spec_adm_outside").length,
-            other: members(users.system, bundleId, "commerce.").length,
+            customers: members(users.system, asked, "spec_adm_outside").map(row => row.label),
+            untyped: members(users.system, asked, "").length,
+            staff: members(users.system, asked, "commerce.").length,
+            delegate: members(users.access, asked, "spec_adm_outside").length,
+            other: members(users.system, {...asked, userGroupId: bundleId}, "commerce.").length,
             proposed: ["bundles", "invitationBundles"].map(choice => [offered(choice).includes(outsideGroupId), offered(choice).includes(bundleId)].join()),
-            // the page of the group says what is still checked, and gives it
-            shown: asUser(users.system, () => page("Access/GroupDetail", {userGroupId: outsideGroupId})).output.includes("an address verified first"),
+            asked: asked.userGroupId,
+            // the page of the group says what is still checked and what to type, and tells who may not add anybody why
+            shown: ["an address verified first", "Type a part of the customer"].filter(text => shown.includes(text)).length,
+            closed: [shown, delegateShown].map(output => output.includes("which only an instance administrator")),
             added: asUser(users.system, () => {
                 page("Access/GroupDetail/addMember", {userGroupId: outsideGroupId, memberUserId: outsideIds[0]}, "html")
                 return system(() => find("moqui.security.UserGroupMember", {userGroupId: outsideGroupId, userId: outsideIds[0]}).count())
             }),
+            staffAdded: asUser(users.system, () => page("Access/GroupDetail/addMember", {userGroupId: outsideGroupId, memberUserId: "EX_JOHN_DOE"}, "html")).errors.join(),
             refused: asUser(users.access, () => refusal(context + "check#Record", {recordType: "member", recordId: outsideIds[1], capability: "accessManage"}))
         }
     },
-    then({customers, untyped, staff, delegate, other, proposed, shown, added, refused}) {
+    then({customers, untyped, staff, delegate, other, proposed, asked, shown, closed, added, staffAdded, refused}) {
         assert.deepEqual(customers.sort(), [
             "Spec SPEC_ADM_OUTSIDE1 (spec_adm_outside1)",
-            "Spec SPEC_ADM_OUTSIDE2 (spec_adm_outside2) · address not verified"
+            "Spec SPEC_ADM_OUTSIDE2 (spec_adm_outside2) · address not verified",
+            "Spec SPEC_ADM_OUTSIDE3 (spec_adm_outside3) · address not verified"
         ])
         assert.deepEqual([untyped, staff, delegate], [0, 0, 0])
         other > 0
         assert.deepEqual(proposed, ["false,true", "false,true"])
-        shown == true
+        asked == outsideGroupId
+        shown == 2
+        assert.deepEqual(closed, [false, true])
         added == 1
+        staffAdded.includes("John Doe works for an organization here")
         refused.includes("RECORD_UNAVAILABLE")
     }
 })
