@@ -1,5 +1,5 @@
 // The real Files view with made-up answers: it fills its page even when space is reserved without resizing the browser, and its
-// text editor keeps a text whose save was not taken. FilesOpeners has what a file is opened with.
+// text editor keeps a text whose save was not taken; what it sends goes through moqui.uploads. FilesOpeners has what a file is opened with.
 // Run ./moq test-client mr-boss --offline --spec FilesLayout
 spec({server: false, timeout: 15})
 
@@ -10,7 +10,7 @@ function filesPage(viewport) {
         <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
         <header id="top" style="height:51px"></header>
         <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
-    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootUploads.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
     page.evaluate(files.read("test/client/pages/FilesPage.js"))
     return page
 }
@@ -200,5 +200,37 @@ feature("Save anyway and Replace say that the old file stays as a version only o
         seen.KEEPS.join() == "The old file stays as a version,The old file stays as a version"
         seen.SHARED.join() == "The old file stays as a version,The old file stays as a version"
         seen.DISK.join() == ","
+    }
+})
+
+feature("files go to the folder they were given to, with their own folders and the answer for names already there, and the list follows", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        page.waitFor(() => vm.$refs.files.rail.loaded)
+        page.evaluate(() => {
+            answers.folder = ({driveId, path}) => ({fileList: [], folder: {path: path || "", canWrite: true, canUpload: true}, drive: {driveId}})
+            answers.uploadCheck = () => ({conflictList: [{name: "b.mp4", path: "Films/b.mp4"}]})
+            // there at once, as an empty file is
+            answers.uploadStart = ({driveId, path, relativePath, fileName}) => ({status: "finished", receivedSize: 0,
+                result: {driveId, path: path + "/" + relativePath, name: fileName, outcome: "created"}})
+            vm.currentParameters = {drive: "D1", path: "Films"}
+            return true
+        })
+        page.waitFor(() => vm.$refs.files.drive?.driveId === "D1" && !vm.$refs.files.loading)
+        page.evaluate(() => {
+            const files = vm.$refs.files
+            calls.length = 0
+            files.startUpload([{file: new File([], "a.mp4"), relativePath: "Trip/a.mp4"}, {file: new File([], "b.mp4"), relativePath: "b.mp4"}])
+            return true
+        })
+        page.waitFor(() => vm.$refs.files.conflicts.open)
+        page.evaluate(() => { vm.$refs.files.resolveConflicts("replace"); return true })
+        page.waitFor(() => calls.filter(call => call.name === "uploadStart").length === 2 && calls.some(call => call.name === "folder"))
+        const out = page.evaluate(() => calls.filter(call => call.name === "uploadStart").map(({params}) => [params.driveId, params.path, params.relativePath, params.conflictPolicy].join()).sort().join(" "))
+        page.close()
+        return {out}
+    },
+    then({out}) {
+        out == "D1,Films,Trip/a.mp4,keepBoth D1,Films,b.mp4,replace"
     }
 })

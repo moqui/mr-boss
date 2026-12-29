@@ -246,6 +246,19 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Writes ========== -->
 
+    <!-- Begin to send a file in parts, or go on with one (moqui.uploads, framework docs/data/Uploads.md): the parts and the end
+        of it are the webroot's transitions. -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
+    <transition name="uploadStart" method="post">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.UploadServices.start#Upload').parameters({uploadId, uploadGroupId, fileName, relativePath, totalSize,
+                contentType, modifiedDate, isContinued: isContinued === 'true', driveId: driveId || '', path: path || '', conflictPolicy: conflictPolicy || 'replace',
+                versionNote: versionNote || null}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- all of the files in one request, for a client without the parts -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="upload" method="post">
         <actions><script><![CDATA[

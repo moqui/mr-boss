@@ -10,7 +10,7 @@ function filesPage(viewport) {
         <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
         <header id="top" style="height:51px"></header>
         <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
-    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootUploads.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
     page.evaluate(files.read("test/client/pages/FilesPage.js"))
     return page
 }
@@ -56,26 +56,18 @@ feature("a file's menu and its preview open the screens of the user's apps that 
         const over = page.waitFor(() => document.querySelector(".m-image-markup") && {dialogs: document.querySelectorAll(".q-dialog").length, name: document.querySelector(".m-image-markup strong").innerText})
         // it stays until the copy is kept
         const saves = page.evaluate(async () => {
-            const files = vm.$refs.files, sent = [], real = window.XMLHttpRequest
-            window.XMLHttpRequest = class {
-                upload = {}
-                open() {}
-                setRequestHeader() {}
-                getResponseHeader() { return null }
-                send(form) {
-                    const file = form.get("contentFile")
-                    sent.push([form.get("driveId"), form.get("path"), form.get("conflictPolicy"), file.name, file.type])
-                    Object.assign(this, sent.length === 1 ? {status: 400, responseText: '{"errors": "The drive is full"}'} : {status: 200, responseText: '{"uploadedList": [{"outcome": "created"}]}'})
-                    setTimeout(() => this.onload(), 0)
-                }
+            const files = vm.$refs.files, sent = []
+            answers.uploadStart = ({driveId, path, conflictPolicy, fileName, contentType}) => {
+                sent.push([driveId, path, conflictPolicy, fileName, contentType])
+                if (sent.length === 1) throw {status: 400, json: {errors: "The drive is full"}}
+                return {status: "finished", receivedSize: 3, result: {driveId, path: path + "/" + fileName, name: fileName, outcome: "created"}}
             }
             const open = []
             for (let i = 0; i < 2; i++) {
                 files.saveMarkup(new Blob(["png"]))
-                await new Promise(resolve => setTimeout(resolve, 20))
+                while (files.markup.busy) await new Promise(resolve => setTimeout(resolve, 10))
                 open.push(!!files.markup.row)
             }
-            window.XMLHttpRequest = real
             return {sent, open}
         })
         page.waitFor(() => !document.querySelector(".m-image-markup"))

@@ -133,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             isAdmin = settings.isAdmin === true
             memberList = Array.from(settings.memberList || [])
             const STORAGE = {folder: L('Folder: each file keeps its own versions'), 'git-db': L('Version-controlled in the database'),
-                'git-local': L('Version-controlled on disk'), 'git-remote': L('Read-only mirror')}
+                'git-local': L('Version-controlled on disk'), 'git-remote': L('Read-only mirror'),
+                disk: L('A folder of the server: no earlier versions')}
             storageText = STORAGE[drive.storage] || drive.storage || ''
             // SFTP and git, and how a drive is stored, are left out where the app that mounts the screen does (ScreenMount.js)
             const {syncShell, fileStorages} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
@@ -267,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Export and archive"/><box-body>
                         <container style="row q-gutter-sm">
                             <link url="exportZip" link-type="hidden-form-link" text="Download as zip" icon="sym_o_download" parameter-map="{driveId:driveId}"
-                                    condition="drive.storage === 'folder'"/>
+                                    condition="drive.storage === 'folder' || drive.storage === 'disk'"/>
                             <link url="exportGit" link-type="hidden-form-link" text="Export the repository" icon="sym_o_archive" parameter-map="{driveId:driveId}"
                                     condition="drive.storage === 'git-db' || drive.storage === 'git-local'"/>
                             <link url="fetchMirror" link-type="hidden-form-link" text="Fetch now" icon="sym_o_sync" parameter-map="{driveId:driveId}"
