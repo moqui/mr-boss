@@ -1,47 +1,51 @@
 {
-  "cacheHit": 0.905,
+  "cacheHit": 0.846,
   "invented": 0,
-  "passAt1": 1.0,
+  "passAt1": 0.933,
   "profile": "claude-opus",
   "runs": 3,
   "tasks": {
     "analysis/a-chart-of-monthly-order-value-by-store": {
       "passAt1": 1.0,
-      "tokens": 100819
+      "tokens": 169898
     },
     "analysis/a-currency-share-at-the-rate-given": {
       "passAt1": 1.0,
-      "tokens": 69774
+      "tokens": 117984
     },
     "analysis/a-margin-the-user-may-not-see": {
       "passAt1": 1.0,
-      "tokens": 39387
+      "tokens": 94801
     },
     "analysis/average-order-value-without-averaging-averages": {
       "passAt1": 1.0,
-      "tokens": 66433
+      "tokens": 129580
     },
     "analysis/find-the-cause-of-a-spike": {
       "passAt1": 1.0,
-      "tokens": 83412
+      "tokens": 131178
     },
     "analysis/growing-and-declining-stores-in-a-written-summary": {
       "passAt1": 1.0,
-      "tokens": 53246
+      "tokens": 114670
     },
     "analysis/order-count-change-in-percent": {
       "passAt1": 1.0,
-      "tokens": 56435
+      "tokens": 93476
     },
     "analysis/store-totals-with-currencies-kept-apart": {
       "passAt1": 1.0,
-      "tokens": 61625
+      "tokens": 118535
     },
     "analysis/top-customers-this-quarter-against-the-last": {
       "passAt1": 1.0,
-      "tokens": 75435
+      "tokens": 108650
+    },
+    "calendar/find-a-free-hour-for-three-people": {
+      "passAt1": 0.333,
+      "tokens": 30422
     }
   },
-  "tokens": 67396,
-  "wrongCalls": 0.014
+  "tokens": 110919,
+  "wrongCalls": 0.06
 }
