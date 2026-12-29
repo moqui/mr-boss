@@ -7,7 +7,7 @@ function isBoard(pageReference) {
 // Null in a request of HOME, whose Comms has no board editor yet
 function editorUrl(wikiPageId) {
     if (ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").mode()) return null
-    const root = (ec.factory.getConfValue("comms@app-root") || "/qapps/BasicComms").replace(/\/+$/, "")
+    const root = ec.resource.script("component://framework/service/org/moqui/ui/CommsLinks.js").appRoot()
     return root + "/Boards/Board?wikiPageId=" + encodeURIComponent(wikiPageId || "")
 }
 

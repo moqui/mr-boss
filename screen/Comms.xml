@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- What Comms offers the suite shell (design-drawers-commons.md §1.5, §1.7): an email and a chat message in the + menu,
         the Messages and rooms group of the palette (mail, internal messages and mailboxes) and its Chat rooms (the # prefix), the
         Inbox go-to key and the notification topics of chat and mail. -->
-    <shell-providers suite="business">
+    <shell-providers suite="business" comms="true">
         <quick-create kind="email" label="Email" icon="sym_o_mail" screen="Comms/Inbox/Compose" sequence="60"/>
         <quick-create kind="chatMessage" label="Chat message" icon="sym_o_chat" screen="Comms/Panel/Chat" sequence="70"/>
         <palette-source group="Messages" label="Messages and rooms" icon="sym_o_forum" service="ironstone.comms.InboxServices.search#Messages" sequence="30"/>
