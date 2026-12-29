@@ -37,7 +37,9 @@ the reason is shown under the header.
   of `ADMIN_IDENTITY_GLOBAL`. A group for people from outside, such as the village's visitors, is given by an instance
   administrator: type a part of the customer's name, username or address, as nothing is listed before. Who works here, or
   will, or is in a group that is not for customers is not found, and is refused with the reason if asked for otherwise. For
-  anybody else **Add member** is off and says why. The group is offered for no account of staff and in no invitation. The
+  anybody else **Add member** is off and says why. Who registered at a public site is found once the code from the mail has
+  been entered. When a member comes to work for you, end the membership: until then their account stays one from outside,
+  with no Assist, record rooms or drives, which whoever invites or hires them is told. The group is offered for no account of staff and in no invitation. The
   dialog says what is still checked for a member.
 - **Capabilities**: the permissions granted, each with its kind and whether it is sealed, and the app gates with their
   row rules. **Grant** chooses a registered bundle and the whole bundle, one of its permissions or one of its app gates;
