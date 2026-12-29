@@ -209,7 +209,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <option key="ask" text="Ask first (senders can tell when you read their mail)"/><option key="always" text="Always show them"/></radio></default-field></field>
                         <field name="conversationView"><default-field title="Conversation view"><radio>
                             <option key="threads" text="Threads"/><option key="messages" text="Messages"/></radio></default-field></field>
-                        <field name="defaultAccountId"><default-field title="Default account"><drop-down allow-empty="true">
+                        <!-- with no account to send from there is none to choose -->
+                        <field name="defaultAccountId" hide="!mailDefaultsOut.accountOptions?.length"><default-field title="Default account"><drop-down allow-empty="true">
                             <list-options list="mailDefaultsOut.accountOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="signaturePlacement"><default-field title="Signature"><radio>
                             <option key="above" text="Above the quote"/><option key="below" text="Below the quote"/></radio></default-field></field>

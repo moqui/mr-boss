@@ -815,7 +815,7 @@ along with this software (see the LICENSE.md file). If not, see
             const authorName = ec.user.userAccount?.userFullName || ec.user.username
             ec.message.pushErrors()
             try {
-                const nm = ec.makeNotificationMessage().topic('FileShare').message({fileName: itemName, location: url, authorUserId: ec.user.userId,
+                const nm = ec.makeNotificationMessage().topic('FileShare').message({fileName: itemName, authorUserId: ec.user.userId,
                     authorName: authorName, driveId: driveId, path: path, isDirectory: isDirectory, permissionEnumId: parameters.permissionEnumId,
                     note: note || null}).link(ec.resource.script('component://mr-mantle/service/mantle/record/RecordRoutes.js')
                         .noticeLinks(url, 'moqui.resource.ResourceDrive', driveId, place))
