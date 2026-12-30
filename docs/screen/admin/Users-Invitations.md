@@ -15,7 +15,8 @@ Find by **Name or email**, **Organization** and **State**: **Active**, **Access 
 - **New staff account** is the exception: it makes the person, their organization membership and an account with no
   password, and mails a reset password so the person sets their own. No password is chosen by an administrator.
 - **New display account** is for a shared screen, not a person: no password or email, and nothing signs it in. A device
-  registered in Security › Devices runs as it.
+  registered in Security › Devices runs as it. Where the display shows several organizations, a device is registered by an
+  administrator of all of them, and any one's administrator may revoke it.
 
 IronStone BOSS users, the group that opens Commons and Comms, is always included in what a new account gets.
 

@@ -75,6 +75,22 @@ feature("the identity operator makes a display account in Users and the access a
                 issueCode: false
             })
         )
+        // one of the access administrator's organization that shows the other one too
+        const both = system(() =>
+            invoke(S + "create#DisplayAccount", {
+                displayName: "Spec shared wall",
+                organizationPartyId: ids.organizationId,
+                bundleGroupIdList: ["BOSS_INSIGHTS_READ"]
+            })
+        )
+        system(() =>
+            invoke("create#mantle.party.PartyRelationship", {
+                relationshipTypeEnumId: "PrtMember",
+                fromPartyId: both.partyId,
+                toPartyId: ids.otherOrganizationId,
+                fromDate: Date.now() - 86400000
+            })
+        )
         const registration = displayUserId => ({
             deviceName: "Spec plant wall",
             newRouteGroupId: "INSIGHTS_PLAYLISTS",
@@ -135,6 +151,9 @@ feature("Devices shows each new device and its code this once, and another organ
         // Services' device is counted, never named
         !rendered.output.includes("Spec services lobby") && !rendered.output.includes("Spec services wall")
         rendered.output.includes("1 other device(s) belong to organizations you do not administer")
+        // a display that shows another's organization too is named, and not offered for a device
+        rendered.output.includes("1 display account(s) also show an organization you do not administer") && rendered.output.includes("Spec shared wall")
+        !rendered.output.includes("Spec shared wall — ")
     }
 })
 
