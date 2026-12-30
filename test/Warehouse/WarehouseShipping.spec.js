@@ -203,7 +203,9 @@ feature(
                         shipmentId,
                         shipmentPackageSeqId: "01",
                         recipientName: "Front desk",
-                        operationKey: "c16-spec-delivery"
+                        operationKey: "c16-spec-delivery",
+                        // what a form in a row says of the page: it has no shipment
+                        moquiPageValues: "shipmentId="
                     },
                     "tui"
                 )

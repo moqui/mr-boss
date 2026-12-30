@@ -99,8 +99,6 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} ended</message>
             </if>
-            <!-- the list stays as it was found, and is not limited to this stop: stops are ended one after another -->
-            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -117,10 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} corrected as ${stored.result.productionDowntimeId}</message>
             </if>
-            <!-- Downtime answers with the stop's history, not filtered by its reason and center -->
-            <set field="reasonCode" from="null"/>
-            <set field="facilityId" from="null"/>
         </actions>
+        <!-- Downtime opens the stop, with its history -->
         <default-response url="."><parameter name="productionDowntimeId"/></default-response>
         <error-response url="."/>
     </transition>
@@ -135,8 +131,6 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} approved</message>
             </if>
-            <!-- as closeStop's: stops are approved one after another -->
-            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -154,9 +148,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <message type="success">Maintenance ${requested.result.assetMaintenanceId} requested${requested.result.requestId
                     ? ' with request ' + requested.result.requestId : ''}</message>
             </if>
-            <!-- as closeStop's: Downtime's list stays as it was found -->
-            <set field="assetId" from="productionDowntimeId ? null : assetId"/>
-            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

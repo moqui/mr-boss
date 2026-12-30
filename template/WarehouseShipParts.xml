@@ -197,8 +197,6 @@ along with this software (see the LICENSE.md file). If not, see
                         recipientName:recipientName || null, note:note || null}"/>
             <message type="success">Delivery recorded${delivered.result.shipmentDelivered
                 ? '; shipment ' + shipmentId + ' is delivered' : ''}</message>
-            <!-- the page's list stays as it was found, not only the shipment of the package -->
-            <if condition="!ec.message.hasError()"><set field="shipmentId" from="null"/></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
