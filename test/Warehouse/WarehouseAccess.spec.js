@@ -297,13 +297,14 @@ feature("another organization's record is refused like a missing one, by the rec
     }
 })
 
-// SEC-BAP-246: the files panel lets a reader of an asset add a file, and offers the change of one to who adjusts stock alone
-feature("a reader adds a file to an asset in the files panel, and one with the adjust permission removes it", {
+// SEC-BAP-246: the files panel lets a reader of an asset add a file and remove their own, and offers a new version of one to who
+// adjusts stock alone
+feature("a reader adds a file to an asset in the files panel, removes and restores it, and one with the adjust permission replaces it", {
     when() {
         const record = {recordEntity: "mantle.product.asset.Asset", recordId: ids.assetId}
-        const panel = (transition, parameters, method) => {
-            const out = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Warehouse.xml")
-                .render("RecordFiles/" + transition, Object.assign({}, record, parameters), method)
+        const panel = (transition, parameters, method, root = "Warehouse.xml", part = "RecordFiles/") => {
+            const out = ec.screen.makeTest().rootScreen("component://mr-boss/screen/" + root)
+                .render(part + transition, Object.assign({}, record, parameters), method)
             const errors = Array.from(out.errorMessages || []).join(" | ")
             ec.message.clearErrors()
             return {errors, json: JSON.parse(String(out.output || "{}"))}
@@ -315,21 +316,31 @@ feature("a reader adds a file to an asset in the files panel, and one with the a
         const reader = asUser("warehouse.read", () => {
             const added = panel("upload", {contentFile: uploadedFile("spec-pallet.txt", "the pallet")}, "post")
             const own = file()
-            return {added, own, removed: panel("remove", {contentKey: own.contentKey}, "post"),
-                versions: panel("versions", {drivePath: own.drivePath}, null)}
+            const versions = panel("versions", {drivePath: own.drivePath}, null)
+            const replaced = panel("uploadVersion", {drivePath: own.drivePath, contentFile: uploadedFile("spec-pallet.txt", "two")}, "post")
+            const removed = panel("remove", {contentKey: own.contentKey}, "post"), gone = file()
+            const trashed = {recordEntityName: record.recordEntity, recordId: record.recordId}
+            const [{trashId} = {}] = ec.entity.find("moqui.resource.ResourceTrash").condition(trashed).disableAuthz().list()
+            const restored = panel("restore", {trashId}, "post", "Commons.xml", "Files/")
+            return {added, own, versions, replaced, removed, gone, restored, back: file()}
         })
         const adjuster = asUser("warehouse.adjust", () => {
             const seen = file()
-            return {seen, removed: panel("remove", {contentKey: seen.contentKey}, "post"), after: file()}
+            const versions = panel("versions", {drivePath: seen.drivePath}, null)
+            const replaced = panel("uploadVersion", {drivePath: seen.drivePath, contentFile: uploadedFile("spec-pallet.txt", "two")}, "post")
+            return {seen, versions, replaced, removed: panel("remove", {contentKey: seen.contentKey}, "post"), after: file()}
         })
         return {reader, adjuster}
     },
     then({reader, adjuster}) {
         reader.added.errors == "" && reader.own.canUpload == true
-        reader.own.byName != null && reader.own.canRemove == false
-        reader.removed.errors.includes("You may not remove spec-pallet.txt")
+        reader.own.byName != null && reader.own.canRemove == true
         reader.versions.errors == "" && reader.versions.json.canChange == false
-        adjuster.seen.canRemove == true
+        reader.replaced.errors.includes("You may not change the files of")
+        reader.removed.errors == "" && reader.gone.contentKey == null
+        reader.restored.errors == "" && reader.back.contentKey != null
+        adjuster.seen.canRemove == true && adjuster.versions.json.canChange == true
+        adjuster.replaced.errors == ""
         adjuster.removed.errors == "" && adjuster.after.contentKey == null
     }
 })
