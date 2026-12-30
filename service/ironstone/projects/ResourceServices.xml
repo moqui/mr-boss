@@ -221,7 +221,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
 
     <service verb="bulk" noun="Allocations">
         <description>Allocations' bulk decisions on the selected rows (selectedIds, a comma list): approve or reject (with a reason),
-            each on its own; a failure is named and the rest go on.</description>
+            each on its own, in a transaction of its own; a failure is named and the rest go on.</description>
         <in-parameters>
             <parameter name="action" required="true"/>
             <parameter name="selectedIds"/>
@@ -239,7 +239,8 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
-                    ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: id, action: action, reason: reason || null}).call()
+                    ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation')
+                        .parameters({workEffortAllocationId: id, action: action, reason: reason || null}).requireNewTransaction(true).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     doneCount++
                 } catch (err) {
