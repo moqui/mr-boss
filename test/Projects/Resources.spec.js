@@ -8,7 +8,8 @@
 // hours a week. Nothing is changed but a draft project, cancelled after.
 // Run: ./moq test mr-boss --spec Resources
 const webroot = "component://webroot/screen/webroot.xml"
-const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {linkTo} = links
 const made = {}
 let scenarioTime = null
 
@@ -330,19 +331,21 @@ feature("allocations are approved at the revision that the approver's list showe
         const listed = (id) => sys(() => call("ironstone.projects.ResourceServices.find#AllocationRows", { list: "requested", rootWorkEffortId: made.draft }))
             .rowList.find((row) => row.workEffortAllocationId === id)
         const status = (id) => sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one()).statusId
-        const approve = (row) => post("Resources/Allocations/decide", { workEffortAllocationId: row.workEffortAllocationId, action: "approve",
+        const approve = (row) => links.told("apps/Projects/Resources/Allocations/decide", { workEffortAllocationId: row.workEffortAllocationId, action: "approve",
             recordRevision: row.recordRevision, list: "requested" })
         const before = [listed(changed), listed(other)]
         asJoe("update#Allocation", { workEffortAllocationId: changed, hoursPerWeek: 30 })
-        approve(before[0])
+        const told = [approve(before[0])]
         const alone = status(changed)
-        post("Resources/Allocations/bulkAction", { bulk: "approve", list: "requested", selectedIds: before.map((row) => row.selectionKey).join(",") })
+        told.push(links.told("apps/Projects/Resources/Allocations/bulkAction", { bulk: "approve", list: "requested", selectedIds: before.map((row) => row.selectionKey).join(",") }))
         const together = [status(changed), status(other)]
         // looked at again, it is approved as it is now
         approve(listed(changed))
-        return { alone, together, last: status(changed) }
+        return { told, alone, together, last: status(changed) }
     },
-    then({ alone, together, last }) {
+    then({ told, alone, together, last }) {
+        told[0] == ["This allocation changed since it was read; open it again"]
+        told[1] == ["1 approved. Changed since they were listed, look at them again: Bob Developer"]
         alone == "WealRequested"
         together == ["WealRequested", "WealAllocated"]
         last == "WealAllocated"

@@ -11,7 +11,8 @@
 // The project is cancelled after, and the organization's time settings put back.
 // Run: ./moq test mr-boss --spec TimeEntries
 const webroot = "component://webroot/screen/webroot.xml"
-const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {linkTo} = links
 const PROJECT = "TEW"
 // a moment of a day of January 2027 in the session's time zone
 const at = (day, hour, minute) =>
@@ -823,19 +824,22 @@ feature("weeks are approved at the revision that the approver's list showed: one
         const status = id => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition("timesheetId", id).one()).statusId
         const before = [listed(joes), listed(bobs)]
         const decide = (action, row, reason) =>
-            post("Projects/Time/TimesheetDetail/decide", {timesheetId: row.timesheetId, action, reason, recordRevision: row.recordRevision})
+            links.told("apps/Projects/Time/TimesheetDetail/decide", {timesheetId: row.timesheetId, action, reason, recordRevision: row.recordRevision})
         decide("return", before[0], "Tuesday is missing")
         log("joe.developer", 26)
         submit("joe.developer", joes)
-        decide("approve", before[0])
+        const told = [decide("approve", before[0])]
         const alone = status(joes)
-        post("Projects/Time/Timesheets/bulkAction", {bulk: "approve", list: "toApprove", selectedIds: before.map(row => row.selectionKey).join(",")})
+        const bulk = {bulk: "approve", list: "toApprove", selectedIds: before.map(row => row.selectionKey).join(",")}
+        told.push(links.told("apps/Projects/Time/Timesheets/bulkAction", bulk))
         const together = [status(joes), status(bobs)]
         // looked at again, it is approved as it is now
         decide("approve", listed(joes))
-        return {hours: before[0].hours, alone, together, last: status(joes)}
+        return {hours: before[0].hours, told, alone, together, last: status(joes)}
     },
-    then({hours, alone, together, last}) {
+    then({hours, told, alone, together, last}) {
+        told[0] == ["This week changed since it was read; open it again"]
+        told[1] == ["1 weeks approved. Changed since they were listed, look at them again: Joe Developer"]
         hours == 2
         alone == "TmshCompleted"
         together == ["TmshCompleted", "TmshApproved"]

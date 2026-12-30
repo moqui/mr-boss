@@ -8,6 +8,7 @@
 // clock, Time import HR's).
 // Run: ./moq test mr-boss --spec PeopleAttendance
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
 const A = "mantle.humanres.AttendanceServices."
 const REASON = "Forgot to clock out at the till"
@@ -161,20 +162,21 @@ feature("corrections are approved as the approver's list showed them: one asked 
                 asUser(users.manager, () => system(() => invoke(A + "find#Attendance", {toDecide: true}))).days
             const approveListed = days =>
                 asUser(users.manager, () =>
-                    page("Time/Attendance/approveSelected", {selectedIds: days.map(day => day.attendanceCorrectionId + "@" + day.recordRevision).join(",")})
+                    links.told("apps/People/Time/Attendance/approveSelected", {selectedIds: days.map(day => day.attendanceCorrectionId + "@" + day.recordRevision).join(",")})
                 )
             const before = listed()
             asEmployee("decide#Correction", {attendanceCorrectionId: asked[0].attendanceCorrectionId, decision: "withdraw"})
             ask("2026-10-06", "23:00")
-            approveListed(before)
+            const messages = approveListed(before)
             const together = asked.map(row => status(row.attendanceDayId))
             // looked at again, it is approved as it is now
             approveListed(listed())
-            return {imported, count: before.length, together, last: status(asked[0].attendanceDayId)}
+            return {imported, count: before.length, messages, together, last: status(asked[0].attendanceDayId)}
         })
     },
-    then({imported, count, together, last}) {
+    then({imported, count, messages, together, last}) {
         imported.importedCount == 2 && count == 2
+        messages == ["1 correction approved; not approved: Tomas Lindqvist 2026-10-06: This correction changed since it was read; open it again"]
         together == ["AdsCorrectionAsked", "AdsCorrected"]
         last == "AdsCorrected"
     }
