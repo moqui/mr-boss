@@ -290,23 +290,28 @@ feature(
     }
 )
 
-// Big-Reviews1 6.4 (Joins A1-1): the order's Files panel lists and reads its issued PDF, which shows the prices, only for a user
-// who sees the order's amounts, as the Documents box withholds it
-feature("the order's Files panel keeps its issued PDF from a reader who does not see amounts; a buyer reads it", {
+// Big-Reviews1 6.4 (Joins A1-1): the order's Files panel lists and reads its issued PDF and a supplier's quote, which show the
+// prices, only for a user who sees the order's amounts, as the Documents box and QuoteDetail withhold them, and the records drive
+// the quote's file
+feature("the Files panel keeps an order's issued PDF and a supplier's quote from who sees no amounts; a buyer reads them", {
     when() {
-        const row = system(() =>
-            ec.service
-                .sync()
-                .name("create#mantle.order.OrderContent")
-                .parameters({
-                    orderId: ids.orderId,
-                    orderContentTypeEnumId: "OctPurchaseOrderIssued",
-                    contentLocation: "dbresource://mantle/content/order-issued/spec/issued.pdf",
-                    contentDate: ec.user.nowTimestamp,
-                    description: "Spec issued order"
-                })
-                .call()
-        )
+        const add = (orderContentTypeEnumId, contentLocation) =>
+            system(() =>
+                ec.service
+                    .sync()
+                    .name("create#mantle.order.OrderContent")
+                    .parameters({
+                        orderId: ids.orderId,
+                        orderContentTypeEnumId,
+                        contentLocation,
+                        contentDate: ec.user.nowTimestamp,
+                        description: "Spec " + orderContentTypeEnumId
+                    })
+                    .call()
+            ).orderContentId
+        const issuedId = add("OctPurchaseOrderIssued", "dbresource://mantle/content/order-issued/spec/issued.pdf")
+        const quoteId = add("OctSupplierQuote", "dbresource://mantle/content/order/" + ids.orderId + "/content_spec/quote.pdf")
+        system(() => ec.resource.getLocationReference("dbresource://mantle/content/order/" + ids.orderId + "/content_spec/quote.pdf").putText("quote"))
         const panel = {recordEntity: "mantle.order.OrderHeader", recordId: ids.orderId}
         const transition = (user, name, parameters) =>
             asUser(user, () => {
@@ -324,23 +329,49 @@ feature("the order's Files panel keeps its issued PDF from a reader who does not
                 ec.message.clearErrors()
                 return {json, errors}
             })
-        const issued = data => (data.json.fileList || []).find(file => file.fileName === "issued.pdf")
+        const listed = data =>
+            (data.json.fileList || [])
+                .map(file => file.fileName)
+                .filter(name => ["issued.pdf", "quote.pdf"].includes(name))
+                .sort()
+                .join()
+        const read = (user, orderContentId) => transition(user, "download", {contentKey: JSON.stringify({orderContentId})}).errors
+        // the quote's file as the records drive asks for it, and the record's timeline
+        const drive = user =>
+            asUser(
+                user,
+                () =>
+                    invoke("mantle.party.CommunicationServices.get#RecordLinkInfo", {
+                        recordEntityName: "mantle.order.OrderHeader",
+                        recordId: ids.orderId,
+                        checkOnly: true,
+                        recordFile: "content_" + quoteId
+                    }),
+                false
+            )
         const buyerList = transition(users.buyer, "filesData", {})
         const readerList = transition(users.read, "filesData", {})
-        const contentKey = JSON.stringify({orderContentId: row.orderContentId})
         return {
             buyerList,
             readerList,
-            buyerFile: issued(buyerList),
-            readerFile: issued(readerList),
-            readerRead: transition(users.read, "download", {contentKey}).errors
+            buyerFiles: listed(buyerList),
+            readerFiles: listed(readerList),
+            readerIssued: read(users.read, issuedId),
+            readerQuote: read(users.read, quoteId),
+            buyerQuote: read(users.buyer, quoteId),
+            buyerDrive: drive(users.buyer),
+            readerDrive: drive(users.read)
         }
     },
-    then({buyerList, readerList, buyerFile, readerFile, readerRead}) {
+    then({buyerList, readerList, buyerFiles, readerFiles, readerIssued, readerQuote, buyerQuote, buyerDrive, readerDrive}) {
         buyerList.json.visible && readerList.json.visible
-        buyerFile != null
-        readerFile == null
-        readerRead.includes("withheld from you")
+        buyerFiles == "issued.pdf,quote.pdf"
+        readerFiles == ""
+        readerIssued.includes("withheld from you")
+        readerQuote.includes("The supplier's quote shows its prices")
+        buyerQuote == ""
+        buyerDrive.fileRule == true && buyerDrive.recordVisible == true
+        readerDrive.recordVisible == false
     }
 })
 

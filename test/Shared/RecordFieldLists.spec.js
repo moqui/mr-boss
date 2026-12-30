@@ -152,6 +152,7 @@ feature("a list finds and orders by a custom field as its type, and by one its u
                     .create()
             make("FormListFind", {description: "Loads", formLocation: app + "/" + list, orderByField: found.orderByField})
             make("FormListFindField", {fieldName: name + "_from", fieldValue: "1"})
+            make("FormListFindUserGroup", {userGroupId: "ALL_USERS"})
         })
         const rowsOf = text => text.split("\n").filter(line => line.trim())
         const cells = rowsOf(all).map(line => Array.from(line.matchAll(/("(?:[^"]|"")*"|[^",]*)(?:,|\r?$)/g), match => match[1]))
