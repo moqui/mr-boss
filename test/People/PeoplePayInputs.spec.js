@@ -1,7 +1,8 @@
 // People's hours for pay and pay adjustments screens (impl-people P24; design-people §6 HoursForPay, §8 PayAdjustments): the payroll
 // operator's one html render of HoursForPay with Ines's employment opened after her period was prepared (her approved hours,
 // payable and prepared, Prepare inputs and Resolve a day, her timesheet linked), the payroll approver's one html render of
-// PayAdjustments' To decide with the payroll operator's adjustment waiting (its amount, Approve and Refuse), and the
+// PayAdjustments' To decide with the payroll operator's adjustment waiting (its amount, Approve and Refuse), its approval at the
+// revision listed alone, and the
 // choices P24 adds (the pay groups of hours for pay, for payroll and for a manager whose report is paid in one, a group's periods,
 // and an employment's advances), each with a selected value that is not on the page. Mantle's rules (each input once, the time
 // basis, the worker invoice, the source guards, the adjustment's approval) are Mantle's PayInputs; the access case (preparing and
@@ -242,3 +243,52 @@ feature(
         }
     }
 )
+
+feature("an adjustment is approved at the revision that the approver's list showed: one changed since is refused, alone and among those selected", {
+    when() {
+        const asPayroll = (service, parameters) => asUser(users.payroll, () => system(() => invoke(service, parameters)))
+        const listed = id =>
+            asUser(users.payApprover, () => system(() => invoke(S + "find#Adjustments", {show: "decide"}))).adjustments.find(
+                row => row.payrollInputId === id
+            )
+        const now = id => {
+            const input = ec.entity.find("mantle.humanres.payroll.PayrollInput").condition({payrollInputId: id}).disableAuthz().one()
+            return input.statusId + " " + input.amount.toString()
+        }
+        const decides = (path, parameters) =>
+            asUser(users.payApprover, () => page("Payroll/PayAdjustments/" + path, {show: "decide", ...parameters}))
+        const [changed, other] = ["150", "80"].map(
+            amount =>
+                asPayroll(S + "store#Adjustment", {
+                    partyRelationshipId: employmentId,
+                    payrollComponentId: state.bonus,
+                    inputDate: "2026-03-11",
+                    amount,
+                    reason: "Spec revision"
+                }).payrollInputId
+        )
+        const before = [listed(changed), listed(other)]
+        const [{revision}] = before
+        asPayroll(S + "store#Adjustment", {payrollInputId: changed, expectedRevision: revision, amount: "900", reason: "More"})
+        const approve = row =>
+            decides("decideAdjustment", {
+                payrollInputId: row.payrollInputId,
+                decision: "approve",
+                recordRevision: row.revision
+            })
+        const alone = approve(before[0]).errors.join(" ")
+        const afterAlone = now(changed)
+        decides("approveSelected", {selectedIds: before.map(row => row.leadInputId + "@" + row.revision).join(",")})
+        const together = [now(changed), now(other)]
+        // looked at again, it is approved as it is now
+        const again = approve(listed(changed)).errors
+        return {alone, afterAlone, together, again, last: now(changed)}
+    },
+    then({alone, afterAlone, together, again, last}) {
+        alone.includes("REVISION_CHANGED")
+        afterAlone == "PinProposed 900"
+        together == ["PinProposed 900", "PinApproved 80"]
+        again == []
+        last == "PinApproved 900"
+    }
+})
