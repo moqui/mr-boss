@@ -405,7 +405,8 @@ feature(
                     .statusId
             const post = (path, parameters) => page(path, parameters, "qvt").errors.join(" | ")
             const otherBefore = statusOf(ids.otherAssetId)
-            const hold = {assetIdList: [assetId, ids.otherAssetId], toStatusId: "AstOnHold", reason: "Damaged pallet"}
+            // the ticked rows as the list posts them: one comma separated text
+            const hold = {assetIdList: [assetId, ids.otherAssetId].join(","), toStatusId: "AstOnHold", reason: "Damaged pallet"}
             const held = asUser("warehouse.adjust", () =>
                 post("Inventory/Assets/changeStockStatus", Object.assign({operationKey: "c11-spec-hold"}, hold))
             )

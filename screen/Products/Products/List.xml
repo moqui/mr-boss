@@ -48,7 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ProductList#eddrz -->
     <transition name="bulk" method="post">
         <actions>
-            <service-call name="ironstone.products.CatalogServices.bulk#Products" in-map="context" out-map="bulkOut"/>
+            <!-- not under the list's own productFeatureId, which the answer would filter the list by -->
+            <service-call name="ironstone.products.CatalogServices.bulk#Products" out-map="bulkOut"
+                    in-map="Object.assign({}, context, {productFeatureId:(toFeatureId || null)})"/>
             <script><![CDATA[
             // The outcome survives the redirect as messages: one summary and one line per product that failed.
             const failed = (bulkOut.results || []).filter(row => row.status === 'error')
@@ -172,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="productFeatureId">
+                                <field name="toFeatureId">
                                     <default-field title="Feature">
                                         <drop-down allow-empty="true">
                                             <list-options list="options.features" key="${value}" text="${label}"/>

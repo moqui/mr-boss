@@ -33,6 +33,8 @@ feature("SendDetail shows an approved send's preparation, prepared content, audi
         detail.output.includes("Edit content")
         // not released: no Delivery box (follow-up 7: a container-box condition is not read, so it showed "Released undefined")
         !detail.output.includes("handed off:") && !detail.output.includes("Released undefined")
+        // the boxes of the conversation and the files keep their place when a decision or the delivery comes in before them
+        detail.output.includes('id="SendActivityBox"') && detail.output.includes('id="SendFilesBox"')
     }
 })
 

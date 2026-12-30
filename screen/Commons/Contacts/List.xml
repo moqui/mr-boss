@@ -72,8 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more contacts first')); return }
-            if (!contactBookGroupId) { ec.message.addError(ec.l10n.localize('Choose the group')); return }
-            const out = ec.service.sync().name('mantle.party.ContactBookServices.add#ContactBookGroupParties').parameters({contactBookGroupId: contactBookGroupId,
+            // not under the list's own contactBookGroupId, which the answer would filter the list by
+            if (!toGroupId) { ec.message.addError(ec.l10n.localize('Choose the group')); return }
+            const out = ec.service.sync().name('mantle.party.ContactBookServices.add#ContactBookGroupParties').parameters({contactBookGroupId: toGroupId,
                 partyIdList: ids}).call()
             if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand('${count} added to the group', '', {count: ids.length - (out?.failedPartyIdList?.length || 0)}), 'success')
         ]]></script></actions>
@@ -137,7 +138,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (partyId && !(out?.failedPartyIdList || []).includes(partyId) && ids.includes(partyId)) partyId = null
             }
         ]]></script></actions>
-        <default-response url="."/>
+        <!-- named also when it has none, so a contact that was deleted is no longer asked for -->
+        <default-response url="."><parameter name="partyId" from="partyId || null"/></default-response>
     </transition>
 
     <actions>
@@ -181,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
             const avatarBase = sri.buildUrl('contactAvatar').path
             contactRows = rows.map((row) => {
                 const selected = row.partyId === recordPartyId
-                const image = row.hasFaceImage ? ' image="' + enc(avatarBase + '?partyId=' + encodeURIComponent(row.partyId)) + '"' : ''
+                const image = row.hasFaceImage ? ' image="' + enc(avatarBase + '?partyId=' + encodeURIComponent(row.partyId) + '&v=' + encodeURIComponent(row.faceImageId)) + '"' : ''
                 const second = [row.emailAddress, row.phone].filter((part) => part).join(' · ')
                 const icon = row.isPersonal ? '<q-icon name="sym_o_lock" size="xs" class="m-muted"><q-tooltip>' + enc(L('Personal: only you see it')) + '</q-tooltip></q-icon>'
                     : row.homeKind === 'household' ? '<q-icon name="sym_o_home" size="xs" class="m-muted"><q-tooltip>' + enc(L('Everyone in the household sees it')) + '</q-tooltip></q-icon>' : ''
@@ -283,7 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
                                 <form-single name="BulkAddToGroup" transition="bulkAddToGroup">
                                     <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
-                                    <field name="contactBookGroupId"><default-field title="Group">
+                                    <field name="toGroupId"><default-field title="Group">
                                         <drop-down><list-options list="groupChoices" key="${key}" text="${text}"/></drop-down></default-field></field>
                                     <field name="submitButton"><default-field title="Add to group"><submit/></default-field></field>
                                 </form-single></action>

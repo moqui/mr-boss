@@ -264,7 +264,9 @@ feature("the row actions: the done check completes a task and opens it again; Ad
         const afterDone = one("mantle.work.effort.WorkEffort", { workEffortId: made.landlord })
         const doneTwice = post("Tasks/List/toggleDone", { workEffortId: made.landlord, keep: keep({ list: "done" }) })
         const afterOpen = one("mantle.work.effort.WorkEffort", { workEffortId: made.landlord })
-        const toToday = post("Tasks/List/addToToday", { workEffortId: made.printer, keep: keep() })
+        // a link in a row posts the row's status and type as well: the answer has the find alone, or the list would show only those
+        const toToday = post("Tasks/List/addToToday", { workEffortId: made.printer, statusId: "WeInPlanning", purposeEnumId: "WepTask",
+            keep: keep({ list: "all", text: "printer" }) })
         const today = sys(() => call("mantle.work.WorkEffortServices.get#UserTodayItems", {}))
         return { doneOnce, afterDone, doneTwice, afterOpen, toToday, printer: one("mantle.work.effort.WorkEffort", { workEffortId: made.printer }),
             onToday: (today.dueToday || []).some((item) => item.workEffortId === made.printer) }
@@ -278,6 +280,8 @@ feature("the row actions: the done check completes a task and opens it again; Ad
         afterOpen.statusId == "WeInProgress"
         afterOpen.actualCompletionDate == null
         toToday.errors == ""
+        toToday.location.includes("text=printer")
+        !toToday.location.includes("WeInPlanning") && !toToday.location.includes("WepTask")
         dayOf(printer.estimatedCompletionDate) == todayText
         onToday
     },

@@ -90,7 +90,7 @@ feature("a late sprint summary cannot replace the sprint opened afterward", {
     }
 })
 
-feature("quick add preserves a newer title and clears an acknowledged unchanged title", {
+feature("quick add preserves a newer title, as does the page drawn again in place, and clears an acknowledged unchanged title", {
     expect() {
         planningPage("Backlog")
         page.getByLabel("Add a work item", {exact: true}).fill("First title")
@@ -105,6 +105,19 @@ feature("quick add preserves a newer title and clears an acknowledged unchanged 
             page.evaluate(() => document.getElementById("boss-backlog-add").value),
             "Next title"
         )
+        // the page around it drawn again in place reads the backlog again and leaves what the user has under way
+        const kept = page.evaluate(async () => {
+            const screen = vm.$refs.screen
+            screen.backlog.backlogList.push({workEffortId: "IRON-9", workEffortName: "Ninth", labelList: []})
+            screen.toggle({workEffortId: "IRON-9"})
+            screen.openSprintForm(null)
+            const asked = calls.length
+            await screen.shellRefresh()
+            const found = [calls.slice(asked).map(call => call.name), screen.selectedIds, screen.quick.name, screen.sprintForm.open]
+            screen.sprintForm.open = false
+            return found.map(String)
+        })
+        assert.deepEqual(kept, ["backlog", "IRON-9", "Next title", "true"])
         page.getByRole("button", {name: "Add", exact: true}).click()
         page.evaluate(() => {
             answer("quickAdd", {workEffortId: "IRON-21"})

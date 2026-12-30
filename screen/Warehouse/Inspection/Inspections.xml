@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <hidden/>
                             </default-field>
                         </field>
-                        <field name="inspectorPartyId">
+                        <field name="toInspectorPartyId">
                             <default-field title="Inspector" tooltip="Empty leaves them unassigned">
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="inspectionChoices" server-search="true" min-length="0"

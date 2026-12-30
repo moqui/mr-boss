@@ -83,3 +83,25 @@ feature("PromotionDetail under Commerce shows the promotion's header, rule value
         !result.output.includes("Not available")
     }
 })
+
+feature("codes that were made are no longer previewed: the answer says so for the page drawn in place", {
+    when() {
+        const codes = () => ec.entity.find("mantle.product.store.ProductStorePromoCode").condition("promoCode", "like", "SPECMADE%").disableAuthz()
+        try {
+            return asUser(users.manager, () => {
+                const answer = lib.page("Promotions/PromoCodes/generateCodes", {
+                    storePromotionId: "PopcBuyGet", generatePreview: "Y", genPromotionId: "PopcBuyGet", genCount: "2", genPrefix: "SPECMADE", genNumbered: "Y",
+                    genStartNumber: "1", operationKey: "codes-spec-" + ec.user.randomString(12)
+                }, "tui")
+                return {errors: answer.errors, given: answer.errors.length ? {} : JSON.parse(answer.output).screenParameters, made: Number(codes().count())}
+            })
+        } finally {
+            codes().deleteAll()
+        }
+    },
+    then({errors, given, made}) {
+        errors == []
+        made == 2
+        given.storePromotionId == "PopcBuyGet" && given.generatePreview === ""
+    }
+})

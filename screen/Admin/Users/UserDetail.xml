@@ -36,7 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
     right. -->
 <!-- hemp: mr-boss:outline/StaffAccount -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="User" default-menu-include="false">
+        default-menu-title="User" default-menu-include="false" update-in-place="false">
+    <!-- not updated in place: a recovery's code is shown once, so the page is loaded whole after a save -->
     <parameter name="userId" required="true"/>
     <parameter name="previewKind"/>
     <parameter name="previewOrganizationPartyId"/>

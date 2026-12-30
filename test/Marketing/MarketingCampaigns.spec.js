@@ -36,6 +36,8 @@ feature(
             detail.output.includes("Marketing Author")
             detail.output.includes("Within the season's budget")
             detail.output.includes("CampaignChatter") && detail.output.includes("CampaignFiles")
+            // their boxes keep their place when a decision or a result comes in before them
+            detail.output.includes('id="CampaignActivityBox"') && detail.output.includes('id="CampaignFilesBox"')
             other.output.includes("is not available") && !other.output.includes("Service plan renewals")
         }
     }

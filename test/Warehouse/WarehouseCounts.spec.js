@@ -202,10 +202,10 @@ feature("Request a count on Assets plans a count of the selected stock; a manage
     when() {
         const before = rows("mantle.product.asset.PhysicalInventoryAndCount", {countSourceEnumId: "CntSrcRequest"}).length
         const requested = asUser("warehouse.count", () =>
-            post("Inventory/Assets/requestCount", {assetIdList: ["BOSS_WH_P10_A"], plannedDate: "2026-12-01"})
+            post("Inventory/Assets/requestCount", {assetIdList: "BOSS_WH_P10_A", plannedDate: "2026-12-01"})
         )
         const readerRequest = asUser("warehouse.read", () => {
-            const message = post("Inventory/Assets/requestCount", {assetIdList: ["BOSS_WH_P10_A"]})
+            const message = post("Inventory/Assets/requestCount", {assetIdList: "BOSS_WH_P10_A"})
             return message
         })
         const after = rows("mantle.product.asset.PhysicalInventoryAndCount", {countSourceEnumId: "CntSrcRequest"}).length

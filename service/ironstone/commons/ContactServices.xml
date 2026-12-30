@@ -199,8 +199,10 @@ along with this software (see the LICENSE.md file). If not, see
             const orgNames = new Map()
             if (orgIds.length) for (const org of ec.entity.find('mantle.party.PartyDetail').condition(cf.makeCondition('partyId', 'in', orgIds))
                     .condition(mineOrDirectory).list()) orgNames.set(org.partyId, org.organizationName || org.pseudoId || org.partyId)
-            const faces = new Set(Array.from(ec.entity.find('mantle.party.PartyContent').condition(cf.makeCondition('partyId', 'in', shown))
-                    .condition('partyContentTypeEnumId', 'PcntFaceImage').selectField('partyId').list()).map((row) => row.partyId))
+            // the latest of each, as get#ContactAvatar sends: its id is in the photo's address, so a new photo is another address
+            const faces = new Map(Array.from(ec.entity.find('mantle.party.PartyContent').condition(cf.makeCondition('partyId', 'in', shown))
+                    .condition('partyContentTypeEnumId', 'PcntFaceImage').selectField('partyId,partyContentId,contentDate').orderBy('contentDate,partyContentId').list())
+                    .map((row) => [row.partyId, row.partyContentId]))
             // the star of the user's default book (find nothing when the user has none)
             const favorites = new Set()
             if (userId) {
@@ -226,7 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                     subtitle: isOrg ? ec.l10n.localize('Organization') : [places.get(id), jobTitle, organizationName].filter((part) => part).join(' · '),
                     homeKind: homeKinds ? homeKinds.get(id) : null,
                     emailAddress: email ? email.infoString : null, phone: phone ? phoneText(phone) : null,
-                    isPersonal: !!party.privateOwnerUserId, hasFaceImage: faces.has(id), isFavorite: favorites.has(id)})
+                    isPersonal: !!party.privateOwnerUserId, hasFaceImage: faces.has(id), faceImageId: faces.get(id) || null, isFavorite: favorites.has(id)})
             }
         ]]></script></actions>
     </service>
@@ -493,14 +495,15 @@ along with this software (see the LICENSE.md file). If not, see
             const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
             const atHome = home.isHome()
             const keepsRecords = home.keepsRecords(partyId)
+            const face = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
+                    .orderBy('-contentDate,-partyContentId').limit(1).list()
             mergedToPartyId = party.mergedToPartyId || null
             record = {homeKind: access.homeKind || null, placeText: atHome ? home.placeTexts([partyId]).get(partyId) || null : null, partyId: party.partyId, pseudoId: atHome ? null : party.pseudoId || party.partyId, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg,
                 name: nameOf(party), firstName: party.firstName ?? null, middleName: party.middleName ?? null, lastName: party.lastName ?? null,
                 nickname: party.nickname ?? null, personalTitle: party.personalTitle ?? null, suffix: party.suffix ?? null,
                 birthDate: isOrg ? null : dayOf(privacy.birthDates([partyId]).get(partyId)), privateLeftOut: privacy.limits(partyId),
                 organizationName: party.organizationName ?? null, comments: keepsRecords ? party.comments ?? null : null, keepsRecords: keepsRecords,
-                kindLabel: L(isOrg ? 'Organization' : 'Person'), hasFaceImage: ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
-                        .condition('partyContentTypeEnumId', 'PcntFaceImage').count() > 0}
+                kindLabel: L(isOrg ? 'Organization' : 'Person'), hasFaceImage: face.length > 0, faceImageId: face.length ? face[0].partyContentId : null}
             const accessOut = {visible: true, isPersonal: !!access.isPersonal, isMine: !!access.isMine, isContactAdmin: !!access.isContactAdmin,
                 isSelf: !!access.isSelf, isDisabled: !!access.isDisabled, canEdit: !!access.canEdit, canEditIdentity: !!access.canEditIdentity,
                 canDelete: !!access.canDelete}

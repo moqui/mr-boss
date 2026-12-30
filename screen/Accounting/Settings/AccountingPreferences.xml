@@ -54,7 +54,9 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="result"/>
             <set field="sourceOrganizationPartyId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="sourceOrganizationPartyId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>

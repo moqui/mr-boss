@@ -67,7 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{assignmentRuleId:assignmentRuleId, end:true, fromDate:(fromDate || null)}"/>
             <message type="success">Ended the rule</message>
         </actions>
-        <default-response url="."><parameter name="organizationPartyId"/></default-response>
+        <!-- the rule that ended is not the one shown any more -->
+        <default-response url="."><parameter name="organizationPartyId"/><parameter name="assignmentRuleId" from="null"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- a condition row added, changed or removed (a published rule's change starts its new row: the response opens it) -->

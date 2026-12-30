@@ -21,7 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     the clone addresses do. -->
 <!-- hemp: mr-boss:outline/GitAccess -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Git access" default-menu-index="3" menu-image="sym_o_key" menu-image-type="icon">
+        default-menu-title="Git access" default-menu-index="3" menu-image="sym_o_key" menu-image-type="icon"
+        update-in-place="false">
+    <!-- not updated in place: a new access token is shown once, so the page is loaded whole after a save -->
 
     <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
     <transition name="createAccessToken" method="post">
@@ -118,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="NewTokenShown" condition="newAccessToken"><widgets>
                             <container-box type="success"><box-body>
                                 <label type="p" text="Your new access token, shown only now: copy it somewhere safe." style="text-weight-medium q-mb-xs"/>
-                                <section name="NewTokenKept" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="text-mono"/></widgets></section>
+                                <section name="NewTokenKept" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="m-shown-once text-mono"/></widgets></section>
                             </box-body></container-box>
                         </widgets></section>
                         <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->

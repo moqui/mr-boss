@@ -22,8 +22,11 @@ function render(path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
 }
-function post(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(commons).render(path, parameters || {}, "post")
+// mode "tui" answers a transition with the page's address (screenParameters), as the page drawn in place gets it
+function post(path, parameters, mode) {
+    const test = ec.screen.makeTest().rootScreen(commons)
+    if (mode) test.renderMode(mode)
+    const str = test.render(path, parameters || {}, "post")
     const output = String(str.output || "")
     let json = null
     try { json = JSON.parse(output) } catch (err) { json = null }
@@ -610,7 +613,7 @@ feature("the contact record cannot remove a later membership with an old book li
 
 feature("bulk actions: add to a group and a book (a personal contact stays out of a shared book), remove from the book", {
     when() {
-        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, contactBookGroupId: "BOSS_DEMO_GRP_FRIENDS" })
+        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, toGroupId: "BOSS_DEMO_GRP_FRIENDS" })
         const toBook = post("Contacts/List/bulkAddToBook", { selectedPartyIds: `ORG_ACME_SA,${TOM}`, contactBookId: "BOSS_DEMO_BOOK_TEAM" })
         const sheldonIn = current("mantle.party.contact.ContactBookParty", { partyId: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" }).length
         const removed = post("Contacts/List/bulkRemoveFromBook", { selectedPartyIds: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" })
@@ -775,10 +778,11 @@ feature("a photo for a contact: an image is its face image, shown as the avatar,
         imageStatus == 200
         noImageStatus == 404
         hiddenStatus == 404
-        shown.output.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        // with the id of the photo there is, so that the page shows the new one and not the one it has
+        shown.output.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         shown.output.includes("Change photo")
         shown.output.includes("contactAvatarRemove")
-        row.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        row.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         joe.robin.errors.includes("not found")
         joe.bob.errors.includes("You may not change contact ORG_ACME_BA")
         !joe.bobPage.includes('id="ContactPhotoDialog"')
@@ -796,7 +800,7 @@ feature("a photo for a contact: an image is its face image, shown as the avatar,
 feature("delete: john.doe's personal contact goes; his own party and another user's contact stay", {
     when() {
         const self = post("Contacts/List/bulkDelete", { selectedPartyIds: "EX_JOHN_DOE" })
-        const deleted = post("Contacts/List/bulkDelete", { selectedPartyIds: `${TOM},${SAM}` })
+        const deleted = post("Contacts/List/bulkDelete", { selectedPartyIds: `${TOM},${SAM}`, partyId: TOM }, "tui")
         const mine = rowsOf(list({ scope: "mine" }).output)
         return { self, deleted, mine, tom: one("mantle.party.Party", { partyId: TOM }), sam: one("mantle.party.Party", { partyId: SAM }),
             john: one("mantle.party.Party", { partyId: "EX_JOHN_DOE" }), tomBooks: current("mantle.party.contact.ContactBookParty", { partyId: TOM }).length }
@@ -805,6 +809,8 @@ feature("delete: john.doe's personal contact goes; his own party and another use
         self.errors == ""
         john.disabled != "Y"
         deleted.errors == ""
+        // the list drawn in place does not go on asking for the contact that was open
+        deleted.json.screenParameters.partyId === ""
         // nothing refers to Tom: removed
         tom == null
         tomBooks == 0

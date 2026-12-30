@@ -193,11 +193,19 @@ feature("a feature pair cannot be repurposed for another product, and preview re
                 iactnTypeEnumId: "PfitCompatible",
                 productId: "BOSS_PRD_OWN"
             })
-            const incompatible = invoke(F + "store#FeatureInteraction", {
-                productFeatureId: "P3_F_B",
-                toProductFeatureId: "P3_F_C",
-                iactnTypeEnumId: "PfitIncompatible"
-            })
+            // saved on the page of the first feature, for the second: the page stays the first one's where it is drawn in place
+            const incompatible = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml").renderMode("tui").render(
+                "Features/FeatureInteractions/saveInteraction",
+                {
+                    pageProductFeatureId: "P3_F_A",
+                    pageProductId: "",
+                    productFeatureId: "P3_F_B",
+                    toProductFeatureId: "P3_F_C",
+                    iactnTypeEnumId: "PfitIncompatible",
+                    productId: ""
+                },
+                "post"
+            )
             const missing = call(F + "preview#FeatureInteractions", {productId: "BOSS_PRD_OWN", productFeatureIds: ["P3_F_A"]})
             const conflict = call(F + "preview#FeatureInteractions", {
                 productId: "BOSS_PRD_OWN",
@@ -214,7 +222,8 @@ feature("a feature pair cannot be repurposed for another product, and preview re
         dependency.error == ""
         scoped.error.includes("P3_F_A")
         scoped.error.includes("another product scope")
-        incompatible.error == ""
+        Array.from(incompatible.errorMessages || []) == []
+        JSON.parse(incompatible.output).screenParameters.productFeatureId == "P3_F_A"
         missing.valid == false
         missing.issues[0].toProductFeatureId == "P3_F_B"
         conflict.valid == false

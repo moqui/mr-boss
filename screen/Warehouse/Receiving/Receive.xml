@@ -43,7 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="shipmentId" from="receiptCode"/>
             <set field="productId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="productId" from="null"/>
+            <parameter name="generateKind" from="null"/>
+            <parameter name="generateCount" from="null"/>
+            <parameter name="generateFirst" from="null"/>
+            <parameter name="generateQuantity" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReceiveGoods#ehn5u -->
@@ -70,12 +76,17 @@ along with this software (see the LICENSE.md file). If not, see
             <iterate list="result.warnings || []" entry="warning">
                 <message type="warning">${result.productId}: ${warning.message}</message>
             </iterate>
-            <!-- back to the receipt with the line still chosen when some of it is due -->
+            <!-- back to the receipt with the line still chosen when some of it is due; the lots or serials that were generated
+                are received, and are not offered once more -->
             <set field="productId" from="String(result.remainingQuantity) !== '0' ? result.productId : null"/>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
-            <parameter name="productId"/>
+            <parameter name="productId" from="productId || null"/>
+            <parameter name="generateKind" from="null"/>
+            <parameter name="generateCount" from="null"/>
+            <parameter name="generateFirst" from="null"/>
+            <parameter name="generateQuantity" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -98,6 +109,10 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".">
             <parameter name="shipmentId"/>
             <parameter name="productId"/>
+            <parameter name="generateKind" from="null"/>
+            <parameter name="generateCount" from="null"/>
+            <parameter name="generateFirst" from="null"/>
+            <parameter name="generateQuantity" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>

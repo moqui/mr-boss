@@ -276,13 +276,12 @@ feature("Disassembly shows a German user's half kit as 0,5 and reverses it; afte
                         // MFG-UI-004: the last unit reversed, the page opens without the kit (and a new operation key)
                         const lastKey = system(() => invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId})).reversal
                             ?.previewKey
-                        const last = postKit({
-                            assetId: kitId,
-                            quantity: "0,5",
-                            previewKey: lastKey,
-                            operationKey: key(),
-                            reason: "Returned"
-                        })
+                        // as the browser that draws the page in place: the answer names what goes from the address
+                        const last = lib.page(
+                            "WorkOrders/Disassembly/reverseKit",
+                            {assetId: kitId, quantity: "0,5", previewKey: lastKey, operationKey: key(), reason: "Returned"},
+                            "tui"
+                        )
                         return {kitId, preview, half, halfLeft, last}
                     } finally {
                         ec.user.setLocale(locale)
@@ -303,10 +302,12 @@ feature("Disassembly shows a German user's half kit as 0,5 and reverses it; afte
         Number(halfLeft) == 0.5
         half.redirect.includes("WorkOrders/Disassembly")
         !half.redirect.includes("assetId=")
-        last.errors == ""
-        !last.redirect.includes("assetId=")
-        !last.redirect.includes("operationKey=")
-        !last.redirect.includes("quantity=")
+        last.errors.length == 0
+        const ended = JSON.parse(last.output).screenParameters
+        ended.assetId === ""
+        ended.operationKey === ""
+        ended.quantity === ""
+        ended.reason === ""
     }
 })
 

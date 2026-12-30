@@ -263,18 +263,23 @@ const paths = [
 feature("supplier screen #path renders in #mode with the canonical guarded source", {
     where: paths.flatMap(([path, parameters]) => ["qvt", "html", "tui"].map(mode => ({path, parameters, mode}))),
     expect({path, parameters, mode}) {
+        // the list in the browser: below the site's root, where the address of its bulk form is found
+        const site = mode === "qvt" && path === "SupplierPrices/List"
         const result = as("john.doe", () =>
             ec.screen
                 .makeTest()
-                .rootScreen("component://mr-boss/screen/Products.xml")
+                .rootScreen(site ? "component://webroot/screen/webroot.xml" : "component://mr-boss/screen/Products.xml")
                 .renderMode(mode)
                 .withStaticData()
-                .render(path, Object.assign({lastStandalone: "-2"}, parameters), null)
+                .render((site ? "apps/Products/" : "") + path, Object.assign({lastStandalone: site ? "-4" : "-2"}, parameters), null)
         )
         if (result.errorMessages.length) log.warn(result.errorMessages.join(" | "))
+        // a form that is a link (m-form-link, for a transition with no actions) would leave out the ticked rows
+        const postsTickedRows = !site || /<m-form [^>]*SupplierBulkSelection/.test(result.output)
         result.status == 200
         result.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(result.output)
+        postsTickedRows
     }
 })
 feature("an offer's Correct form carries its change stamp, and End on a supplier's page ends the offer and stays there", {

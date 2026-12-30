@@ -54,7 +54,33 @@ feature("a bulk decision answers a result per review: approved, stale, another o
             () => invoke(M + "moderate#Review", {decision: "approve", selectionKeys: keys.join(","), changeReason: "Spec"}),
             false
         )
-        return {decided, statuses: [state.fresh, state.stale, state.foreign].map(id => row(id).statusId)}
+        // Withdraw reply in the approved review's row posts the row's product and store as well: the answer, for the page drawn in
+        // place, does not name them, or the list would show only that product's reviews from then on
+        const revision = () => stampOf(row(state.fresh).lastUpdatedStamp)
+        asUser(
+            users.merchandiser,
+            () =>
+                invoke(M + "reply#Review", {
+                    productReviewId: state.fresh,
+                    replyText: "Thank you",
+                    expectedLastUpdatedStamp: revision()
+                }),
+            false
+        )
+        const withdrawn = asUser(users.merchandiser, () =>
+            lib.page(
+                "Merchandising/Reviews/reply",
+                {
+                    productReviewId: state.fresh,
+                    withdraw: "true",
+                    expectedLastUpdatedStamp: revision(),
+                    productId: "DEMO_1_2",
+                    productStoreId: ids.storeId
+                },
+                "tui"
+            )
+        )
+        return {decided, withdrawn, statuses: [state.fresh, state.stale, state.foreign].map(id => row(id).statusId)}
     },
     then(r) {
         r.decided.results.length == 3
@@ -63,6 +89,9 @@ feature("a bulk decision answers a result per review: approved, stale, another o
         r.decided.results[1].reasonCode == "STALE_REVISION"
         r.decided.results[2].reasonCode == "RECORD_UNAVAILABLE"
         r.statuses == ["PrvwApproved", "PrvwPending", "PrvwPending"]
+        r.withdrawn.errors == []
+        r.withdrawn.output.includes("Withdrew the reply")
+        !/"product(Id|StoreId)"/.test(JSON.stringify(JSON.parse(r.withdrawn.output).screenParameters))
     }
 })
 

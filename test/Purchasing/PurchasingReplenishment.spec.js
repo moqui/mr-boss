@@ -119,9 +119,25 @@ feature("ReorderRules lists a snoozed rule with the planner's actions, and Polic
                 "html"
             )
         )
-        return {stored, rules, reader, policy}
+        // saved from the list of one product: the page stays limited to it alone, and one of every product stays so
+        const save = beside =>
+            asUser(users.planner, () => {
+                const {lastUpdatedStamp} = one("mantle.facility.ProductFacility", {productId: fixture.ruleProductId, facilityId: ids.facilityId})
+                const answer = page(
+                    "Replenishment/ReorderRules/Rules/storeRule",
+                    {productId: fixture.ruleProductId, facilityId: ids.facilityId, minimumStock: "4", maximumStock: "12",
+                        reorderMethodEnumId: "RdmUpToMaximum", changeReason: "Spec rule", expectedLastUpdatedStamp: Number(lastUpdatedStamp), ...beside},
+                    "tui"
+                )
+                return answer.errors.length ? {errors: answer.errors} : JSON.parse(answer.output).screenParameters
+            })
+        const limited = save({pageProductId: fixture.ruleProductId})
+        const every = save({pageProductId: "", pageFacilityId: ""})
+        return {stored, rules, reader, policy, limited, every}
     },
-    then({stored, rules, reader, policy}) {
+    then({stored, rules, reader, policy, limited, every}) {
+        !limited.errors && limited.productId == fixture.ruleProductId && !limited.facilityId
+        !every.errors && !every.productId && !every.facilityId
         stored.facilityPolicy.snoozeReason == "Spec supplier holiday"
         rules.errors == []
         rules.output.includes("Spec reorder rule part")
@@ -213,8 +229,8 @@ feature("PlanSchedule makes a schedule of the facilities no other names, and ope
         const service = (name, parameters) => asUser(users.planner, () => invoke(S + name, parameters), false)
         const open = planScheduleId =>
             asUser(users.planner, () => page(at, Object.assign({planFacilityId}, planScheduleId ? {planScheduleId} : {}), "html"))
-        const post = (transition, values) =>
-            asUser(users.planner, () => page(at + "/" + transition, Object.assign({planFacilityId}, values)))
+        const post = (transition, values, mode) =>
+            asUser(users.planner, () => page(at + "/" + transition, Object.assign({planFacilityId}, values), mode))
         const blank = open()
         const made = post("storeSchedule", {scheduleScope: "rest", active: "Y", intervalHours: "24", horizonDays: "30"})
         const plan = service("get#SupplyPlan", {facilityIds: [planFacilityId]})
@@ -228,7 +244,7 @@ feature("PlanSchedule makes a schedule of the facilities no other names, and ope
         const empty = open(planScheduleId)
         const paused = post("storeSchedule", {planScheduleId, active: "N", intervalHours: "24", horizonDays: ""})
         const after = service("get#SupplyPlan", {planScheduleId}).schedule
-        const removed = post("removeSchedule", {planScheduleId})
+        const removed = post("removeSchedule", {planScheduleId}, "tui")
         const gone = one("mantle.request.requirement.PlanSchedule", {planScheduleId})
         service("delete#PlanSchedule", {planScheduleId: named.planScheduleId})
         return {blank, made, rest, named, empty, paused, after, removed, gone}
@@ -241,6 +257,8 @@ feature("PlanSchedule makes a schedule of the facilities no other names, and ope
         empty.output.includes("Save schedule") && empty.output.includes("Remove this plan schedule?")
         paused.errors == [] && after.active == "N" && after.horizonDays == null && after.plansRest == true
         removed.errors == [] && gone == null
+        // the page drawn in place no longer asks for it
+        JSON.parse(removed.output).screenParameters.planScheduleId === ""
     }
 })
 

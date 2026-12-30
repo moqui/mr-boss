@@ -98,7 +98,7 @@ feature("ReviewCycles as the review administrator: the cycle, its preview and Te
         const forms = choose("reviewForms", state.formId)
         const colleagues = choose("reviewColleagues", ids.managerPartyId)
         // the reviews started, one per person of Store Operations (each on its own; Hannah reviews them)
-        const asked = asUser(users.develop, () => page("Performance/ReviewCycles/startCycle", {reviewCycleId: state.cycleId}))
+        const asked = asUser(users.develop, () => page("Performance/ReviewCycles/startCycle", {reviewCycleId: state.cycleId, previewCycleId: state.cycleId}, "tui"))
         ec.factory.waitWorkerPoolEmpty(600)
         const run = asUser(users.develop, () =>
             system(() => invoke("mantle.record.BackgroundRunServices.get#LatestRun", {runKind: "ReviewCycle", recordKey: state.cycleId}))
@@ -120,7 +120,9 @@ feature("ReviewCycles as the review administrator: the cycle, its preview and Te
         rendered.output.includes("Who Spec store year reviews") && rendered.output.includes("Tomas Lindqvist")
         rendered.output.includes("Hannah Okafor") && rendered.output.includes("Start reviews")
         forms == [state.formId] && colleagues.includes(ids.managerPartyId)
-        asked.status == 302 && asked.errors.length == 0
+        asked.status == 200 && asked.errors.length == 0
+        // the cycle is no longer previewed in the page drawn in place
+        JSON.parse(asked.output).screenParameters.previewCycleId === ""
         !run.running && !run.failed && parseInt(run.resultMessage) >= 3 && !!state.reviewId
     }
 })

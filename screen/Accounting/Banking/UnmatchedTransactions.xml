@@ -48,7 +48,13 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, paymentMethodId:paymentMethodId}"/>
             <message>${applied.appliedCount} lines reconciled by rules; ${applied.suggestedCount} keep a suggestion.</message>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="reviewPaymentMethodId" from="null"/>
+            <parameter name="reviewFitId" from="null"/>
+            <parameter name="reviewKind" from="null"/>
+            <parameter name="reviewPartyId" from="null"/>
+            <parameter name="reviewGlAccountId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OpenBankLines#e9iff -->
@@ -70,7 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
                         glAccountId:glAccountId || null}"/>
             <message type="success">${recorded.kindText} of ${ec.l10n.formatCurrency(recorded.amount, recorded.currencyUomId)} recorded as payment ${recorded.paymentId}, and the bank line reconciled with it.</message>
         </actions>
-        <default-response url="." parameter-map="{organizationPartyId:organizationPartyId}"/>
+        <default-response url="." parameter-map="{organizationPartyId:organizationPartyId, reviewPaymentMethodId:null,
+                reviewFitId:null, reviewKind:null, reviewPartyId:null, reviewGlAccountId:null}"/>
         <error-response url="."/>
     </transition>
     <actions>

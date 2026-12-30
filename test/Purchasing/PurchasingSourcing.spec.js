@@ -84,9 +84,12 @@ feature("QuoteRequestDetail: the buyer's one html render with the suppliers and 
     when() {
         const rendered = asUser(users.buyer, () => page("Sourcing/QuoteRequestDetail", {requestId: state.requestId}, "html"))
         const reader = asUser(users.read, () => invoke(B + "get#QuoteRequest", {requestId: state.requestId}).rfq)
-        return {rendered, reader}
+        const sendKey = String((rendered.output.match(/name="operationKey"[^>]*value="([^"]*)"/) || [])[1])
+        return {rendered, reader, sendKey}
     },
-    then({rendered, reader}) {
+    then({rendered, reader, sendKey}) {
+        // a key is at most 40 characters: with the request's own id in it a longer id was refused at every send
+        sendKey.startsWith("rfq-send-") && sendKey.length <= 40 && !sendKey.includes(state.requestId)
         rendered.errors.join(" | ") == ""
         rendered.output.includes("Brightline")
         rendered.output.includes("Quoted")

@@ -29,6 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PurchasingReplenishmentParts.xml"/>
     <transition-include name="storeRule" location="component://mr-boss/template/PurchasingReplenishmentParts.xml"/>
     <actions>
+        <!-- what the list is limited to, which the rule forms send beside a rule's own: the answer is the page they were on -->
+        <set field="pageProductId" from="productId || null"/>
+        <set field="pageFacilityId" from="facilityId || null"/>
         <service-call name="ironstone.purchasing.ReplenishmentServices.find#ReorderRules" out-map="found"
                 in-map="{appRoot:appRoot, productId:productId, facilityId:facilityId, supplierPartyId:supplierPartyId,
                     belowMinimum:belowMinimum, snoozedOnly:snoozedOnly, pageIndex:pageIndex, pageSize:pageSize}"/>
@@ -52,6 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                         type="primary" icon="sym_o_add" condition="can.stockPolicy">
                     <!-- hemp: mr-boss:outline/Replenishment#ecfur -->
                     <form-single name="NewReorderRuleForm" transition="storeRule">
+                        <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                        <field name="pageFacilityId" from="pageFacilityId"><default-field><hidden/></default-field></field>
                         <field name="productId">
                             <default-field title="Product">
                                 <drop-down>
@@ -252,6 +257,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                     reorderMethodEnumId:reorderMethodEnumId, daysToShip:daysToShip,
                                                     snoozeThruDate:snoozeThruDate, snoozeReason:snoozeReason,
                                                     expectedLastUpdatedStamp:lastUpdatedStamp}">
+                                            <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                                            <field name="pageFacilityId" from="pageFacilityId"><default-field><hidden/></default-field></field>
                                             <field name="productId">
                                                 <default-field>
                                                     <hidden/>

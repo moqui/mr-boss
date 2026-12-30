@@ -12,8 +12,9 @@ const commons = "component://mr-boss/screen/Commons.xml"
 const RUN = Date.now().toString(36).slice(-3).toUpperCase()
 const made = {}
 
-function call_(path, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(commons).render(path, parameters || {}, method || null)
+function call_(path, parameters, method, mode) {
+    const test = ec.screen.makeTest().rootScreen(commons)
+    const str = (mode ? test.renderMode(mode) : test).render(path, parameters || {}, method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     ec.message.clearErrors()
@@ -542,7 +543,7 @@ feature("a git space and a clone of a database space keep their history", {
 feature("restricting a page and naming who reads it, as an administrator of the space; Joe Developer then may not read it", {
     when() {
         const expenses = pageId("BOSSKB", "Policies/Expenses")
-        const restricted = call_("Knowledge/SpaceDetail/restrictPage", { wikiSpaceId: "BOSSKB", pagePath: "Policies/Expenses", restrictView: "Y", restrictUpdate: "N" }, "post")
+        const restricted = call_("Knowledge/SpaceDetail/restrictPage", { wikiSpaceId: "BOSSKB", pagePath: "Policies/Expenses", restrictView: "Y", restrictUpdate: "N" }, "post", "tui")
         const named = call_("Knowledge/SpaceDetail/storePageMember", { wikiSpaceId: "BOSSKB", wikiPageId: expenses, userId: "ORG_ZIZI_BD", permission: "view" }, "post")
         const joe = as("joe.developer", () => get("page", { wikiPageId: expenses }))
         const bob = as("bob.developer", () => page({ wikiPageId: expenses }))
@@ -559,6 +560,9 @@ feature("restricting a page and naming who reads it, as an administrator of the 
     },
     then({ restricted, named, joe, bob, opened, joeAgain, viewMember, editOnly, editOnlyMember, stillEdits }) {
         restricted.errors == ""
+        // the page restricted does not stay in the address, where another one would make the screen load anew
+        restricted.json.screenParameters.wikiSpaceId == "BOSSKB"
+        restricted.json.screenParameters.pagePath === ""
         named.errors == ""
         joe.errors.includes("Page not found")
         bob.title == "Expenses"

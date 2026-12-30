@@ -46,7 +46,10 @@ along with this software (see the LICENSE.md file). If not, see
                         body:forumReplyBody, previewHash:previewHash, operationId:(operationId || null)}}"/>
             <message type="success">Replied publicly in the forum topic of case ${requestId}</message>
         </actions>
-        <default-response url="."><parameter name="requestId"/><parameter name="tab" value="conversation"/></default-response>
+        <default-response url=".">
+            <parameter name="requestId"/><parameter name="tab" value="conversation"/>
+            <parameter name="forumReplyBody" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <widgets>

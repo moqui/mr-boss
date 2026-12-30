@@ -32,6 +32,13 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js').guard('costs', maintenance)</script>
     </always-actions>
     <actions>
+        <!-- WorkOrderDetail's actions read the work order when it renders with the tab; alone (the app asks for the tab alone, the terminal)
+            it is read here, for the equipment or facility of the cost report -->
+        <if condition="workOrderDetail == null &amp;&amp; recordFound">
+            <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
+                    transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
+        </if>
+        <set field="workOrder" from="workOrderDetail?.workOrder || null"/>
         <set field="costs" from="null"/>
         <if condition="recordFound">
             <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceCosts" out-map="costsOut"

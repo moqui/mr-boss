@@ -76,12 +76,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="bulkAction" method="post">
         <actions>
             <set field="workEffortIds" from="Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(',').filter(Boolean)"/>
-            <!-- P8: assign's team and technicians, schedule's window (the fields the form posts; a field not posted is left as it is) -->
+            <!-- P8: assign's team and technicians, schedule's window (the fields the form posts; a field not posted is left as it is);
+                the team is not under the list's own teamPartyId, which the answer would filter the list by -->
             <set field="assigneeIds" from="bulk === 'assign' &amp;&amp; assigneePartyIds ? (Array.isArray(assigneePartyIds) ? assigneePartyIds
                     : String(assigneePartyIds).split(',')).map(id =&gt; String(id).trim()).filter(Boolean) : null"/>
             <service-call name="mantle.work.MaintenanceServices.act#MaintenanceWorkOrders" out-map="bulkOut"
                     in-map="{workEffortIds:workEffortIds, action:bulk, cancelReasonEnumId:cancelReasonEnumId,
-                        teamPartyId:(bulk === 'assign' ? teamPartyId || null : null), assigneePartyIds:assigneeIds,
+                        teamPartyId:(bulk === 'assign' ? toTeamPartyId || null : null), assigneePartyIds:assigneeIds,
                         estimatedStartDate:(bulk === 'schedule' ? estimatedStartDate || null : null),
                         estimatedCompletionDate:(bulk === 'schedule' ? estimatedCompletionDate || null : null)}"/>
             <script><![CDATA[
@@ -171,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp -->
                             <form-single name="BulkAssign" transition="bulkAction">
                                 <field name="bulk" from="'assign'"><default-field><hidden/></default-field></field>
-                                <field name="teamPartyId">
+                                <field name="toTeamPartyId">
                                     <default-field title="Team" tooltip="Empty: each keeps its team">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'teams'}"/>

@@ -25,7 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
     PRODUCTION_COST_POST, post and return PRODUCTION_COST_POST, the posted allocations' amounts financial read. -->
 <!-- hemp: mr-boss:outline/ProductionCostClose -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Cost close" default-menu-index="10">
+        default-menu-title="Cost close" default-menu-index="10" update-in-place="false">
+    <!-- not updated in place: its saves post the ledger with an operation key, and they were not seen drawn in place, as no work
+        order of the demo data is ready for its cost close -->
     <parameter name="workEffortId"/>
     <parameter name="organizationPartyId"/>
     <parameter name="accountingDate"/>

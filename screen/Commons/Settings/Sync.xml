@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     org.moqui.impl.UserServices create#UserAppPassword, revoke#UserAppPassword, get#UserAppPasswords. -->
 <!-- hemp: mr-boss:outline/DeviceSync -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Sync" default-menu-index="6" menu-image="sym_o_sync" menu-image-type="icon">
+        default-menu-title="Sync" default-menu-index="6" menu-image="sym_o_sync" menu-image-type="icon" update-in-place="false">
+    <!-- not updated in place: a new app password is shown once, so the page is loaded whole after a save -->
 
     <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
     <transition name="createAppPassword" method="post">
@@ -123,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewPassword" condition="newAppPassword"><widgets>
             <container-box type="success"><box-header title="App password for ${newAppPasswordName}"/><box-body>
                 <label type="p" text="Enter it in the device now, as the password of the account with the username ${syncUsername}. It is shown only this once; make another if you lose it."/>
-                <section name="NewPasswordShown" ai-opt-out="true"><widgets><label type="pre" text="${newAppPassword}" style="text-h6"/></widgets></section>
+                <section name="NewPasswordShown" ai-opt-out="true"><widgets><label type="pre" text="${newAppPassword}" style="m-shown-once text-h6"/></widgets></section>
             </box-body></container-box>
         </widgets></section>
 

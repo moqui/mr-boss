@@ -48,7 +48,11 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Qualification submitted: it waits for verification</message></if>
         </actions>
-        <default-response url="."><parameter name="partyQualificationId" from="stored?.partyQualificationId"/></default-response>
+        <!-- it opens; the kind of the address is what the list is limited to, not its own: the forms send that beside -->
+        <default-response url=".">
+            <parameter name="partyQualificationId" from="stored?.partyQualificationId"/>
+            <parameter name="qualificationTypeEnumId" from="pageQualificationTypeEnumId"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- verified, rejected or revoked by a verifier who is not the person, at the revision read -->
@@ -65,6 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- what the page is limited to, which its forms send beside a new record's own values: the answer is the page they were on -->
+        <set field="pageQualificationTypeEnumId" from="qualificationTypeEnumId || null"/>
         <set field="caps" from="people?.capabilities || {}"/>
         <set field="readsOthers" from="!!(caps.staff || caps.team)"/>
         <set field="editor" from="!!((caps.hrView &amp;&amp; caps.hrEdit) || (caps.developView &amp;&amp; caps.developEdit))"/>
@@ -115,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                             text="It waits for verification by HR or a development administrator. Attach the certificate or document after saving, under Files."/>
                     <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                     <form-single name="AddQualification" transition="storeQualification">
+                        <field name="pageQualificationTypeEnumId" from="pageQualificationTypeEnumId"><default-field><hidden/></default-field></field>
                         <field name="partyId">
                             <conditional-field condition="editor" title="Person" tooltip="Empty: yourself">
                                 <drop-down allow-empty="true">
@@ -262,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 map="{partyQualificationId:partyQualificationId, expectedRevision:revision, qualificationTypeEnumId:qualificationTypeEnumId,
                                                     title:title, issuerName:issuerName, referenceNumber:(restricted ? '' : referenceNumber), fromDate:fromDateText, thruDate:thruDateText,
                                                     comments:comments}">
+                                            <field name="pageQualificationTypeEnumId" from="pageQualificationTypeEnumId"><default-field><hidden/></default-field></field>
                                             <field name="partyQualificationId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <field name="qualificationTypeEnumId">
@@ -287,6 +295,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-single name="RenewQualification" transition="storeQualification"
                                                 map="{renewsQualificationId:partyQualificationId, qualificationTypeEnumId:qualificationTypeEnumId, title:title,
                                                     issuerName:issuerName}">
+                                            <field name="pageQualificationTypeEnumId" from="pageQualificationTypeEnumId"><default-field><hidden/></default-field></field>
                                             <field name="renewsQualificationId"><default-field><hidden/></default-field></field>
                                             <field name="qualificationTypeEnumId"><default-field><hidden/></default-field></field>
                                             <field name="title"><default-field title="Name"><text-line size="40"/></default-field></field>

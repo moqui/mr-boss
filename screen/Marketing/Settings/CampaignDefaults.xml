@@ -29,7 +29,12 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignServices.store#MarketingPolicy" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Campaign defaults saved from now</message></if>
         </actions>
-        <default-response url="."><parameter name="organizationPartyId"/></default-response>
+        <!-- the preview of a policy (PolicyPreviewChoice) ends with the save -->
+        <default-response url="."><parameter name="organizationPartyId"/>
+            <parameter name="previewing" from="null"/>
+            <parameter name="currencyUomId" from="null"/>
+            <parameter name="selfApprovalAllowed" from="null"/>
+            <parameter name="managerRequired" from="null"/></default-response>
         <error-response url="."/>
     </transition>
     <actions>

@@ -72,6 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortId, remove:true}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(itemsOut.message, 'success')</script></if>
+            <!-- Remove posts its row's state too: it is not the one the items are limited to -->
+            <set field="state" from="null"/>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>

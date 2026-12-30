@@ -45,10 +45,18 @@ along with this software (see the LICENSE.md file). If not, see
                         thruDate:(thruDate || (endRule === 'Y' ? ec.user.nowTimestamp : null)), changeReason:(changeReason || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${endRule === 'Y' ? 'Rule ended' : 'Rule saved'}</message></if>
         </actions>
-        <default-response url="."><parameter name="organizationPartyId"/></default-response>
+        <!-- the kind and department of the address are what the list and the preview are of, not the rule's: the form sends them beside -->
+        <default-response url=".">
+            <parameter name="organizationPartyId"/>
+            <parameter name="approvalKindEnumId" from="pageApprovalKindEnumId"/>
+            <parameter name="departmentPartyId" from="pageDepartmentPartyId"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- what the page is limited to, which its forms send beside a new record's own values: the answer is the page they were on -->
+        <set field="pageApprovalKindEnumId" from="approvalKindEnumId || null"/>
+        <set field="pageDepartmentPartyId" from="departmentPartyId || null"/>
         <set field="can" from="people.capabilities"/>
         <set field="resolved" from="null"/>
         <set field="found" from="null"/>
@@ -116,6 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="p" text="A step of a kind of request, for the whole employer, one department or one employee. Several steps are decided in order, each by a different person. The HR fallback decides any step no one else may."/>
                             <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                             <form-single name="NewRule" transition="storePolicy" map="newPolicy">
+                                <field name="pageApprovalKindEnumId" from="pageApprovalKindEnumId"><default-field><hidden/></default-field></field>
+                                <field name="pageDepartmentPartyId" from="pageDepartmentPartyId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
                                         <drop-down>
@@ -252,6 +262,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-single name="ChangeRule" transition="storePolicy"
                                                         map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             approverRoleEnumId:approverRoleEnumId, approverPartyId:approverPartyId, alternatePartyId:alternatePartyId}">
+                                                    <field name="pageApprovalKindEnumId" from="pageApprovalKindEnumId"><default-field><hidden/></default-field></field>
+                                                    <field name="pageDepartmentPartyId" from="pageDepartmentPartyId"><default-field><hidden/></default-field></field>
                                                     <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -294,6 +306,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-single name="EndRule" transition="storePolicy"
                                                         map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             endRule:'Y'}">
+                                                    <field name="pageApprovalKindEnumId" from="pageApprovalKindEnumId"><default-field><hidden/></default-field></field>
+                                                    <field name="pageDepartmentPartyId" from="pageDepartmentPartyId"><default-field><hidden/></default-field></field>
                                                     <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="endRule"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>

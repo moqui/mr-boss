@@ -460,7 +460,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- PackageEditor: the packages, their box, weight and contents; ReopenPackage -->
-                <container-box>
+                <container-box id="PackPackagesBox">
                     <box-header title="Packages · ${packages.length}"/>
                     <box-toolbar>
                         <container-dialog id="AddPackageDialog" button-text="Add package" icon="sym_o_add_box"

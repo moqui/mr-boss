@@ -61,7 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="openedDialog" from="reported.suggestMaintenance ? (maintenanceDialog === 'equipment'
                     ? 'EquipmentMaintenanceDialog' : 'MaintenanceDialog') : null"/>
             <!-- Downtime answers with the new stop selected, not filtered by the report's own fields -->
-            <if condition="maintenanceDialog !== 'equipment' &amp;&amp; reported.productionDowntimeId">
+            <set field="newStopShown" from="maintenanceDialog !== 'equipment' &amp;&amp; !!reported.productionDowntimeId"/>
+            <if condition="newStopShown">
                 <set field="productionDowntimeId" from="reported.productionDowntimeId"/>
                 <set field="facilityId" from="null"/>
                 <set field="assetId" from="null"/>
@@ -75,6 +76,14 @@ along with this software (see the LICENSE.md file). If not, see
                     ? '. Request maintenance for the equipment if it needs repair.' : ''}</message>
             </if>
         </actions>
+        <conditional-response url="." condition="newStopShown">
+            <parameter name="_openDialog" from="openedDialog"/>
+            <parameter name="facilityId" from="null"/>
+            <parameter name="assetId" from="null"/>
+            <parameter name="reasonCode" from="null"/>
+            <parameter name="workEffortId" from="null"/>
+            <parameter name="operationWorkEffortId" from="null"/>
+        </conditional-response>
         <default-response url=".">
             <parameter name="_openDialog" from="openedDialog"/>
         </default-response>
@@ -90,6 +99,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} ended</message>
             </if>
+            <!-- the list stays as it was found, and is not limited to this stop: stops are ended one after another -->
+            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -106,6 +117,9 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} corrected as ${stored.result.productionDowntimeId}</message>
             </if>
+            <!-- Downtime answers with the stop's history, not filtered by its reason and center -->
+            <set field="reasonCode" from="null"/>
+            <set field="facilityId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -121,6 +135,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Stop ${productionDowntimeId} approved</message>
             </if>
+            <!-- as closeStop's: stops are approved one after another -->
+            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -138,6 +154,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <message type="success">Maintenance ${requested.result.assetMaintenanceId} requested${requested.result.requestId
                     ? ' with request ' + requested.result.requestId : ''}</message>
             </if>
+            <!-- as closeStop's: Downtime's list stays as it was found -->
+            <set field="assetId" from="productionDowntimeId ? null : assetId"/>
+            <set field="productionDowntimeId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

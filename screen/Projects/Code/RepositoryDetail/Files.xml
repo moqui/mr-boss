@@ -72,6 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
             rawParams = {repositoryId: repositoryId, ref: commitId, path: file?.path || ''}
             downloadParams = Object.assign({download: 'Y'}, rawParams)
             emptyRepository = !filesFound && !path
+            // the parent's actions do not run with the tab alone
+            httpsUrl = repoAccess.httpsUrl || ''
         ]]></script>
     </actions>
 

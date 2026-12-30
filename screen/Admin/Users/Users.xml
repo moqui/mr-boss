@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .map(id => String(id).trim()).filter(Boolean)"/>
             <service-call name="mantle.party.IdentityServices.create#StaffAccount" out-map="created"
                     in-map="{firstName:firstName, lastName:lastName, username:(username || null), emailAddress:emailAddress,
-                        organizationPartyId:organizationPartyId, relationshipTypeEnumId:(relationshipTypeEnumId || null),
+                        organizationPartyId:staffOrganizationPartyId, relationshipTypeEnumId:(relationshipTypeEnumId || null),
                         bundleGroupIdList:(bundleIds.includes('BOSS_USERS') ? bundleIds : ['BOSS_USERS'].concat(bundleIds)),
                         reason:(reason || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; !created.applied">
@@ -170,7 +170,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="lastName"><default-field title="Last name"><text-line size="25"/></default-field></field>
                         <field name="emailAddress"><default-field title="Email"><text-line size="40"/></default-field></field>
                         <field name="username"><default-field title="Username" tooltip="Empty uses the email address"><text-line size="30"/></default-field></field>
-                        <field name="organizationPartyId">
+                        <!-- a name of its own: organizationPartyId is the list's filter, which a refused account would set -->
+                        <field name="staffOrganizationPartyId" from="organizationPartyId">
                             <default-field title="Organization">
                                 <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'organizations'}"/>

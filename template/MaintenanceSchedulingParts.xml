@@ -42,6 +42,11 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">${endPolicy === 'Y' ? 'No longer managed' : 'Policy saved'}${stored.impactCount ? '; ' + stored.impactCount + ' booking(s) it no longer allows are kept, for review' : ''}</message>
             </if>
+            <!-- from a row of Resources: the list stays as it was found, not limited to this resource -->
+            <if condition="fromResources === 'Y'">
+                <set field="assetId" from="null"/>
+                <set field="facilityId" from="null"/>
+            </if>
         </actions>
         <default-response url=".">
             <parameter name="assetId"/>
@@ -87,6 +92,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">Blackout ${recorded.resourceUnavailabilityId} planned${recorded.affectedBookingCount ? '; ' + recorded.affectedBookingCount + ' booking(s) over it are kept and flagged for review' : ''}</message>
             </if>
+            <!-- the answer does not limit the list to the reason of what was saved: its find stays as it was -->
+            <set field="unavailabilityReasonEnumId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="assetId"/>
@@ -104,6 +111,8 @@ along with this software (see the LICENSE.md file). If not, see
                         thruDate:thruDate, unavailabilityReasonEnumId:unavailabilityReasonEnumId, description:description,
                         changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Blackout corrected: ${corrected.resourceUnavailabilityId} is in force, ${corrected.correctedUnavailabilityId} kept</message></if>
+            <!-- the answer does not limit the list to the reason of what was saved: its find stays as it was -->
+            <set field="unavailabilityReasonEnumId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="assetId"/>

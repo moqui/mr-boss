@@ -79,7 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="can" from="purchasing.capabilities"/>
         <set field="sourcingAllowed" from="!!(can.buy &amp;&amp; can.listRead)"/>
-        <set field="requestIds" from="[requestIds, requestId].filter((value) =&gt; value).join(',')"/>
+        <!-- each request once: after a save drawn in place the address has both requestId and the requestIds of the answer -->
+        <set field="requestIds" from="Array.from(new Set([requestIds, requestId].filter((value) =&gt; value).join(',').split(','))).join(',')"/>
         <set field="demandGiven" from="String(requestIds || '').length + String(requestItemKeys || '').length &gt; 0"/>
         <if condition="sourcingAllowed &amp;&amp; !demandGiven">
             <!-- no request given: the requests awaiting sourcing -->

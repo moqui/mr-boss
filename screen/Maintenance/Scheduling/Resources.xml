@@ -114,11 +114,12 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="text-caption"/>
                                 <!-- hemp: mr-boss:outline/BookableResources#e24k0 -->
                                 <form-single name="Bookability" transition="storePolicy"
-                                        map="{assetId:assetId, facilityId:(assetId ? null : facilityId), expectedRevision:policyRevision, bookable:bookable,
+                                        map="{assetId:assetId, facilityId:(assetId ? null : facilityId), fromResources:'Y', expectedRevision:policyRevision, bookable:bookable,
                                             approvalModeEnumId:(approvalModeEnumId || 'RbamAutomatic'), bookingHorizonDays:bookingHorizonDays,
                                             maximumDurationMinutes:maximumDurationMinutes, softConflictOverride:softConflictOverride}">
                                     <field name="assetId"><default-field><hidden/></default-field></field>
                                     <field name="facilityId"><default-field><hidden/></default-field></field>
+                                    <field name="fromResources"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                     <field name="bookingHorizonDays"><default-field><hidden/></default-field></field>
                                     <field name="maximumDurationMinutes"><default-field><hidden/></default-field></field>

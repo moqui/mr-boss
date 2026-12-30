@@ -19,8 +19,11 @@ function render(path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
 }
-function post(root, path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(root).render(path, parameters || {}, "post")
+// mode "tui" answers a transition with the page's address (screenParameters), as the page drawn in place gets it
+function post(root, path, parameters, mode) {
+    const test = ec.screen.makeTest().rootScreen(root)
+    if (mode) test.renderMode(mode)
+    const str = test.render(path, parameters || {}, "post")
     const output = String(str.output || "")
     let json = null
     try { json = JSON.parse(output) } catch (err) { json = null }
@@ -177,7 +180,7 @@ feature("Record consent with evidence: a withdrawal of marketing email turns the
         const off = sys(() => ec.entity.find("mantle.party.contact.PartyContactMech").condition({ partyId: JORDAN, contactMechId: `${JORDAN}_EM` }).one().allowSolicitation)
         const row = consents(JORDAN)[0]
         const granted = post(comms, "Consent/List/recordConsent", { partyId: JORDAN, purposeEnumId: "PcpMarketingEmail", statusId: "PconGranted",
-            sourceEnumId: "PcsForm", evidenceText: "Preferences form, 2026-10" })
+            sourceEnumId: "PcsForm", evidenceText: "Preferences form, 2026-10", pagePurposeEnumId: "PcpSms", pageStatusId: "" }, "tui")
         const on = sys(() => ec.entity.find("mantle.party.contact.PartyContactMech").condition({ partyId: JORDAN, contactMechId: `${JORDAN}_EM` }).one().allowSolicitation)
         return { withdrawn, off, row, granted, on }
     },
@@ -191,6 +194,9 @@ feature("Record consent with evidence: a withdrawal of marketing email turns the
         row.sourceEnumId == "PcsStaff"
         granted.errors == ""
         on == "Y"
+        // the list stays limited to what it was, not to the consent just recorded
+        granted.json.screenParameters.purposeEnumId == "PcpSms"
+        granted.json.screenParameters.statusId === ""
     },
 })
 

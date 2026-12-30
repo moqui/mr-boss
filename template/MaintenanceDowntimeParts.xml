@@ -44,9 +44,12 @@ along with this software (see the LICENSE.md file). If not, see
                         unavailabilityReasonEnumId:unavailabilityReasonEnumId, fromDate:fromDate, thruDate:thruDate,
                         description:description, workEffortId:(workEffortId || null)}"/>
             <if condition="!ec.message.hasError()">
-                <set field="resourceUnavailabilityId" from="recorded.resourceUnavailabilityId"/>
                 <message type="success">${recorded.linked ? 'Linked to outage ' + recorded.resourceUnavailabilityId + ', already open' : 'Outage ' + recorded.resourceUnavailabilityId + ' recorded'}${recorded.affectedBookingCount ? '; ' + recorded.affectedBookingCount + ' booking(s) of it are kept for their owners to resolve' : ''}</message>
             </if>
+            <!-- the answer does not limit Downtime's list to what was saved: its find stays as it was -->
+            <set field="assetId" from="null"/>
+            <set field="facilityId" from="null"/>
+            <set field="unavailabilityReasonEnumId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>
@@ -62,6 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
                         thruDate:thruDate, dispositionEnumId:dispositionEnumId, endComments:endComments,
                         openWorkReason:openWorkReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Restored: outage ${resourceUnavailabilityId} ended${restored.openWorkList?.length ? '; still open: ' + Array.from(restored.openWorkList).map(work => work.workEffortId).join(', ') : ''}</message></if>
+            <!-- the answer does not limit Downtime's list to what was saved: its find stays as it was -->
+            <set field="resourceUnavailabilityId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>
@@ -77,6 +82,9 @@ along with this software (see the LICENSE.md file). If not, see
                         fromDate:fromDate, thruDate:thruDate, unavailabilityReasonEnumId:unavailabilityReasonEnumId,
                         description:description, changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Outage corrected: ${corrected.resourceUnavailabilityId} is in force, ${corrected.correctedUnavailabilityId} kept</message></if>
+            <!-- the answer does not limit Downtime's list to what was saved: its find stays as it was -->
+            <set field="resourceUnavailabilityId" from="null"/>
+            <set field="unavailabilityReasonEnumId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>

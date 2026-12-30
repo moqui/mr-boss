@@ -213,3 +213,23 @@ feature("Product360 under Maintenance lists the model's spare parts; Employee360
         !person.output.includes("Personal information")
     }
 })
+
+feature("Equipment that was moved shows no move to look at any more: the answer names its destination with nothing in it", {
+    // the page drawn in place keeps the parameters an answer does not name, so it would offer the same move again
+    when() {
+        const place = () => ec.entity.find("mantle.product.asset.Asset").condition("assetId", ids.compressorId).disableAuthz().one()
+        const from = place().facilityId
+        const saved = asUser("john.doe", () => ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("tui")
+            .render("apps/Maintenance/Equipment/EquipmentDetail/Identity/moveEquipment",
+                {assetId: ids.compressorId, toFacilityId: ids.meetingRoomId}, "post"))
+        const to = place().facilityId
+        system(() => invoke("mantle.product.MaintenanceResourceServices.move#MaintenanceEquipment", {assetId: ids.compressorId, toFacilityId: from}))
+        return {status: saved.status, to, back: place().facilityId === from, given: JSON.parse(String(saved.output)).screenParameters || {}}
+    },
+    then({status, to, back, given}) {
+        status == 200 && back
+        to == ids.meetingRoomId
+        given.assetId == ids.compressorId
+        given.moveToFacilityId === "" && given.moveToLocationSeqId === ""
+    }
+})

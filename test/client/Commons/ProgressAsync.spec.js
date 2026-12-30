@@ -34,9 +34,9 @@ feature("it asks once it listens, again after a while until the work has ended, 
             fetch('/files/component/mr-boss/screen/Commons/Contacts/ImportProgress.qvue').then(response => response.text()).then(text => {
                 const part = tag => text.slice(text.indexOf('<' + tag + '>') + tag.length + 2, text.lastIndexOf('<' + '/' + tag + '>'));
                 const module = {}; new Function('module', part('script'))(module);
-                const app = Vue.createApp({data() { return {show: true, notificationClient: Vue.markRaw(client)}; }, methods: {reloadSubscreens() { reloads++; }},
+                const app = Vue.createApp({data() { return {show: true, currentLinkUrl: '', notificationClient: Vue.markRaw(client)}; }, methods: {reloadSubscreens() { reloads++; }},
                     provide: {mScreen: {path: '/qapps/X/CloseProgress', parameters: {importId: 'RUN', topic: 'PeriodClose', runningText: 'Closing', doneText: 'Closed', failedText: 'Not closed'}}},
-                    template: '<work-progress v-if="show"></work-progress>'});
+                    template: '<work-progress ref="work" v-if="show"></work-progress>'});
                 app.use(Quasar); app.component('work-progress', Object.assign(module.exports, {template: part('template')})); window.vm = app.mount('#app');
             });
             </script></body></html>`)
@@ -59,6 +59,10 @@ feature("it asks once it listens, again after a while until the work has ended, 
             socket("open")
             out.reopened = [pending.length, waits.length]
             out.running = shown()
+            await answer({finished: false})
+            // the page around it was drawn again in place: asked at once, with what it shows kept
+            vm.$refs.work.shellRefresh()
+            out.redrawn = [pending.length, waits.length]
             await answer({finished: true, failed: true})
             out.failed = shown()
             // the page is read again once the user has left the field they type in
@@ -67,6 +71,10 @@ feature("it asks once it listens, again after a while until the work has ended, 
             out.afterEnd = [pending.length, waits.length, runWait(), reloads]
             typing.blur()
             out.left = [waits.length, runWait(), reloads, waits.length]
+            // the page drawn still shows it, though the work has ended: the page is read once more, slowly
+            vm.$refs.work.shellRefresh()
+            vm.$refs.work.shellRefresh()
+            out.stillThere = [pending.length, waits.map(wait => wait.ms).join()]
             // the same page once more: the message comes first, then the answer that is no news
             vm.show = false
             await settle()
@@ -96,9 +104,11 @@ feature("it asks once it listens, again after a while until the work has ended, 
         seen.waits == [1000, 3000, 10000, 10000]
         seen.reopened == [1, 0]
         seen.running == ["Closing", ""]
+        seen.redrawn == [1, 0]
         seen.failed == ["Not closed", "negative"]
         seen.afterEnd == [0, 1, 800, 0]
         seen.left == [1, 2000, 1, 0]
+        seen.stillThere == [0, "10000"]
         seen.other == ["Closing", ""]
         seen.done == ["Closed", "positive"]
         seen.over == [0, 0, 3]

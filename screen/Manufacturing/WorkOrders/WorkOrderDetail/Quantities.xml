@@ -163,10 +163,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="lineOptions" from="materialRows.map((row) =&gt; ({key: row.productionRunLineId,
                 text: row.productName + ' (issued ' + row.net + ')'}))
                 .concat(outputRows.map((row) =&gt; ({key: row.productionRunLineId, text: row.productName + ' (' + row.roleText + ')'})))"/>
-        <set field="decideRows" from="pendingLossRows.map((row) =&gt; ({kind: 'Loss', productionLossId: row.productionLossId,
+        <set field="decideRows" from="pendingLossRows.map((row) =&gt; ({kind: 'Loss', decisionKey: 'loss:' + row.productionLossId, productionLossId: row.productionLossId,
                 text: row.lossTypeText + ': ' + row.quantity + ' ' + row.productName + ' · ' + (row.reasonName || ''),
                 operationKey: keyBase + '-d' + row.productionLossId, workEffortId: workEffortId}))
-                .concat(pendingOverRows.map((row) =&gt; ({kind: 'Overproduction', productionQuantityEventId: row.productionQuantityEventId,
+                .concat(pendingOverRows.map((row) =&gt; ({kind: 'Overproduction', decisionKey: 'event:' + row.productionQuantityEventId,
+                productionQuantityEventId: row.productionQuantityEventId,
                 text: row.quantity + ' beyond the target and tolerance' + (row.reason ? ' · ' + row.reason : ''),
                 operationKey: keyBase + '-d' + row.productionQuantityEventId, workEffortId: workEffortId})))"/>
         <set field="labelParameters" from="{workEffortId:workEffortId, renderMode:'html-print', lastStandalone:'true'}"/>
@@ -358,9 +359,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Waiting for your approval"/>
                             <box-body-nopad>
                                 <!-- hemp: mr-boss:outline/WorkOrderQuantities#eu4j4 -->
-                                <form-list name="Decisions" list="decideRows" transition="decide">
+                                <form-list name="Decisions" list="decideRows" transition="decide" key-fields="decisionKey">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
+                                    <!-- a row is of a loss or of a quantity event, and a key field may not be empty -->
+                                    <field name="decisionKey"><default-field><hidden/></default-field></field>
                                     <field name="productionLossId"><default-field><hidden/></default-field></field>
                                     <field name="productionQuantityEventId"><default-field><hidden/></default-field></field>
                                     <field name="text"><default-field title="Request"><display text="${kind}: ${text}"/></default-field></field>

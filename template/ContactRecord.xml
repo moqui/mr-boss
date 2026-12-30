@@ -276,7 +276,8 @@ along with this software (see the LICENSE.md file). If not, see
                     chatterColumn = !inSplit && keepsRecords
                     // two columns of boxes: from 1024 px on the full screen, from 1440 px in the split's narrower pane
                     halfClass = inSplit ? 'col-12 col-lg-6' : 'col-12 col-md-6'
-                    avatarUrl = record.hasFaceImage ? sri.buildUrl('contactAvatar').path + '?partyId=' + encodeURIComponent(recordPartyId) : ''
+                    // with the photo's id, so a new one is another address and not the one the page has
+                    avatarUrl = record.hasFaceImage ? sri.buildUrl('contactAvatar').path + '?partyId=' + encodeURIComponent(recordPartyId) + '&v=' + encodeURIComponent(record.faceImageId) : ''
                     // a contact who is a user: the Chat action (a direct message, the one there is or a new one) and the presence dot
                     const chatAccount = Array.from(ec.entity.find('moqui.security.UserAccount').condition('partyId', recordPartyId)
                             .condition(ec.entity.conditionFactory.makeCondition('disabled', 'not-equals', 'Y', true)).selectField('userId').disableAuthz().list())

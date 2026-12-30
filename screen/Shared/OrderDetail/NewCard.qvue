@@ -113,7 +113,7 @@ module.exports = {
         chosen(paymentMethodId) {
             let dialog = this.$parent;
             while (dialog && !(dialog.load && dialog.hide)) dialog = dialog.$parent;
-            if (!dialog) { moqui.webrootVue.reloadSubscreens(); return; }
+            if (!dialog) { moqui.inPlace.reload(this); return; }
             const { orderId, orderPartSeqId, paymentId } = this.query;
             const inputOf = (name) => this.$el.closest('.q-dialog')?.querySelector('[name="' + name + '"]');
             const box = this.$el.closest('.q-dialog');

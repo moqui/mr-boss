@@ -74,6 +74,8 @@ module.exports = {
         t, fill,
         // the vault of the app that shows the list, Commons or HOME's
         vaultUrl() { return this.$root.linkBasePath + '/' + (this.$root.currentPathList || [])[0] + '/Vault'; },
+        // a save of the page around it: all that is shown here is of this browser, so it stays as it is
+        shellRefresh() {},
         openVault() { this.$root.setUrl(this.vaultUrl()); },
         openItem(row) { this.$root.setUrl(this.vaultUrl() + '?' + moqui.objToSearch({ vaultId: row.vaultId, itemId: row.id })); }
     }

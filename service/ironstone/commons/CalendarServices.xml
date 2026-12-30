@@ -1146,11 +1146,18 @@ along with this software (see the LICENSE.md file). If not, see
         <description>People to invite: people (with a user or not; a personal contact only for its owner, as
             mantle.party.PartyServices.search#Person finds them) whose name or user name has the term, as drop-down options
             (value the party).</description>
-        <in-parameters><parameter name="term"/></in-parameters>
+        <in-parameters>
+            <parameter name="term"/>
+            <parameter name="toAsk" type="Boolean" default="false"><description>Also whom a child may ask in as a guest (Mantle's TrustedGuests.js),
+                for add#Attendees</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions>
             <service-call name="mantle.party.PartyServices.search#Person" in-map="{term:term}" out-map="found"/>
-            <set field="optionList" from="found.outList || []"/>
+            <!-- a child is offered whom it reaches (Mantle's HouseholdShares.js) -->
+            <script>optionList = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
+                .giftable(Array.from(found.outList || [], row =&gt; ({...row, partyId: row.value})))
+                .concat(toAsk ? ec.resource.script('component://mr-mantle/service/mantle/party/TrustedGuests.js').offered(term).map(({partyId, label}) =&gt; ({value: partyId, label})) : [])</script>
         </actions>
     </service>
 
@@ -1176,7 +1183,7 @@ along with this software (see the LICENSE.md file). If not, see
             const links = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js')
             const {opensFor} = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarLinks.js')
             // who may give out a link where households are, and the name of a household that a calendar is shared with
-            const {mayLink, groupName} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
+            const {mayLink, groupName, shutText} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
             const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
             if (ec.message.hasError()) return
             defaultCalendarId = out?.defaultCalendarId || null
@@ -1215,10 +1222,12 @@ along with this software (see the LICENSE.md file). If not, see
                         if (links.isLink(share)) continue
                         let who = share.userId || share.userGroupId || share.partyId
                         let whoKind = 'party'
+                        let whoPartyId = share.partyId
                         if (share.userId) {
                             whoKind = 'user'
                             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', share.userId).disableAuthz().one()
                             who = account ? (account.userFullName || account.username) : share.userId
+                            whoPartyId = account?.partyId
                         } else if (share.userGroupId) {
                             whoKind = 'group'
                             const group = ec.entity.find('moqui.security.UserGroup').condition('userGroupId', share.userGroupId).one()
@@ -1226,7 +1235,9 @@ along with this software (see the LICENSE.md file). If not, see
                         } else who = nameOfParty(share.partyId)
                         names.push(who)
                         shareList.push({calendarShareId: share.calendarShareId, calendarId: calendar.calendarId, calendarName: calendar.calendarName,
-                            who: who, whoKind: whoKind, permissionEnumId: share.permissionEnumId, permissionText: L(permissionText[share.permissionEnumId] || share.permissionEnumId),
+                            who: who, whoKind: whoKind, permissionEnumId: share.permissionEnumId, permissionText: [L(permissionText[share.permissionEnumId] || share.permissionEnumId),
+                                // one of before who shared it was kept is the owner's
+                                shutText(whoPartyId, share.sharedByUserId || (calendar.isOwner ? ec.user.userId : null))].filter(Boolean).join(' · '),
                             sinceText: share.fromDate ? ec.l10n.format(share.fromDate, 'MMM d, yyyy') : ''})
                     }
                     entry.sharedWithText = names.join(', ')

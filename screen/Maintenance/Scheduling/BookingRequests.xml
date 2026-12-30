@@ -49,6 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">${decided.resourceName}: ${decision === 'approve' ? 'booking approved' : 'booking denied'}</message>
             </if>
+            <!-- the row's own room or equipment comes with the post: the list stays as it was found, not limited to it -->
+            <set field="facilityId" from="null"/>
+            <set field="assetId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

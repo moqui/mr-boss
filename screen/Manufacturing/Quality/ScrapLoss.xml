@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Waiting for your approval"/>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/ProductionLosses#es5g2 -->
-                        <form-list name="LossDecisions" list="pendingRows" transition="decide">
+                        <form-list name="LossDecisions" list="pendingRows" transition="decide" key-fields="productionLossId">
                             <field name="operationKey"><default-field><hidden/></default-field></field>
                             <field name="productionLossId"><default-field><hidden/></default-field></field>
                             <field name="workEffortId"><default-field title="Work order"><display/></default-field></field>

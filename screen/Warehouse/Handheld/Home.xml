@@ -29,7 +29,11 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="lookupId" from="scanCode"/>
             <set field="lookupType" from="scanCode_type || null"/>
         </actions>
-        <default-response url="."/>
+        <!-- both are named, so that the kind of the code before is over -->
+        <default-response url=".">
+            <parameter name="lookupId" from="lookupId || null"/>
+            <parameter name="lookupType" from="lookupType || null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>

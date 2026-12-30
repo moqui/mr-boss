@@ -51,7 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.record.BackgroundRunServices.start#Run"
                     in-map="{runKind:'ReviewCycle', parameters:{reviewCycleId:reviewCycleId, expectedRevision:(expectedRevision || null)}}"/>
         </actions>
-        <default-response url="."/>
+        <!-- the reviews are started: the cycle's preview is over -->
+        <default-response url="."><parameter name="previewCycleId" from="null"/></default-response>
         <error-response url="."><parameter name="previewCycleId" from="reviewCycleId"/></error-response>
     </transition>
     <!-- a template added, changed or ended by a development editor of its employer -->

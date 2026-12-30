@@ -71,6 +71,11 @@ function asset(assetId, locationSeqId, quantity, statusId = "AstAvailable", extr
 function post(path, parameters) {
     return page(path, parameters, "qvt").errors.join(" | ")
 }
+
+// what a save answers for the page's address, where it is drawn in place: a parameter named with "" goes from it
+function answered(path, parameters) {
+    return JSON.parse(page(path, parameters, "tui").output).screenParameters
+}
 const stockAt = locationSeqId => rows("mantle.product.asset.Asset", {productId, locationSeqId})
 
 spec({
@@ -134,21 +139,33 @@ feature("a mover moves part of an asset, and a retry of the same operation moves
     when() {
         const parameters = {assetId: "BOSS_WH_P5_A", quantity: 4, toLocationSeqId: "01020102", operationKey: key()}
         const first = asUser("warehouse.move", () => post("Transfers/Move/moveStock", parameters))
-        const retry = asUser("warehouse.move", () => post("Transfers/Move/moveStock", parameters))
+        const retry = asUser("warehouse.move", () => answered("Transfers/Move/moveStock", parameters))
+        const scanned = asUser("warehouse.move", () =>
+            answered("Transfers/Move/selectScan", {facilityId: "ZIRET_WH", scanCode: "01020102", scanCode_type: "location"})
+        )
+        const elsewhere = asUser("warehouse.move", () => answered("Transfers/Move/selectFacility", {facilityId: "ZIRET_WH"}))
         const reader = asUser("warehouse.read", () =>
             post("Transfers/Move/moveStock", Object.assign({}, parameters, {operationKey: key()}))
         )
         return {
             first,
             retry,
+            scanned,
+            elsewhere,
             reader,
             moved: stockAt("01020102"),
             left: one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P5_A"})
         }
     },
-    then({first, retry, reader, moved, left}) {
+    then({first, retry, scanned, elsewhere, reader, moved, left}) {
         first == ""
-        retry == ""
+        // the asset moved is not chosen any more, nor is what was scanned before a location
+        retry.assetId === ""
+        scanned.locationSeqId == "01020102"
+        ;["assetId", "containerId", "productId"].every(name => scanned[name] === "")
+        // nor what was chosen in another facility once one is picked
+        elsewhere.facilityId == "ZIRET_WH"
+        ;["assetId", "locationSeqId", "containerId", "productId"].every(name => elsewhere[name] === "")
         reader.includes("PERMISSION_DENIED")
         sum(moved) == 4
         n(left.quantityOnHandTotal) == 6
@@ -174,8 +191,9 @@ feature("a move of quarantined stock into a pick bin is refused", {
 feature("Relocate of five assets with one invalid moves the other four and names it", {
     when() {
         const ids = ["BOSS_WH_P5_B", "BOSS_WH_P5_C", "BOSS_WH_P5_D", "BOSS_WH_P5_E", "BOSS_WH_P5_HELD"]
+        // the ticked rows as the list posts them: one comma separated text
         const relocated = asUser("warehouse.move", () =>
-            post("Inventory/Assets/relocateAssets", {assetIdList: ids, toLocationSeqId: "01020201", operationKey: key()})
+            post("Inventory/Assets/relocateAssets", {assetIdList: ids.join(","), toLocationSeqId: "01020201", operationKey: key()})
         )
         return {relocated, moved: stockAt("01020201"), held: one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P5_HELD"})}
     },

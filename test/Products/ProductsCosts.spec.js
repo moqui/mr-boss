@@ -67,18 +67,48 @@ feature("cost #path renders in #mode with an approved estimate and no other-app 
         .map(path => ({path, mode: "qvt"}))
         .concat(["Prices/StandardCosts", "Prices/CostHistory"].map(path => ({path, mode: "tui"}))),
     expect({path, mode}) {
-        const r = as("catalog.cost.estimate", () =>
-            ec.screen
+        const parameters = {productId: "BOSS_PRD_OWN", productStandardCostId: "BOSS_COST_SAMPLE"}
+        // the product's own tab with a draft, one of its components chosen to be changed
+        const draft = path === "Products/Product360/Costs"
+        const r = as("catalog.cost.estimate", () => {
+            if (draft) {
+                const sample = call(C + "get#CostContext", parameters)
+                const made = call(C + "clone#StandardCost", {
+                    productStandardCostId: parameters.productStandardCostId,
+                    expectedRevision: sample.estimateRevision,
+                    changeReason: "A draft to change"
+                })
+                parameters.productStandardCostId = made.standardCost.productStandardCostId
+                parameters.lastStandalone = "true"
+                parameters.selectedComponentId = made.componentRows[0].productStandardCostComponentId
+            }
+            return ec.screen
                 .makeTest()
                 .rootScreen("component://mr-boss/screen/Products.xml")
                 .renderMode(mode)
                 .withStaticData()
-                .render(path, {productId: "BOSS_PRD_OWN", productStandardCostId: "BOSS_COST_SAMPLE"}, null)
-        )
+                .render(path, parameters, null)
+        })
         if (r.errorMessages.length) log.warn(r.errorMessages.join(" | "))
+        // the component is saved: the page drawn in place no longer has it chosen
+        const saved = !draft ? null : as("catalog.cost.estimate", () => {
+            const now = call(C + "get#CostContext", {productId: parameters.productId, productStandardCostId: parameters.productStandardCostId})
+            const row = now.componentRows[0]
+            const answer = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml").renderMode("tui").render(path + "/component", {
+                ...parameters, expectedRevision: now.estimateRevision, productStandardCostComponentId: row.productStandardCostComponentId,
+                componentTypeEnumId: row.componentTypeEnumId, description: "Changed", quantity: "1", quantityUomId: row.quantityUomId,
+                rateAmount: "7", changeReason: "Spec"
+            }, "post")
+            return answer.errorMessages.length ? {errors: answer.errorMessages.join(" | ")} : JSON.parse(String(answer.output)).screenParameters
+        })
+        !draft || (!saved.errors && saved.productStandardCostId == parameters.productStandardCostId && saved.selectedComponentId === "")
         r.status == 200
         r.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(r.output)
+        // the change of a component names the estimate's product: the component's own productId is another field, and empty here
+        const form = String(r.output).match(/'moquiFormName':'StandardCostComponent'[^}]*}/)
+        !draft || (form !== null && form[0].includes("'productId':'BOSS_PRD_OWN'")
+            && form[0].includes("'productStandardCostComponentId':'" + parameters.selectedComponentId + "'"))
     }
 })
 feature("roll-up saves and clones use native totals and preserve the reviewed source fingerprint", {

@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     text with a copy button, not a link: a load of this page makes nothing (SEC-BOS-134). Bulk invite is Data import's (P15). -->
 <!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon">
+        default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon" update-in-place="false">
+    <!-- not updated in place: the acceptance links just made are shown once, so the page is loaded whole after a save -->
     <parameter name="text"/>
     <parameter name="organizationPartyId"/>
     <parameter name="state"/>
@@ -54,6 +55,9 @@ along with this software (see the LICENSE.md file). If not, see
                             {emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
                     else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
             </if>
+            <!-- a link in a row posts the row's organization and state too: they are not what the page is limited to -->
+            <set field="organizationPartyId" from="null"/>
+            <set field="state" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -65,6 +69,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{invitationId:invitationId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; !revoked.applied"><script>ec.message.addMessage(revoked.reason, 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; revoked.applied"><message type="success">Invitation revoked; its link no longer works</message></if>
+            <!-- a link in a row posts the row's organization and state too: they are not what the page is limited to -->
+            <set field="organizationPartyId" from="null"/>
+            <set field="state" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="previewError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                 <script>ec.message.clearErrors()</script>
                 <set field="commitValue" from="{requestId:requestId, allocationsText:allocationsText, sourceRevision:sourceRevision || '',
-                        quoteRevisions:quoteRevisions || '', operationKey:'award-' + requestId + '-' + ec.user.randomString(16)}"/>
+                        quoteRevisions:quoteRevisions || '', operationKey:'award-' + ec.user.randomString(24)}"/>
                 <set field="readyCount" from="preview?.readyCount || 0"/>
             </if>
             <!-- CloseSolicitation: what the close does, or its result -->
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }</script>
                     <set field="closeError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                     <set field="closeValue" from="{requestId:requestId, sendRegret:'Y', regretMessage:closePreview?.regretMessage || '',
-                            operationKey:'rfq-close-' + requestId + '-' + ec.user.randomString(16)}"/>
+                            operationKey:'rfq-close-' + ec.user.randomString(24)}"/>
                 </else></if>
                 <script>ec.message.clearErrors()</script>
             </if>
