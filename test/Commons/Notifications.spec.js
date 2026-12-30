@@ -483,11 +483,12 @@ const declaredUnder = {
     Insights: ["InsightsBusinessAlert"],
     CustomerService: ["WarrantyExceptionApproval"]
 }
-// the private topics that no app here declares: no user is offered to turn them off, but for a household's, which HOME declares
+// the private topics that no app here declares: no user is offered to turn them off, but for a household's and Media's, which HOME declares
 const undeclared = {
     "sign-in, the account's details and recovery": ["AccountSignIn", "AccountSecurity", "FactorRecovery", "VaultRecovery"],
     "administration of the instance": ["DatabaseJob", "DatabaseLoadWrap", "EdgeContentRefused", "EdgeMemberTakeover", "EdgePairingPaused", "EntityExportIncomplete", "ExportEntityDataSnapshot", "GeoDataImport", "GeoDataRefresh", "ImportEntityDataSnapshot", "InstanceLinkAddress", "InstanceRotationFailed", "InstanceRotationWaiting", "InstanceUnsealApproval", "InstanceUnsealRefused", "KeyRotation", "MapOverlayTiles", "MapPackageBuild", "MeshAdminFailures", "MeshAdminUnlock", "OvertureImport", "ServiceJobError", "WebServletError"],
     "a household's, of mr-home's Household": ["HouseholdJoined", "HouseholdAccessChanged", "HouseholdInvitation"],
+    "a household's, of mr-home's Media, Today and Home Lab": ["MediaSourceProblem", "MediaFolderStopped", "MediaLibraryManager", "MediaShared", "MediaOfferStopped"],
     "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
