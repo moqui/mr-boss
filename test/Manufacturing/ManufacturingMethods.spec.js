@@ -150,11 +150,14 @@ feature(
                             operationWorkEffortId: cut,
                             description: "Cut to length",
                             changeReason: "Instruction",
-                            laneReason: "Balance"
+                            laneReason: "Balance",
+                            selectedOperationId: cut
                         },
                         "post"
                     )
-                const kept = JSON.parse(String(saved.output)).screenParameters.laneReason
+                const answered = JSON.parse(String(saved.output)).screenParameters
+                // the operation is no longer the one chosen in the page drawn in place
+                const kept = answered.laneReason + (answered.selectedOperationId === "" ? "" : " chosen " + answered.selectedOperationId)
                 const end = read()
                 // the form's box: ticked, refused beside a work center, and not ticked, which posts nothing but that it was there
                 const box = parameters =>

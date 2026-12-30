@@ -159,28 +159,32 @@ feature("open lines show the rules' suggestions and a line's payment under revie
             })
         )
         pages.fileId = fileId
-        pages.recorded = helper().asUser("finance.treasury", () =>
-            call(rec + "record#BankLinePayment", {
-                paymentMethodId: bank,
-                fitId: "SCREEN-RECEIPT",
-                kind: "receipt",
-                partyId: "BOSS_ACCT_PAY_CUSTOMER"
-            })
+        pages.answer = asTreasury(() =>
+            helper().page(
+                "Banking/UnmatchedTransactions/recordLinePayment",
+                {...review, paymentMethodId: bank, fitId: "SCREEN-RECEIPT", kind: "receipt", partyId: "BOSS_ACCT_PAY_CUSTOMER"},
+                "tui"
+            )
         )
         pages.line = ec.entity
             .find("mantle.account.method.PaymentMethodTrans")
             .condition({paymentMethodId: bank, fitId: "SCREEN-RECEIPT"})
             .disableAuthz()
             .one()
+        pages.recorded = ec.entity.find("mantle.account.payment.Payment").condition("paymentId", pages.line.paymentId).disableAuthz().one()
         return pages
     },
-    then({open, detail, test, accounts, fileId, recorded, line, added}) {
+    then({open, detail, test, accounts, fileId, recorded, answer, line, added}) {
         added == [[true, 0], [false, 1]]
         open.errors.length == 0
         open.output.includes("PAYMENT CUSTOMER WIRE") && open.output.includes("Payment customer receipts")
         open.output.includes("Apply rules") && open.output.includes("Record as payment")
         open.output.includes("Review: Receipt from bank line SCREEN-RECEIPT") && open.output.includes("$42.00")
         recorded.paymentId != null && toDecimal(recorded.amount).eq(42) && line.paymentId == recorded.paymentId
+        // the line's review is over: the page drawn in place no longer asks for it
+        answer.errors == []
+        const answered = JSON.parse(answer.output).screenParameters
+        ;["reviewPaymentMethodId", "reviewFitId", "reviewKind", "reviewPartyId"].every(name => !answered[name] && name in answered)
         detail.errors.length == 0
         detail.output.includes("MONTHLY SERVICE FEE") && detail.output.includes("Reconcile")
         detail.output.includes("Bank files") && detail.output.includes(fileId) && detail.output.includes("Not sent")

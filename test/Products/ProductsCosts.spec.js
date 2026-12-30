@@ -90,6 +90,18 @@ feature("cost #path renders in #mode with an approved estimate and no other-app 
                 .render(path, parameters, null)
         })
         if (r.errorMessages.length) log.warn(r.errorMessages.join(" | "))
+        // the component is saved: the page drawn in place no longer has it chosen
+        const saved = !draft ? null : as("catalog.cost.estimate", () => {
+            const now = call(C + "get#CostContext", {productId: parameters.productId, productStandardCostId: parameters.productStandardCostId})
+            const row = now.componentRows[0]
+            const answer = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml").renderMode("tui").render(path + "/component", {
+                ...parameters, expectedRevision: now.estimateRevision, productStandardCostComponentId: row.productStandardCostComponentId,
+                componentTypeEnumId: row.componentTypeEnumId, description: "Changed", quantity: "1", quantityUomId: row.quantityUomId,
+                rateAmount: "7", changeReason: "Spec"
+            }, "post")
+            return answer.errorMessages.length ? {errors: answer.errorMessages.join(" | ")} : JSON.parse(String(answer.output)).screenParameters
+        })
+        !draft || (!saved.errors && saved.productStandardCostId == parameters.productStandardCostId && saved.selectedComponentId === "")
         r.status == 200
         r.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(r.output)
