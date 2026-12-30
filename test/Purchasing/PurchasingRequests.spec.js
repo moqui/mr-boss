@@ -109,7 +109,7 @@ feature(
     "RequestSourcing: the buyer's one html render shows the demo request's supplier group ready; the Items tab's link is a buyer's",
     {
         when() {
-            const rendered = asUser(users.buyer, () => page("Requests/RequestSourcing", {requestId: ids.requestId}, "html"))
+            const rendered = asUser(users.buyer, () => page("Requests/RequestSourcing", {requestId: ids.requestId, requestIds: ids.requestId}, "html"))
             const requests = () => ec.resource.script("component://mr-boss/service/ironstone/purchasing/Requests.js")
             // The Items tab reads the request through the caller's Purchasing grant.
             const tab = (user, body) => asUser(user, () => ec.artifactExecution.runAsUser("component://mr-boss/screen/Purchasing.xml", body))
@@ -123,6 +123,8 @@ feature(
             r.rendered.output.includes("Source purchase requests")
             r.rendered.output.includes("Ziddleman")
             r.rendered.output.includes("Create purchase orders")
+            // the request is in the address twice after a save drawn in place, and is named once
+            !r.rendered.output.includes(ids.requestId + "," + ids.requestId) && !r.rendered.output.includes(ids.requestId + "%2C" + ids.requestId)
             r.buyerLink == "/qapps/Purchasing/Requests/RequestSourcing?requestId=" + ids.requestId
             r.requesterLink == null
             r.items.length == 1
