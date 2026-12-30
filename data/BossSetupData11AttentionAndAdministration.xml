@@ -19,28 +19,33 @@ along with this software (see the LICENSE.md file). If not, see
         a registration grants nothing. Customer Service's queue cards, Commerce's To fulfill and Unpaid, Purchasing's Approvals
         waiting and Projects' Unbilled do not match a worklist's query and wait for their owners (F29). -->
     <!-- Commerce (owner contract, design-commerce §3, impl-commerce §7): Home's store work counts, one call for all stores the
-        user works in (mantle.order.StoreOperationsServices.get#StoreWorkSummary); integration errors are Channel health's -->
+        user works in (mantle.order.StoreOperationsServices.get#StoreWorkSummary), each with the same counts asked for, so that it
+        stays one call and leaves out what no card shows; integration errors are Channel health's -->
     <ironstone.insights.AttentionProvider attentionProviderKey="Commerce.ToApprove" descriptorRevision="1" ownerAppCode="Commerce" title="To approve"
             description="Placed store orders waiting for approval."
             countService="mantle.order.StoreOperationsServices.get#StoreWorkSummary"
+            countParameters='{"only":["toApprove","paymentHolds","stuckPlacements","openCarts"]}'
             countField="counts.toApprove"
             routePath="Commerce/Orders/Orders" routeParameters="statusId=OrderPlaced"
             organizationScope="The stores you work in" sequenceNum="10"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Commerce.PaymentHolds" descriptorRevision="1" ownerAppCode="Commerce" title="Payment holds"
             description="Store orders held for payment."
             countService="mantle.order.StoreOperationsServices.get#StoreWorkSummary"
+            countParameters='{"only":["toApprove","paymentHolds","stuckPlacements","openCarts"]}'
             countField="counts.paymentHolds"
             routePath="Commerce/Orders/Orders" routeParameters="attention=paymentHold"
             organizationScope="The stores you work in" sequenceNum="20"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Commerce.PlacementsWaiting" descriptorRevision="1" ownerAppCode="Commerce" title="Placements waiting"
             description="Checkouts whose order placement has not finished."
             countService="mantle.order.StoreOperationsServices.get#StoreWorkSummary"
+            countParameters='{"only":["toApprove","paymentHolds","stuckPlacements","openCarts"]}'
             countField="counts.stuckPlacements"
             routePath="Commerce/Orders/Orders" routeParameters="attention=stuck"
             organizationScope="The stores you work in" sequenceNum="30"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Commerce.OpenCarts" descriptorRevision="1" ownerAppCode="Commerce" title="Open carts"
             description="Carts customers have not checked out."
             countService="mantle.order.StoreOperationsServices.get#StoreWorkSummary"
+            countParameters='{"only":["toApprove","paymentHolds","stuckPlacements","openCarts"]}'
             countField="counts.openCarts"
             routePath="Commerce/Orders/Carts"
             organizationScope="The stores you work in" sequenceNum="40"/>

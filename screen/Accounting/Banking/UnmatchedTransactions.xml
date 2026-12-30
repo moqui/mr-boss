@@ -84,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
         <set field="lineRows" from="[]"/>
         <set field="canReconcile" from="false"/>
+        <set field="hasBankAccount" from="true"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.account.ReconciliationServices.find#BankLines" out-map="context"
                     in-map="{organizationPartyId:organizationPartyId, paymentMethodId:paymentMethodId, lineState:'open',
@@ -163,7 +164,14 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <container-box>
+                <section name="NoBankAccounts" condition="!hasBankAccount">
+                    <widgets>
+                        <label text="This organization has no bank accounts yet. Add one to import its statements." type="p" style="m-muted"/>
+                        <link url="${sharedLinks['Banking/BankAccounts']}" text="Bank accounts" link-type="anchor"
+                                parameter-map="{organizationPartyId:organizationPartyId}"/>
+                    </widgets>
+                </section>
+                <container-box condition="hasBankAccount">
                     <box-header title="Open lines"/>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/OpenBankLines#etn69 -->
