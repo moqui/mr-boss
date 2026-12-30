@@ -189,6 +189,23 @@ feature("open lines show the rules' suggestions and a line's payment under revie
         accounts.output.includes("Operating account") && accounts.output.includes("Add bank account")
     }
 })
+feature("the open lines of an organization without a bank account say so, and lead to where one is added", {
+    when() {
+        const organizationPartyId = "BOSS_ACCT_NEWCO"
+        return helper().asUser(
+            "finance.admin",
+            () => ({page: helper().page("Banking/UnmatchedTransactions", {organizationPartyId})}),
+            false,
+            organizationPartyId
+        )
+    },
+    then({page}) {
+        page.errors.length == 0
+        page.output.includes("This organization has no bank accounts yet")
+        page.output.includes(">Bank accounts<")
+        !page.output.includes("Open lines</")
+    }
+})
 feature("a stored-value account is created and its deposit shows in its transactions", {
     when() {
         return asTreasury(() => {
