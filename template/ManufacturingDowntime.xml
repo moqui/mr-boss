@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="reasonCode" from="null"/>
             <set field="facilityId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url="."><parameter name="productionDowntimeId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="approveStop" method="post">

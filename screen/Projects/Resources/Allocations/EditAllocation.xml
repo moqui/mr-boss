@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveAllocation" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.save#Allocation" out-map="saveOut" in-map="{workEffortAllocationId:(workEffortAllocationId || null),
-                    workEffortId:(allocWorkEffortId || null), partyId:(partyId || null), roleTypeId:(allocRoleTypeId ?? null), skillTypeEnumId:(allocSkillTypeEnumId ?? null),
+                    workEffortId:(allocWorkEffortId || null), partyId:(allocPartyId || null), roleTypeId:(allocRoleTypeId ?? null), skillTypeEnumId:(allocSkillTypeEnumId ?? null),
                     fromDate:(allocFromDate || null), thruDate:(allocThruDate || null), amount:amount, unit:(unit || 'h'), comments:(comments ?? null), request:(request || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if>
         </actions>
@@ -71,7 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="allocWorkEffortId"><conditional-field condition="isNew" title="Project">
                         <drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
                     <default-field><hidden/></default-field></field>
-                <field name="partyId"><conditional-field condition="isNew" title="Person (empty: a role to staff)">
+                <!-- not partyId: that is the person the list is limited to, which the answer leaves as it is -->
+                <field name="allocPartyId" from="allocValue.partyId"><conditional-field condition="isNew" title="Person (empty: a role to staff)">
                         <drop-down allow-empty="true"><dynamic-options transition="people" server-search="true" min-length="0"/></drop-down></conditional-field>
                     <default-field><hidden/></default-field></field>
                 <field name="allocRoleTypeId"><default-field title="Project role">
@@ -91,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-layout>
                     <field-ref name="workEffortAllocationId"/>
                     <field-ref name="allocWorkEffortId"/>
-                    <field-ref name="partyId"/>
+                    <field-ref name="allocPartyId"/>
                     <field-row><field-ref name="allocRoleTypeId"/><field-ref name="allocSkillTypeEnumId"/></field-row>
                     <field-row><field-ref name="allocFromDate"/><field-ref name="allocThruDate"/></field-row>
                     <field-row><field-ref name="amount"/><field-ref name="unit"/></field-row>

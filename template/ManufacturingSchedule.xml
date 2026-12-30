@@ -29,7 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId}"/>
         </actions>
-        <default-response url="."/>
+        <!-- the page shows the move that was typed: a form in an operation's row leaves the page as it was but for what is named here -->
+        <default-response url=".">
+            <parameter name="moveOperationId"/>
+            <parameter name="moveFacilityId"/>
+            <parameter name="moveStart"/>
+            <parameter name="moveEnd"/>
+            <parameter name="moveReason"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <transition name="applyMove" method="post">
