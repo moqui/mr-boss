@@ -58,6 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="facilityId"/>
+            <parameter name="offlineFrom" from="null"/>
+            <parameter name="offlineThru" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>

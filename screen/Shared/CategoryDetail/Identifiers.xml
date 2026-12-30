@@ -20,7 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.products.CategoryServices.store#CategoryRow" in-map="Object.assign({},context,{rowKind:'identifier'})"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="suggestedSlug" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->

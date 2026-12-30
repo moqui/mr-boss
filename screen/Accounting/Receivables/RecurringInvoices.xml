@@ -47,7 +47,9 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${made.alreadyGenerated ? 'Already made for ' + made.occurrenceDate + ': draft '
                 : 'Draft made for ' + made.occurrenceDate + ': '}${made.invoiceId}</message>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="previewScheduleId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>
