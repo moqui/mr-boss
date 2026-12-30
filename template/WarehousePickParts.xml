@@ -80,6 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${finished.result.resultCode === 'PICKED' ? 'Shipment ' + finished.result.shipmentId +
                     ' is picked' : 'Picklist ' + finished.result.workEffortId + ' is ' +
                     (finished.result.statusId === 'WeCancelled' ? 'cancelled' : 'complete')}</message>
+            <!-- a picklist's page stays that of all its shipments, not of the one finished -->
+            <set field="shipmentId" from="workEffortId ? null : shipmentId"/>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>
