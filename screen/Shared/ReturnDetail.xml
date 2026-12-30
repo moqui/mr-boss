@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ReturnRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Return" update-in-place="true"
+        default-menu-title="Return"
         default-menu-include="false">
     <parameter name="returnId" required="true"/>
     <parameter name="organizationPartyId"/>

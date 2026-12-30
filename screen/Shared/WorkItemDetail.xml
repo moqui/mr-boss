@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     An item the user may not see is "not available", in the same words as one that does not exist. -->
 <!-- hemp: mr-boss:outline/WorkItemRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Work item" update-in-place="true" default-menu-include="false">
+        default-menu-title="Work item" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
     <parameter name="shownSubItems"/>

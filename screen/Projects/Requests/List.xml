@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     the project gets "not available". The list's state is in the URL; each change answers this screen again with it (keep). -->
 <!-- hemp: mr-boss:outline/ProjectRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Requests" update-in-place="true" default-menu-include="false">
+        default-menu-title="Requests" default-menu-include="false">
 
     <parameter name="list"/>
     <parameter name="text"/>

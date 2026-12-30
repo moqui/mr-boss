@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     each with a result per order (bulk#PurchaseOrderActions). -->
 <!-- hemp: mr-boss:outline/PurchaseOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Purchase orders" update-in-place="true" default-menu-index="1">
+        default-menu-title="Purchase orders" default-menu-index="1">
     <parameter name="view"/>
     <parameter name="statusId"/>
     <parameter name="vendorPartyId"/>

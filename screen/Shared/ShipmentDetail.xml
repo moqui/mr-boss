@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ShipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Shipment" update-in-place="true"
+        default-menu-title="Shipment"
         default-menu-include="false">
     <parameter name="shipmentId" required="true"/>
     <parameter name="organizationPartyId"/>

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     match here; InvoiceMatch is the match operator's. -->
 <!-- hemp: mr-boss:outline/SupplierBills -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Match exceptions" update-in-place="true" default-menu-index="2">
+        default-menu-title="Match exceptions" default-menu-index="2">
     <parameter name="view"/>
     <parameter name="vendorPartyId"/>
     <parameter name="orderId"/>
