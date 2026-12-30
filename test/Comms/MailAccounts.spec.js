@@ -360,6 +360,9 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
         tested.errors == ""
         tested.output.includes("The connection did not work")
         !tested.output.includes("new-app-pass")
+        // the mark by which the browser keeps the result as the page is updated; not without one
+        tested.output.includes("m-shown-once")
+        !later.output.includes("m-shown-once")
         later.errors == ""
         !later.output.includes("The connection did not work")
         again.errors == ""
