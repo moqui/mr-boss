@@ -145,7 +145,7 @@ feature("the Constitution screen shows the delegate Retail's own document, its e
     }
 })
 
-feature("Retail's delegate sets a rule's level and adds an application note through the screen, saved in Retail's document", {
+feature("Retail's delegate sets a rule's level, adds an application note and removes two languages through the screen, saved in Retail's document", {
     when() {
         return asUser(users.configure, () => {
             const post = params => page("Settings/Constitution/applyEdit", Object.assign({scope: ids.organizationId, locale: "en"}, params), "html")
@@ -153,10 +153,17 @@ feature("Retail's delegate sets a rule's level and adds an application note thro
             post({operation: "setApplication", ruleId: "C01", domain: "retail", text: "Name the store's return window.",
                 expectedHash: hashOf(ids.organizationId)})
             const after = mantle("get#OrganizationConstitution", {organizationPartyId: ids.organizationId})
-            return {rule: JSON.parse(after.documentText).rules[0]}
+            // Remove translation in a language's row, on the page open in Spanish: Chinese goes and Spanish stays open, then Spanish
+            // goes, which is closed
+            const without = locale => JSON.parse(page("Settings/Constitution/applyEdit", {scope: ids.organizationId, operation: "removeLocale",
+                locale, openLocale: "es", moquiPageValues: "locale=es", expectedHash: hashOf(ids.organizationId)}, "tui").output).screenParameters
+            return {rule: JSON.parse(after.documentText).rules[0], open: without("zh"), closed: without("es"),
+                left: mantle("get#OrganizationConstitution", {organizationPartyId: ids.organizationId}).documentText}
         })
     },
-    then({rule}) {
+    then({rule, open, closed, left}) {
+        open.locale == "es" && closed.locale === ""
+        !left.includes('"es":') && !left.includes('"zh":')
         rule.id == "C01" && rule.enforcement == "hold" && rule.group == "standing"
         rule.applications.retail.en == "Name the store's return window."
     }

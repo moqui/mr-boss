@@ -74,9 +74,11 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <if condition="!ec.message.hasError() &amp;&amp; edited?.newId &amp;&amp; operation === 'addRule'"><set field="ruleId" from="edited.newId"/></if>
             <if condition="!ec.message.hasError()"><message type="success">Constitution saved; agent runs that start from now use it</message></if>
-            <!-- the forms in a rule's row post its rule: it is not the one the page has open -->
-            <if condition="['setRuleText', 'setRuleOptions'].includes(operation)"><set field="ruleId" from="null"/></if>
         </actions>
+        <!-- the language that was removed is closed, when it is the one that is open -->
+        <conditional-response url=".">
+            <condition><expression>operation === 'removeLocale' &amp;&amp; openLocale === locale</expression></condition>
+            <parameter name="scope"/><parameter name="locale" from="''"/></conditional-response>
         <default-response url="."><parameter name="scope"/></default-response>
         <error-response url="."/>
     </transition>
@@ -598,7 +600,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="actions" align="right"><default-field title="">
                                     <link url="applyEdit" text="Remove translation" icon="sym_o_delete" btn-type="danger"
                                             confirmation="Remove every ${code} text from this Constitution? Readers and agent runs in ${code} then get the default language."
-                                            parameter-map="{operation:'removeLocale', locale:code, scope:scope, expectedHash:expectedHash}"/>
+                                            parameter-map="{operation:'removeLocale', locale:code, openLocale:locale, scope:scope, expectedHash:expectedHash}"/>
                                 </default-field></field>
                             </form-list>
                         </box-body></container-box>
