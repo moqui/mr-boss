@@ -59,9 +59,12 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Available" condition="found.available"><widgets>
             <section name="RatesAsk" condition="rates === 'ask'"><widgets>
                 <label type="p" text="No carrier gave a rate for this address." style="m-muted" condition="shownRates &amp;&amp; !shownRates.length"/>
-                <section-iterate name="Rate" list="shownRates || []" entry="rateLabel"><widgets>
-                    <label type="div" text="${rateLabel}"/>
-                </widgets></section-iterate>
+                <!-- what the carriers answered is kept for one showing: a save drawn in place offers it to be copied (m-shown-once) -->
+                <container id="OrderDeliveryRatesShown" style="${shownRates?.length ? 'm-shown-once' : ''}">
+                    <section-iterate name="Rate" list="shownRates || []" entry="rateLabel"><widgets>
+                        <label type="div" text="${rateLabel}"/>
+                    </widgets></section-iterate>
+                </container>
                 <form-single name="OrderDeliveryRatesForm" transition="showRates" background-reload-id="OrderDeliveryRates"
                         background-message="The carriers were asked">
                     <field name="orderId"><default-field><hidden/></default-field></field>
