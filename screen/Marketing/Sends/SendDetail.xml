@@ -517,13 +517,13 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
 
-                <container-box>
+                <container-box id="SendActivityBox">
                     <box-header title="Activity"/>
                     <box-body>
                         <chatter id="SendChatter" record-entity="mantle.marketing.campaign.CampaignSend" record-id="${campaignSendId}"/>
                     </box-body>
                 </container-box>
-                <container-box>
+                <container-box id="SendFilesBox">
                     <box-header title="Files"/>
                     <box-body>
                         <record-files id="SendFiles" record-entity="mantle.marketing.campaign.CampaignSend" record-id="${campaignSendId}"/>
