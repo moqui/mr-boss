@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Invitation for ${billingInviteShown.emailAddress}"/>
                             <box-body>
                                 <label type="p" text="Send them this link, which works until ${billingInviteShown.until}. Copy it now: it is shown once."/>
-                                <section name="BillingInviteValue" ai-opt-out="true"><widgets><label type="pre" text="${billingInviteShown.url}"/></widgets></section>
+                                <section name="BillingInviteValue" ai-opt-out="true"><widgets><label type="pre" text="${billingInviteShown.url}" style="m-shown-once"/></widgets></section>
                             </box-body>
                         </container-box>
                     </widgets>

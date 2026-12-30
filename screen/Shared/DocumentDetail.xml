@@ -163,134 +163,137 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EditDocumentDialog" button-text="Edit document" type="primary" icon="sym_o_edit" title="${ec.l10n.localize('Edit')} ${document.filename || 'document'}" width="960">
                                         <label text="The text below is a draft a model wrote from the product's record. Check every fact before you save it."
                                                 type="p" style="text-warning" condition="draftText"/>
-                                        <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
-                                        <form-single name="ProductContentMetadata" transition="save" map="documentForm">
-                                            <field name="recordKind">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="productContentId">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="productCategoryContentId">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="contentId">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="productId">
-                                                <conditional-field condition="recordKind === 'category'">
-                                                    <ignored />
-                                                </conditional-field>
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="productCategoryId">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="expectedRevision">
-                                                <default-field>
-                                                    <hidden />
-                                                </default-field>
-                                            </field>
-                                            <field name="productContentTypeEnumId">
-                                                <conditional-field condition="recordKind === 'category'">
-                                                    <ignored />
-                                                </conditional-field>
-                                                <default-field title="Product content type">
-                                                    <drop-down allow-empty="true">
-                                                        <list-options list="contentTypes" key="${value}" text="${label}" />
-                                                    </drop-down>
-                                                </default-field>
-                                            </field>
-                                            <field name="categoryContentTypeEnumId">
-                                                <conditional-field condition="recordKind !== 'category'">
-                                                    <ignored />
-                                                </conditional-field>
-                                                <default-field title="Category content type">
-                                                    <drop-down allow-empty="true">
-                                                        <list-options list="contentTypes" key="${value}" text="${label}" />
-                                                    </drop-down>
-                                                </default-field>
-                                            </field>
-                                            <field name="description">
-                                                <default-field title="Description">
-                                                    <text-line />
-                                                </default-field>
-                                            </field>
-                                            <field name="locale">
-                                                <default-field title="Locale">
-                                                    <text-line />
-                                                </default-field>
-                                            </field>
-                                            <field name="productStoreId">
-                                                <default-field title="Store ID">
-                                                    <text-line />
-                                                </default-field>
-                                            </field>
-                                            <field name="productFeatureId">
-                                                <conditional-field condition="recordKind === 'category'">
-                                                    <ignored />
-                                                </conditional-field>
-                                                <default-field title="Feature ID">
-                                                    <text-line />
-                                                </default-field>
-                                            </field>
-                                            <field name="fromDate">
-                                                <default-field title="From">
-                                                    <date-time />
-                                                </default-field>
-                                            </field>
-                                            <field name="thruDate">
-                                                <default-field title="Through">
-                                                    <date-time />
-                                                </default-field>
-                                            </field>
-                                            <field name="contentText">
-                                                <default-field title="Text">
-                                                    <text-area rows="10" />
-                                                </default-field>
-                                            </field>
-                                            <field name="contentFile">
-                                                <default-field title="Replace file version">
-                                                    <file />
-                                                </default-field>
-                                            </field>
-                                            <field name="submitButton">
-                                                <default-field title="Save document">
-                                                    <submit />
-                                                </default-field>
-                                            </field>
-                                            <field-layout>
-                                                <field-row>
-                                                    <field-ref name="productContentTypeEnumId"/>
-                                                    <field-ref name="categoryContentTypeEnumId"/>
-                                                    <field-ref name="locale"/>
-                                                </field-row>
-                                                <field-row>
-                                                    <field-ref name="description"/>
-                                                    <field-ref name="productStoreId"/>
-                                                    <field-ref name="productFeatureId"/>
-                                                </field-row>
-                                                <field-row>
-                                                    <field-ref name="fromDate"/>
-                                                    <field-ref name="thruDate"/>
-                                                </field-row>
-                                                <field-ref name="contentText"/>
-                                                <field-ref name="contentFile"/>
-                                                <field-ref name="submitButton"/>
-                                            </field-layout>
-                                        </form-single>
+                                        <!-- a draft is given once, in the form's field: another save drawn in place offers it to be copied (m-shown-once) -->
+                                        <container id="DocumentDraft" style="${draftText ? 'm-shown-once' : ''}">
+                                            <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
+                                            <form-single name="ProductContentMetadata" transition="save" map="documentForm">
+                                                <field name="recordKind">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productContentId">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productCategoryContentId">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="contentId">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productId">
+                                                    <conditional-field condition="recordKind === 'category'">
+                                                        <ignored />
+                                                    </conditional-field>
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productCategoryId">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="expectedRevision">
+                                                    <default-field>
+                                                        <hidden />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productContentTypeEnumId">
+                                                    <conditional-field condition="recordKind === 'category'">
+                                                        <ignored />
+                                                    </conditional-field>
+                                                    <default-field title="Product content type">
+                                                        <drop-down allow-empty="true">
+                                                            <list-options list="contentTypes" key="${value}" text="${label}" />
+                                                        </drop-down>
+                                                    </default-field>
+                                                </field>
+                                                <field name="categoryContentTypeEnumId">
+                                                    <conditional-field condition="recordKind !== 'category'">
+                                                        <ignored />
+                                                    </conditional-field>
+                                                    <default-field title="Category content type">
+                                                        <drop-down allow-empty="true">
+                                                            <list-options list="contentTypes" key="${value}" text="${label}" />
+                                                        </drop-down>
+                                                    </default-field>
+                                                </field>
+                                                <field name="description">
+                                                    <default-field title="Description">
+                                                        <text-line />
+                                                    </default-field>
+                                                </field>
+                                                <field name="locale">
+                                                    <default-field title="Locale">
+                                                        <text-line />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productStoreId">
+                                                    <default-field title="Store ID">
+                                                        <text-line />
+                                                    </default-field>
+                                                </field>
+                                                <field name="productFeatureId">
+                                                    <conditional-field condition="recordKind === 'category'">
+                                                        <ignored />
+                                                    </conditional-field>
+                                                    <default-field title="Feature ID">
+                                                        <text-line />
+                                                    </default-field>
+                                                </field>
+                                                <field name="fromDate">
+                                                    <default-field title="From">
+                                                        <date-time />
+                                                    </default-field>
+                                                </field>
+                                                <field name="thruDate">
+                                                    <default-field title="Through">
+                                                        <date-time />
+                                                    </default-field>
+                                                </field>
+                                                <field name="contentText">
+                                                    <default-field title="Text">
+                                                        <text-area rows="10" />
+                                                    </default-field>
+                                                </field>
+                                                <field name="contentFile">
+                                                    <default-field title="Replace file version">
+                                                        <file />
+                                                    </default-field>
+                                                </field>
+                                                <field name="submitButton">
+                                                    <default-field title="Save document">
+                                                        <submit />
+                                                    </default-field>
+                                                </field>
+                                                <field-layout>
+                                                    <field-row>
+                                                        <field-ref name="productContentTypeEnumId"/>
+                                                        <field-ref name="categoryContentTypeEnumId"/>
+                                                        <field-ref name="locale"/>
+                                                    </field-row>
+                                                    <field-row>
+                                                        <field-ref name="description"/>
+                                                        <field-ref name="productStoreId"/>
+                                                        <field-ref name="productFeatureId"/>
+                                                    </field-row>
+                                                    <field-row>
+                                                        <field-ref name="fromDate"/>
+                                                        <field-ref name="thruDate"/>
+                                                    </field-row>
+                                                    <field-ref name="contentText"/>
+                                                    <field-ref name="contentFile"/>
+                                                    <field-ref name="submitButton"/>
+                                                </field-layout>
+                                            </form-single>
+                                        </container>
                                     </container-dialog>
                                 </widgets>
                             </section>

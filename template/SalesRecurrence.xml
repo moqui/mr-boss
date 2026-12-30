@@ -40,7 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">${stored.created ? 'Recurring order ' + stored.baseOrderId + ' started' : 'Recurrence saved'}${stored.nextText ? ' · next order ' + stored.nextText : ''}</message></if>
         </actions>
-        <default-response url="."><parameter name="sourceOrderId" value=""/></default-response>
+        <default-response url=".">
+            <parameter name="sourceOrderId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <transition name="salesChangeRecurrence" method="post">

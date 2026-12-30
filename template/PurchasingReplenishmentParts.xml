@@ -40,7 +40,11 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedLastUpdatedStamp:expectedLastUpdatedStamp || null}"/>
             <message type="success">Reorder rule of ${productId} at ${facilityId} saved</message>
         </actions>
-        <default-response url="."/>
+        <!-- the product and facility of the address are what the list is limited to, not the rule's: its forms send them beside -->
+        <default-response url=".">
+            <parameter name="productId" from="pageProductId"/>
+            <parameter name="facilityId" from="pageFacilityId"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <widgets/>

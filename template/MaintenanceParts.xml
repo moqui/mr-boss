@@ -119,8 +119,11 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{assetId:assetId, toFacilityId:toFacilityId, toLocationSeqId:toLocationSeqId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Moved</message></if>
         </actions>
+        <!-- the move that was looked at first is made: nothing of it is shown any more -->
         <default-response url=".">
             <parameter name="assetId"/>
+            <parameter name="moveToFacilityId" from="null"/>
+            <parameter name="moveToLocationSeqId" from="null"/>
         </default-response>
         <error-response url=".">
             <parameter name="assetId"/>

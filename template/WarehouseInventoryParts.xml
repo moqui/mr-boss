@@ -32,7 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="changeStockStatus" method="post">
         <actions>
             <script>if (appRoot !== 'Warehouse') throw new Error('Stock status changes require the Warehouse context')</script>
-            <set field="selectedIds" from="[...new Set(Array.from(assetIdList || (assetId ? [assetId] : []))
+            <!-- the list posts its ticked rows as one comma separated text -->
+            <set field="selectedIds" from="[...new Set((typeof assetIdList === 'string' &amp;&amp; assetIdList ? [assetIdList]
+                    : Array.from(assetIdList || (assetId ? [assetId] : [])))
                     .flatMap(id =&gt; String(id).split(',')).map(id =&gt; id.trim()).filter(Boolean))]"/>
             <set field="changeableIds" from="[]"/>
             <iterate list="selectedIds" entry="selectedId">

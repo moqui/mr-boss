@@ -70,8 +70,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Prices/PriceHistory']}"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductPrices#e5lku -->
-    <transition name="bulk" method="get">
-        <default-response url="${sharedLinks['Products/BulkPrice']}"/>
+    <transition name="bulk" method="post" authz-action="view">
+        <!-- with no actions the form would be a link, which leaves out the ticked rows -->
+        <actions><set field="productPriceIds" from="Array.isArray(productPriceIds) ? productPriceIds.join(',') : productPriceIds"/></actions>
+        <default-response url="${sharedLinks['Products/BulkPrice']}">
+            <parameter name="productPriceIds"/>
+            <parameter name="organizationPartyId"/>
+            <parameter name="direction"/>
+        </default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <condition>

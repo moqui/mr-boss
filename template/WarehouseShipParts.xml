@@ -169,7 +169,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- PackageTracking: refresh the chosen shipments' tracking, each named -->
     <transition name="trackPackages" method="post">
         <actions>
-            <set field="refreshIds" from="[...new Set([].concat(shipmentId || []).concat(selectedShipmentIds || []))]"/>
+            <!-- the list posts its ticked rows as one comma separated text -->
+            <set field="refreshIds" from="[...new Set([].concat(shipmentId || [], selectedShipmentIds || [])
+                    .flatMap(id =&gt; String(id).split(',')).map(id =&gt; id.trim()).filter(Boolean))]"/>
             <iterate list="refreshIds" entry="refreshId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"
                         in-map="{recordType:'shipment', recordId:refreshId, capability:'ship'}"/>

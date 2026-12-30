@@ -82,3 +82,19 @@ feature("a keeper makes a colleague's approved order recurring and finds it in R
         choices[2].some(option => option.value == "America/Denver")
     }
 })
+
+feature("an order that was made recurring is no longer offered to be made so: the answer says so for the page drawn in place", {
+    when() {
+        const {baseOrderId} = made
+        const revision = Number(ec.entity.find("mantle.order.OrderRecurrence").condition("orderId", baseOrderId).disableAuthz().one().recurRevision ?? 1)
+        const answer = asUser(users.agreement, () => page("Agreements/RecurringOrders/salesStoreRecurrence", {
+            state: "all", baseOrderId, sourceOrderId: made.sourceOrderId, recurRevision: revision, frequency: "monthly", dayOfMonth: "2", hourOfDay: "6",
+            recurTimeZone: "America/Denver"
+        }, "tui"))
+        return {errors: answer.errors, given: answer.errors.length ? {} : JSON.parse(answer.output).screenParameters}
+    },
+    then({errors, given}) {
+        errors == []
+        given.state == "all" && given.sourceOrderId === ""
+    }
+})

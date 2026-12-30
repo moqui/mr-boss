@@ -44,7 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
-            <parameter name="asOfDate" value="" />
+            <parameter name="asOfDate" from="null"/>
+            <parameter name="selectedBomItemId" from="null"/>
         </default-response>
         <error-response url="." />
     </transition>
@@ -64,7 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
-            <parameter name="asOfDate" value="" />
+            <parameter name="asOfDate" from="null"/>
+            <parameter name="selectedBomItemId" from="null"/>
         </default-response>
         <error-response url="." />
     </transition>
@@ -78,7 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
-            <parameter name="asOfDate" value="" />
+            <parameter name="asOfDate" from="null"/>
+            <parameter name="selectedBomItemId" from="null"/>
         </default-response>
         <error-response url="." />
     </transition>
@@ -92,7 +95,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productId" />
             <parameter name="productBomId" />
             <parameter name="workEffortId" />
-            <parameter name="asOfDate" value="" />
+            <parameter name="asOfDate" from="null"/>
+            <parameter name="selectedBomItemId" from="null"/>
         </default-response>
         <error-response url="." />
     </transition>
@@ -108,7 +112,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productId" />
             <parameter name="productBomId" />
             <parameter name="workEffortId" />
-            <parameter name="asOfDate" value="" />
+            <parameter name="asOfDate" from="null"/>
+            <parameter name="selectedBomItemId" from="null"/>
         </default-response>
         <error-response url="." />
     </transition>

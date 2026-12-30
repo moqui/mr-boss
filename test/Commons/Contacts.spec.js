@@ -610,7 +610,7 @@ feature("the contact record cannot remove a later membership with an old book li
 
 feature("bulk actions: add to a group and a book (a personal contact stays out of a shared book), remove from the book", {
     when() {
-        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, contactBookGroupId: "BOSS_DEMO_GRP_FRIENDS" })
+        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, toGroupId: "BOSS_DEMO_GRP_FRIENDS" })
         const toBook = post("Contacts/List/bulkAddToBook", { selectedPartyIds: `ORG_ACME_SA,${TOM}`, contactBookId: "BOSS_DEMO_BOOK_TEAM" })
         const sheldonIn = current("mantle.party.contact.ContactBookParty", { partyId: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" }).length
         const removed = post("Contacts/List/bulkRemoveFromBook", { selectedPartyIds: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" })
@@ -775,10 +775,11 @@ feature("a photo for a contact: an image is its face image, shown as the avatar,
         imageStatus == 200
         noImageStatus == 404
         hiddenStatus == 404
-        shown.output.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        // with the id of the photo there is, so that the page shows the new one and not the one it has
+        shown.output.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         shown.output.includes("Change photo")
         shown.output.includes("contactAvatarRemove")
-        row.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        row.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         joe.robin.errors.includes("not found")
         joe.bob.errors.includes("You may not change contact ORG_ACME_BA")
         !joe.bobPage.includes('id="ContactPhotoDialog"')

@@ -32,3 +32,30 @@ feature("New work center is shown to an operator disabled with its reason; Facil
         !facility.output.includes('q-tab name="BoxTypes"')
     }
 })
+
+feature("A planned offline time that was applied is no longer previewed: the answer names its From and Through with nothing in them", {
+    // the page drawn in place keeps the parameters an answer does not name, so it would offer the same time again
+    when() {
+        const from = new Date()
+        from.setFullYear(from.getFullYear() + 1)
+        const day = from.toISOString().slice(0, 10)
+        return asUser("john.doe", () => {
+            const saved = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("tui")
+                .render("apps/Manufacturing/WorkCenters/FacilityDetail/WorkCenter/applyOffline", {
+                    facilityId: ids.lineId, offlineFrom: day + " 08:00", offlineThru: day + " 09:00", offlineReason: "Offline spec",
+                    moveOperations: "N", operationKey: "offline-spec-" + ec.user.randomString(12)
+                }, "post")
+            return {status: saved.status, given: JSON.parse(String(saved.output)).screenParameters || {}}
+        })
+    },
+    then({status, given}) {
+        status == 200
+        given.facilityId == ids.lineId
+        given.offlineFrom === ""
+        given.offlineThru === ""
+    },
+    cleanup() {
+        asUser("john.doe", () => ec.entity.find("mantle.work.effort.ResourceUnavailability").condition({facilityId: ids.lineId, description: "Offline spec"})
+            .disableAuthz().deleteAll())
+    }
+})

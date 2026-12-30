@@ -47,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -135,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -149,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -163,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -178,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -195,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" />
             <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>
@@ -210,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
             <parameter name="asOfDate" from="''" />
+            <parameter name="selectedOperationId" from="null" />
         </default-response>
         <error-response url="." />
     </transition>

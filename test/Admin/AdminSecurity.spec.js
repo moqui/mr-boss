@@ -77,6 +77,33 @@ feature("SignInPolicy shows the access administrator the rules in force, the gro
     }
 })
 
+feature("a sign-in rule that is saved is no longer reviewed, and one that is refused still is: the answer says so for the page drawn in place", {
+    when() {
+        const group = () => system(() => find("moqui.security.UserGroup", {userGroupId: bundleId}).one())
+        const before = group()
+        const kept = {requireAuthcFactor: before.requireAuthcFactor, ipAllowed: before.ipAllowed}
+        const save = expectedRevision =>
+            asUser(users.access, () => {
+                const answer = page(
+                    "Security/SignInPolicy/storeRule",
+                    {userGroupId: bundleId, expectedRevision, requireAuthcFactor: "Y", ipAllowed: "", reason: "Spec"},
+                    "tui"
+                )
+                return JSON.parse(answer.output).screenParameters || {}
+            })
+        const refused = save("not-the-revision")
+        const saved = save(asUser(users.access, () => invoke("org.moqui.admin.AccessServices.get#Group", {userGroupId: bundleId}).group.revision))
+        const stored = group().requireAuthcFactor
+        system(() => group().setAll(kept).update())
+        return {refused, saved, stored}
+    },
+    then({refused, saved, stored}) {
+        refused.reviewGroupId == bundleId && refused.reviewFactor == "Y"
+        stored == "Y"
+        saved.reviewGroupId === "" && saved.reviewFactor === "" && saved.reviewIp === ""
+    }
+})
+
 feature("a provider is started and configured by the integration administrator, mapped and enabled by the access administrator", {
     when() {
         const out = {}

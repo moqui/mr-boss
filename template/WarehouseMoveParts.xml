@@ -24,10 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="relocateAssets" method="post">
         <actions>
             <script>if (appRoot !== 'Warehouse') throw new Error('Stock-location actions require the Warehouse context')</script>
-            <set field="selectedIds" from="[...new Set(Array.from(assetIdList || []).flatMap(id =&gt; String(id).split(','))
+            <!-- the list posts its ticked rows as one comma separated text; a row of Availability is itself a comma list -->
+            <set field="assetRows" from="!assetIdList ? [] : typeof assetIdList === 'string' ? assetIdList.split(',')
+                    : Array.from(assetIdList)"/>
+            <set field="selectedIds" from="[...new Set(assetRows.flatMap(id =&gt; String(id).split(','))
                     .map(id =&gt; id.trim()).filter(Boolean))]"/>
             <!-- a row with no assets: Availability lists a bucket's assets up to a cap, so a large one carries none -->
-            <set field="emptyRows" from="Array.from(assetIdList || []).filter(id =&gt; !String(id ?? '').trim()).length"/>
+            <set field="emptyRows" from="assetRows.filter(id =&gt; !String(id ?? '').trim()).length"/>
             <if condition="emptyRows">
                 <message type="warning">${emptyRows} selected rows list no assets to move here; move their stock from
                     Assets</message>

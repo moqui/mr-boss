@@ -78,7 +78,8 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
             </if>
             <service-call name="mantle.order.OrderServices.send#PurchaseReminder" out-map="reminded"
-                    in-map="{orderIds:(orderId ? [orderId] : Array.from(selectedIds || [])), note:note || null}"/>
+                    in-map="{orderIds:(orderId ? [orderId] : typeof selectedIds === 'string' ?
+                        selectedIds.split(',').filter(Boolean) : Array.from(selectedIds || [])), note:note || null}"/>
             <script>ec.message.addMessage('Reminded ' + reminded.sentCount + ' of ' + reminded.results.length + ' orders' +
                 (reminded.results.some((row) =&gt; !['SENT', 'PARTLY_SENT'].includes(row.resultCode))
                     ? '; ' + reminded.results.filter((row) =&gt; !['SENT', 'PARTLY_SENT'].includes(row.resultCode))

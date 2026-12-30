@@ -24,8 +24,10 @@ function render(path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
 }
-function post(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(comms).render(`${BASE}/${path}`, parameters || {}, "post")
+function post(path, parameters, mode) {
+    const test = ec.screen.makeTest().rootScreen(comms)
+    if (mode) test.renderMode(mode)
+    const str = test.render(`${BASE}/${path}`, parameters || {}, "post")
     const output = String(str.output || "")
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output }
@@ -339,7 +341,7 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
         })
         const list = render("List", {})
         const page = render("Account", { emailAccountId: sharedId, fix: "Y" })
-        const saved = post("Account/savePassword", { emailAccountId: sharedId, emailAddress: "support@acme.example", mailPassword: "new-app-pass" })
+        const saved = post("Account/savePassword", { emailAccountId: sharedId, emailAddress: "support@acme.example", mailPassword: "new-app-pass" }, "tui")
         const server = serverOf(accountOf("support@acme.example"))
         const tested = render("Account", { emailAccountId: sharedId })
         // shown once, and a page load runs no test, whatever its parameters
@@ -356,10 +358,15 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
         page.output.includes("Authentication failed")
         page.output.includes("Save and test")
         saved.errors == ""
+        // the page drawn in place no longer asks for the password
+        JSON.parse(saved.output).screenParameters.fix === ""
         server.mailPassword == "new-app-pass"
         tested.errors == ""
         tested.output.includes("The connection did not work")
         !tested.output.includes("new-app-pass")
+        // the mark by which the browser keeps the result as the page is updated; not without one
+        tested.output.includes("m-shown-once")
+        !later.output.includes("m-shown-once")
         later.errors == ""
         !later.output.includes("The connection did not work")
         again.errors == ""

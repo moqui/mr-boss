@@ -100,8 +100,13 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition name="reassignInspections" method="post">
+        <!-- toInspectorPartyId: under the list's own inspectorPartyId the answer would filter the list by it -->
         <actions>
-            <iterate list="Array.from(qualityInspectionIdList || []).map(String)" entry="rowInspectionId">
+            <!-- the list posts its ticked rows as one comma separated text -->
+            <set field="selectedIds" from="[...new Set((typeof qualityInspectionIdList === 'string' ?
+                    qualityInspectionIdList.split(',') : Array.from(qualityInspectionIdList || []))
+                    .map(id =&gt; String(id).trim()).filter(Boolean))]"/>
+            <iterate list="selectedIds" entry="rowInspectionId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"
                         out-map-add-to-existing="false" transaction="force-new" ignore-error="true"
                         in-map="{recordType:'inspection', recordId:rowInspectionId}"/>
@@ -109,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <if condition="checked?.recordId">
                     <service-call name="mantle.product.QualityServices.assign#Inspection" out-map="assigned"
                             out-map-add-to-existing="false" transaction="force-new" ignore-error="true"
-                            in-map="{qualityInspectionId:rowInspectionId, inspectorPartyId:inspectorPartyId || ''}"/>
+                            in-map="{qualityInspectionId:rowInspectionId, inspectorPartyId:toInspectorPartyId || ''}"/>
                 </if>
                 <if condition="assigned?.qualityInspectionId">
                     <then><message type="success">Inspection ${rowInspectionId} assigned</message></then>

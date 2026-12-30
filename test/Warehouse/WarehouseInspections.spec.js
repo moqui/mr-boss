@@ -1,7 +1,7 @@
 // Warehouse inspections (impl-warehouse P8; design-warehouse §5, design-crosscut §3.19): through QualityInspection's
 // transitions an inspector records readings and submits, cannot verify, and a quality manager verifies, releases part and
 // scraps the rest; Inspections lists the open ones; Today and Home show the inspections assigned to the inspector; a change
-// to a published characteristic on InspectionTemplates starts a new row. The Mantle rules are mr-mantle's WarehouseQuality
+// to a published characteristic on InspectionTemplates starts a new row; Reassign takes the ticked rows. The Mantle rules are mr-mantle's WarehouseQuality
 // spec. Fixture stock of BOSS_WH_P8_ITEM quarantined at ZIRET_WH's 0901, made on the fresh database moqui test gives; its
 // inspection and stock ledger stay (dispositions post once).
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
@@ -270,5 +270,48 @@ feature("a state filter's caption is the label of its own value in each app that
         warehouse == "Published"
         manufacturing == "Published"
         purchasing == "Published"
+    }
+})
+
+feature("Reassign on Inspections assigns each ticked inspection, one or several, to the inspector chosen", {
+    when() {
+        const made = withAuthzOff(() =>
+            [1, 2, 3].map(quantity => {
+                const {assetId} = call("mantle.product.AssetServices.receive#Asset", {
+                    productId,
+                    facilityId: "ZIRET_WH",
+                    locationSeqId: "0901",
+                    quantity,
+                    ownerPartyId: "ORG_ZIZI_RETAIL",
+                    statusId: "AstQuarantine"
+                })
+                return asUser(
+                    "warehouse.inspect",
+                    () => invoke("mantle.product.QualityServices.create#Inspection", {assetId, inspectionTemplateId: "BOSS_WH_TMPL"}),
+                    false
+                ).qualityInspectionId
+            })
+        )
+        // the ticked rows as the list posts them: one comma separated text
+        const reassign = qualityInspectionIdList =>
+            asUser("warehouse.quality", () =>
+                post("Inspection/Inspections/reassignInspections", {qualityInspectionIdList, toInspectorPartyId: "BOSS_WH_INSPECT"})
+            )
+        const inspectors = () =>
+            made.map(
+                qualityInspectionId => one("mantle.product.quality.QualityInspection", {qualityInspectionId}).inspectorPartyId || ""
+            )
+        const before = inspectors()
+        const single = reassign(made[0])
+        const afterOne = inspectors()
+        const several = reassign(made.slice(1).join(","))
+        return {before, single, afterOne, several, afterSeveral: inspectors()}
+    },
+    then({before, single, afterOne, several, afterSeveral}) {
+        before == ["", "", ""]
+        single == ""
+        afterOne == ["BOSS_WH_INSPECT", "", ""]
+        several == ""
+        afterSeveral == ["BOSS_WH_INSPECT", "BOSS_WH_INSPECT", "BOSS_WH_INSPECT"]
     }
 })

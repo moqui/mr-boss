@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     text with a copy button, not a link: a load of this page makes nothing (SEC-BOS-134). Bulk invite is Data import's (P15). -->
 <!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon">
+        default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon" update-in-place="false">
+    <!-- not updated in place: the acceptance links just made are shown once, so the page is loaded whole after a save -->
     <parameter name="text"/>
     <parameter name="organizationPartyId"/>
     <parameter name="state"/>

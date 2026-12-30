@@ -399,6 +399,8 @@ module.exports = {
                 this.selected = selected;
             }, (err) => { if (seq !== this.seq) return; this.loading = false; moqui.handleAjaxError(err); });
         },
+        // the page was drawn again in place after a save (ProjectDetail's header): the filter, the ticked rows and an open dialog stay
+        shellRefresh() { return this.load(); },
         // a sprint's total against its capacity: "8 of 12 points"
         sizeText(sprint) {
             const unit = this.backlog ? this.backlog.project.unitLabel : '';

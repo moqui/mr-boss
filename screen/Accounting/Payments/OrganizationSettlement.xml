@@ -54,7 +54,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{paymentId:paymentId, reason:reason, reversalDate:reversalDate || null}"/>
             <set field="previewId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="previewId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>

@@ -454,7 +454,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-header title="The customer's link to case ${requestId}"/>
                                     <box-body>
                                         <label type="p" text="Copy it now: it is shown once. Anyone who has it sees the case as its customer does and may reply, reopen or cancel it, until ${csLinkShown.thruText}. End it in Commons › Settings › Outside links."/>
-                                        <section name="CaseLinkValue" ai-opt-out="true"><widgets><label type="pre" text="${csLinkShown.url}"/></widgets></section>
+                                        <section name="CaseLinkValue" ai-opt-out="true"><widgets><label type="pre" text="${csLinkShown.url}" style="m-shown-once"/></widgets></section>
                                     </box-body>
                                 </container-box>
                             </widgets>

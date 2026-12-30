@@ -114,8 +114,13 @@ module.exports = {
             if (client.onState) this.stateOff = client.onState((state) => { if (state === 'open') this.ask(); });
         },
         // the Result step read again: the outcome once the import is done, else where it is
-        refresh() {
-            if (this.$root.reloadSubscreens) this.$root.reloadSubscreens();
+        refresh() { moqui.inPlace.reload(this); },
+        // The page was drawn again in place, which takes this away once it shows the outcome. While it does not, it is read again,
+        // but slowly: each reading of the page gives up the one before it that has no answer yet.
+        shellRefresh() {
+            if (!this.finished) { this.ask(); return; }
+            clearTimeout(this.reloadTimer);
+            this.reloadTimer = setTimeout(() => this.refreshWhenDue(), ASK_AFTER[ASK_AFTER.length - 1]);
         }
     },
     mounted() {

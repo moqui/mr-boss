@@ -30,7 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
     state. -->
 <!-- hemp: mr-boss:outline/AdminDevices -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Devices" menu-image="sym_o_tv_signin" menu-image-type="icon">
+        default-menu-title="Devices" menu-image="sym_o_tv_signin" menu-image-type="icon" update-in-place="false">
+    <!-- not updated in place: the registration codes just made are shown once, so the page is loaded whole after a save -->
     <parameter name="text"/>
     <parameter name="routeGroupId"/>
     <parameter name="facilityId"/>

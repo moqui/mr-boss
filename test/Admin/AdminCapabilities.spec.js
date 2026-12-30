@@ -106,7 +106,7 @@ feature(
                         revisions: before.proposal.revisions,
                         reason: "Warehouse launcher"
                     },
-                    "html"
+                    "tui"
                 )
                 const after = invoke(matrix, {appName: "Warehouse", groups: teamId})
                 const result = invoke(access + "apply#MatrixChanges", {
@@ -132,6 +132,8 @@ feature(
             before.proposal.canApply == false
             before.proposal.groups.find(row => row.userGroupId === ids.backupGroupId).allowed == false
             applied.errors.length == 0
+            // the page drawn in place goes on with what was refused, no longer with what was applied
+            JSON.parse(applied.output).screenParameters.changes == ids.backupGroupId + "~a~p:PRODUCT_CATALOG_VIEW"
             launcherCell.state == "granted" && launcherCell.actionText == "End"
             // the launcher came with the bundle's row rules, and with no permission: no view, no change
             filters.join() == "MANTLE_PRIVATE_CONTACT,MANTLE_STOCK_FACILITY,MANTLE_USER_ORG"
@@ -192,3 +194,29 @@ feature(
         }
     }
 )
+
+feature("a grant applied at GroupDetail is no longer previewed, and one that is refused still is: the answer says so for the page drawn in place", {
+    when() {
+        const request = {userGroupId: teamId, grantAction: "add", grantBundleGroupId: "BOSS_PROJECT_TEAM", grantItem: ""}
+        const apply = expectedRevision => {
+            const answer = page("Access/GroupDetail/applyGrants", {...request, expectedRevision, reason: "Spec"}, "tui")
+            return JSON.parse(answer.output).screenParameters || {}
+        }
+        return asUser(users.access, () => {
+            const refused = apply("not-the-revision")
+            const preview = invoke(access + "preview#Grants", {
+                userGroupId: teamId,
+                grantList: [{action: "add", bundleGroupId: request.grantBundleGroupId}]
+            })
+            const applied = apply(preview.revision)
+            const last = apply("not-the-revision")
+            return {request, refused, applied, last}
+        })
+    },
+    then({request, refused, applied, last}) {
+        refused.grantAction == "add" && refused.grantBundleGroupId == request.grantBundleGroupId
+        applied.userGroupId == teamId
+        applied.grantAction === "" && applied.grantBundleGroupId === "" && applied.grantItem === ""
+        last.grantAction == "add"
+    }
+})

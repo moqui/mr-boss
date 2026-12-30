@@ -89,7 +89,10 @@ along with this software (see the LICENSE.md file). If not, see
                 </if>
             </if>
         </actions>
-        <default-response url="."><parameter name="storePromotionId"/></default-response>
+        <default-response url=".">
+            <parameter name="storePromotionId"/>
+            <parameter name="generatePreview" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>
