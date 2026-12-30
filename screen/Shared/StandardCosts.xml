@@ -364,7 +364,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ComponentDialog" button-text="Add or edit component" title="Manual estimate component" condition="costAccess.edit &amp;&amp; standardCost.statusId === 'PscDraft' &amp;&amp; !standardCost.calculationId" width="640">
                             <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                             <form-single name="StandardCostComponent" transition="component" map="componentDraft">
-                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
+                                <!-- the estimate's product: a component that is changed has a productId of its own, mostly empty -->
+                                <field name="productId" from="standardCost.productId"><default-field><hidden/></default-field></field>
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
                                         <hidden/>
