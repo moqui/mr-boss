@@ -54,14 +54,14 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreChannelServices.build#StoreFeed" out-map="built" in-map="{productStoreFeedId:productStoreFeedId}"/>
             <if condition="!ec.message.hasError()">
-                <set field="feedBuildId" from="built.feedBuildId"/>
                 <script>ec.message.addMessage(built.failed
                     ? ec.resource.expand('The build failed: ${failure}. What is published stays as it was.', '', {failure: built.build.failureText})
                     : ec.resource.expand('Built: ${rows} products, ${skipped} skipped, ${errors} errors. Check the preview, then publish it.', '', {rows: built.build.rowCount, skipped: built.build.skipCount, errors: built.build.errorCount}),
                     built.failed ? 'warning' : 'success')</script>
             </if>
         </actions>
-        <default-response url="."><parameter name="productStoreFeedId"/><parameter name="feedBuildId"/></default-response>
+        <!-- the page shows the last build when none is named -->
+        <default-response url="."><parameter name="productStoreFeedId"/><parameter name="feedBuildId" from="null"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFeeds#e2uqf -->
