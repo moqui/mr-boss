@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="change">
                                 <conditional-field condition="canManage &amp;&amp; active" title="">
                                     <link url="storeAvailability" text="End" btn-type="danger" icon="sym_o_event_busy" link-type="hidden-form-link"
-                                            confirmation="End ${organizationName}'s use of ${connection.name} now? It is offered to them no more. ${useText === 'Not used yet' ? '' : 'What still names it (' + useText + ') keeps it for what was started and takes nothing new through it.'}"
+                                            confirmation="End ${organizationName}'s use of ${connection.name} now? It is offered to them no more. ${useText === 'Not used yet' ? '' : 'What still names it (' + useText + ') keeps it for what was started and takes nothing new, no subscription renewals either.'}"
                                             parameter-map="{adapterKey:adapterKey, connectionKey:connectionKey, organizationPartyId:organizationPartyId, bindingRevision:revision, remove:'Y'}"/>
                                 </conditional-field>
                                 <conditional-field condition="canManage &amp;&amp; !active" title="">
