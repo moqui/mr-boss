@@ -23,7 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     reveal#SharedDeviceCode, revoke#SharedDevice) over the framework's org.moqui.admin.DeviceServices: each checks
     ADMIN_ACCESS_VIEW or ADMIN_ACCESS_MANAGE and the caller's identity scope
     itself, whatever opens the screen: another organization's display account or device is not available, and is counted,
-    never named. No code, secret or hash is listed; the code is in no request or message, and in the session only until the page
+    never named; a display that shows another's organization too takes ADMIN_IDENTITY_GLOBAL for a device and its code, and is not
+    offered without it, while each organization's administrator may revoke its devices. No code, secret or hash is listed; the code is in no request or message, and in the session only until the page
     after the redirect takes it (template/ShownOnce.js), so a load of this page makes none (SEC-BOS-134). Another app opens
     RegisterDevice for its route group with newRouteGroupId and newParameterValue (Insights' Playlists, P11), and links one device
     with deviceId (its mount route adminDevice: People's clocking kiosk notice, impl-people follow-up 4), listed whatever its
@@ -120,7 +121,9 @@ along with this software (see the LICENSE.md file). If not, see
             deviceListPageIndex = Number(found?.pageIndex || 0)
             deviceListPageSize = Number(found?.pageSize || 50)
             routeGroupOptions = Array.from(groupsFound?.routeGroupList || [])
-            displayOptions = Array.from(displaysFound?.displayAccountList || []).filter(row => row.usable)
+            displayOptions = Array.from(displaysFound?.displayAccountList || []).filter(row => row.usable && row.canRegister)
+            // a device of a display that shows another's organization too, and its code, are for who administers every identity
+            sharedDisplays = !canManage ? [] : Array.from(displaysFound?.displayAccountList || []).filter(row => row.usable && !row.canRegister)
             unusableDisplays = Array.from(displaysFound?.displayAccountList || []).filter(row => !row.usable)
             // the sites the user reads, under the organization filters of the screen's grant
             facilityOptions = Array.from(ec.entity.find('mantle.facility.Facility').selectField('facilityId').selectField('facilityName')
@@ -274,6 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
                             text="${found.otherCount} other device(s) belong to organizations you do not administer."/>
                     <label type="p" style="q-px-md q-pb-md m-muted" condition="unusableDisplays.length &gt; 0"
                             text="${unusableDisplays.length} display account(s) cannot run a device now: ${unusableDisplays.map(row => row.displayName + ' (' + row.unusableReason + ')').join('; ')}"/>
+                    <label type="p" style="q-px-md q-pb-md m-muted" condition="sharedDisplays.length &gt; 0"
+                            text="${sharedDisplays.length} display account(s) also show an organization you do not administer or have not selected, so you can revoke their devices but not register one: ${sharedDisplays.map(row => row.displayName).join('; ')}"/>
                 </box-body-nopad>
             </container-box>
         </widgets></section>

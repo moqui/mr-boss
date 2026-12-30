@@ -35,7 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eaqzu" kind="form" label="Permit an organization">
             <interaction>an organization the user administers, from when and until when; or its use ended</interaction>
             <response>only then Accounting and the online stores can choose the connection. When it ends, payments
-                that were begun are completed through it, and no new ones are taken</response>
+                that were begun are completed through it, and no new ones are taken, the renewals of subscriptions among
+                them</response>
             <link type="designs" ref="story/AdministerSuite#adze4" pin="25f00628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#PermitOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#OrganizationAvailability"/>

@@ -52,7 +52,9 @@ along with this software (see the LICENSE.md file). If not, see
                         reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
                 <script>ec.message.addMessage(stored.applied ? (stored.reason || (stored.active ? ec.l10n.localize('The organization may use the gateway') : ec.l10n.localize('Saved: the organization may not use the gateway now'))) : stored.reason,
-                    !stored.applied || stored.reason ? 'warning' : 'success')</script>
+                    !stored.applied || stored.reason ? 'warning' : 'success')
+                    if (stored.waitingRenewalCount > 0) ec.message.addMessage(ec.resource.expand("${waitingRenewalCount} renewal(s) of subscriptions whose card is kept at this gateway wait for the customer or a new try. None is charged by itself: find them in Commerce, Subscriptions, with the state Renewal payment due; Retry renewal charges one.",
+                        '', {waitingRenewalCount: stored.waitingRenewalCount}), 'warning')</script>
             </if>
         </actions>
         <default-response url="."><parameter name="adapterKey"/><parameter name="connectionKey"/></default-response>
@@ -134,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="change">
                                 <conditional-field condition="canManage &amp;&amp; active" title="">
                                     <link url="storeAvailability" text="End" btn-type="danger" icon="sym_o_event_busy" link-type="hidden-form-link"
-                                            confirmation="End ${organizationName}'s use of ${connection.name} now? It is offered to them no more. ${useText === 'Not used yet' ? '' : 'What still names it (' + useText + ') keeps it for what was started and takes nothing new through it.'}"
+                                            confirmation="End ${organizationName}'s use of ${connection.name} now? It is offered to them no more. ${useText === 'Not used yet' ? '' : 'What still names it (' + useText + ') keeps it for what was started and takes nothing new, no subscription renewals either.'}"
                                             parameter-map="{adapterKey:adapterKey, connectionKey:connectionKey, organizationPartyId:organizationPartyId, bindingRevision:revision, remove:'Y'}"/>
                                 </conditional-field>
                                 <conditional-field condition="canManage &amp;&amp; !active" title="">
