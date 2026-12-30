@@ -71,7 +71,7 @@ feature("the configuration administrator changes a preference and a translation;
                 asUser(user, () => {
                     page(
                         "Settings/Localization/createLocalizedMessage",
-                        {original: directOriginal, locale: "es", localized: "Creado directamente"},
+                        {original: directOriginal, newLocale: "es", localized: "Creado directamente"},
                         "html"
                     )
                     page("Settings/Localization/deleteLocalizedMessage", {original, locale: "es"}, "html")
