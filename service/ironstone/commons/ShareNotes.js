@@ -4,6 +4,7 @@
 // or end it; '' for one that works.
 const NOTES = {
     inTrash: 'In the trash',
+    notReached: 'Does not open for them now',
     makerMayNotEdit: 'Gives nothing: who shared it may no longer edit it',
     makerNotManager: 'Gives nothing: who made it no longer manages the drive'
 }

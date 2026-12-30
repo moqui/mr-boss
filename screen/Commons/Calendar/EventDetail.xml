@@ -238,7 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the people of the attendees drop-down -->
     <transition name="searchPeople" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
+            <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term, toAsk:true}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
