@@ -42,8 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="pin" method="post">
         <service-call name="ironstone.insights.RegistryServices.store#ReportPins"
                 in-map="{entryId:entryId, pinned:pinned, expectedRevision:expectedRevision}"/>
-        <default-response url="."><parameter name="text"/><parameter name="ownerApp"/><parameter name="purpose"/>
-            <parameter name="pinnedOnly"/></default-response>
+        <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->

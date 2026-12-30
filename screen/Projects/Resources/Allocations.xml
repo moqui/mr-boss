@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                     reason:(reason || null), partyId:(staffPartyId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
         </actions>
-        <default-response url="."><parameter name="list"/><parameter name="rootWorkEffortId"/><parameter name="partyId"/></default-response>
+        <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->

@@ -164,8 +164,8 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
                 title: "Mine now"
             })
         )
-        // Remove in an action's row posts the row's text as well: the answer, for the page drawn in place, does not name it, or it
-        // would be what the replies are searched for
+        // Remove in an action's row posts the row's text as well, and what the page has: the answer, for the page drawn in place, has
+        // what the replies were searched for
         const action = system(() =>
             Array.from(
                 ec.entity
@@ -181,7 +181,8 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
                     emailTextBlockId: saved.emailTextBlockId,
                     savedReplyActionId: action.savedReplyActionId,
                     actionAction: "remove",
-                    text: "Add the tag VIP"
+                    text: "Add the tag VIP",
+                    moquiPageValues: "text=refund"
                 },
                 "tui"
             )
@@ -197,7 +198,7 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
         r.notOwner.includes("REPLY_UNAVAILABLE")
         r.removed.errors == []
         JSON.parse(r.removed.output).screenParameters.emailTextBlockId == r.saved.emailTextBlockId
-        JSON.parse(r.removed.output).screenParameters.text === undefined
+        JSON.parse(r.removed.output).screenParameters.text == "refund"
     }
 })
 

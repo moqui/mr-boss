@@ -55,9 +55,6 @@ along with this software (see the LICENSE.md file). If not, see
                             {emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
                     else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
             </if>
-            <!-- a link in a row posts the row's organization and state too: they are not what the page is limited to -->
-            <set field="organizationPartyId" from="null"/>
-            <set field="state" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -69,9 +66,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{invitationId:invitationId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; !revoked.applied"><script>ec.message.addMessage(revoked.reason, 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; revoked.applied"><message type="success">Invitation revoked; its link no longer works</message></if>
-            <!-- a link in a row posts the row's organization and state too: they are not what the page is limited to -->
-            <set field="organizationPartyId" from="null"/>
-            <set field="state" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

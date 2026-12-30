@@ -154,12 +154,17 @@ feature("the code makes one browser the device, which opens nothing outside its 
         out.account = request("apps/Commons/Notifications", {}, "get", cookie)
         out.editor = request("apps/Insights/Playlists/createPlaylist", {playlistId: "SpecDevicePlaylist"}, "post", cookie)
         out.seen = deviceNamed("Spec plant wall")
-        // a link in a row posts the row's group and state as well: the answer, for the page drawn in place, names none of them, or the
-        // list would be limited to that device's
+        // a link in a row posts the row's group and state as well, and that the page has no group: the answer, for the page drawn in
+        // place, has the state the list was limited to and is not limited to the device or its group
         out.answer = asUser(users.access, () =>
             page(
                 "Security/Devices/revokeDevice",
-                {deviceId: device.deviceCredentialId, routeGroupId: device.routeGroupId, state: "active"},
+                {
+                    deviceId: device.deviceCredentialId,
+                    routeGroupId: device.routeGroupId,
+                    state: "active",
+                    moquiPageValues: "deviceId=&routeGroupId="
+                },
                 "tui"
             )
         )
@@ -177,7 +182,8 @@ feature("the code makes one browser the device, which opens nothing outside its 
         revoked.revokedDate != null && revoked.revokedByUserId != null
         next.errors.includes("registration was revoked")
         answer.errors.length == 0 && answer.output.includes("Device revoked")
-        !/deviceId|routeGroupId|state/.test(Object.keys(JSON.parse(answer.output).screenParameters).join())
+        JSON.parse(answer.output).screenParameters.state == "active"
+        !/deviceId|routeGroupId/.test(Object.keys(JSON.parse(answer.output).screenParameters).join())
     }
 })
 

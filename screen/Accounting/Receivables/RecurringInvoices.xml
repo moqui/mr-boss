@@ -34,8 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.account.RecurringInvoiceServices.store#Schedule" in-map="context" out-map="stored"/>
             <message type="success">Schedule ${stored.invoiceScheduleId} saved</message>
-            <!-- the schedule's new status, or its row's, is not what the page is limited to -->
-            <set field="statusId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -48,8 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.RecurringInvoiceServices.generate#Invoices" in-map="context" out-map="made"/>
             <message type="success">${made.alreadyGenerated ? 'Already made for ' + made.occurrenceDate + ': draft '
                 : 'Draft made for ' + made.occurrenceDate + ': '}${made.invoiceId}</message>
-            <!-- a link in a row posts the row's status too: it is not what the page is limited to -->
-            <set field="statusId" from="null"/>
         </actions>
         <default-response url=".">
             <parameter name="previewScheduleId" from="null"/>

@@ -33,8 +33,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreCategory"
                     in-map="{productStoreId:productStoreId, productStoreCategoryId:productStoreCategoryId || null, productCategoryId:roleCategoryId, storeCategoryTypeEnumId:storeCategoryTypeEnumId,
                         fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end === 'true')}"/>
-            <!-- End posts its row's category too: it is not the one the page has open -->
-            <set field="productCategoryId" from="null"/>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>

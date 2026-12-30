@@ -54,8 +54,8 @@ feature("a bulk decision answers a result per review: approved, stale, another o
             () => invoke(M + "moderate#Review", {decision: "approve", selectionKeys: keys.join(","), changeReason: "Spec"}),
             false
         )
-        // Withdraw reply in the approved review's row posts the row's product and store as well: the answer, for the page drawn in
-        // place, does not name them, or the list would show only that product's reviews from then on
+        // Withdraw reply in the approved review's row posts the row's product and store as well, and what the page has: the answer, for
+        // the page drawn in place, has that, or the list would show only that product's reviews from then on
         const revision = () => stampOf(row(state.fresh).lastUpdatedStamp)
         asUser(
             users.merchandiser,
@@ -75,7 +75,8 @@ feature("a bulk decision answers a result per review: approved, stale, another o
                     withdraw: "true",
                     expectedLastUpdatedStamp: revision(),
                     productId: "DEMO_1_2",
-                    productStoreId: ids.storeId
+                    productStoreId: ids.storeId,
+                    moquiPageValues: "productId=DEMO_2_1&productStoreId="
                 },
                 "tui"
             )
@@ -91,7 +92,8 @@ feature("a bulk decision answers a result per review: approved, stale, another o
         r.statuses == ["PrvwApproved", "PrvwPending", "PrvwPending"]
         r.withdrawn.errors == []
         r.withdrawn.output.includes("Withdrew the reply")
-        !/"product(Id|StoreId)"/.test(JSON.stringify(JSON.parse(r.withdrawn.output).screenParameters))
+        JSON.parse(r.withdrawn.output).screenParameters.productId == "DEMO_2_1"
+        JSON.parse(r.withdrawn.output).screenParameters.productStoreId === undefined
     }
 })
 

@@ -74,9 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <if condition="!ec.message.hasError() &amp;&amp; edited?.newId &amp;&amp; operation === 'addRule'"><set field="ruleId" from="edited.newId"/></if>
             <if condition="!ec.message.hasError()"><message type="success">Constitution saved; agent runs that start from now use it</message></if>
-            <!-- what a rule's or a language's row posts is its own: the rule and the language the page has open stay -->
-            <if condition="['moveRule', 'removeRule', 'setRuleText', 'setRuleOptions'].includes(operation)"><set field="ruleId" from="null"/></if>
-            <if condition="operation === 'removeLocale'"><set field="locale" from="null"/></if>
+            <!-- the forms in a rule's row post its rule: it is not the one the page has open -->
+            <if condition="['setRuleText', 'setRuleOptions'].includes(operation)"><set field="ruleId" from="null"/></if>
         </actions>
         <default-response url="."><parameter name="scope"/></default-response>
         <error-response url="."/>
