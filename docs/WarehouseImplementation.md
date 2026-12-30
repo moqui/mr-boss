@@ -320,7 +320,9 @@ entry point is inline XML Actions that take the steps of `service/mantle/shipmen
    <set field="begun" from="posting.begin(context, 'StockMove', 'STOCK_MOVE', ['assetId', 'quantity', 'toLocationSeqId'])"/>
    <if condition="begun.previous"><set field="result" from="begun.previous"/><return/></if>
    ```
-2. **The records, locked and scoped.** `posting.scope()` is `FacilityScope.js`'s organizations (never computed apart);
+2. **The records, locked and scoped.** `posting.scope()` is `FacilityScope.js`'s organizations (never computed apart), for the
+   Warehouse area; a production or maintenance record asks its own (`posting.scope("MANUFACTURING")`), and the stock its work
+   takes `posting.stockScope`;
    `posting.stock(userScope, assetId, quantity)` locks the asset (for update) and refuses one outside a facility of those
    organizations (`RECORD_UNAVAILABLE`, a forged id alike), equipment (`NOT_STOCK`), nothing on hand (`NO_STOCK`), a quantity
    that is not above zero (`QUANTITY_INVALID`) or above on hand (`QUANTITY_EXCEEDS_ON_HAND`); `posting.container` and
