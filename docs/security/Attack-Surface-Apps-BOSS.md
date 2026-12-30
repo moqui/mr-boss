@@ -731,7 +731,7 @@ the services for tasks take only tasks (`requireTask`). The services for any kin
 for the project, its team for its milestones, releases, components, sprints and events, a production run's organization and
 facility for the run, and for an event of no project its organizer, an editor of its calendar or an administrator of
 Projects; a kind with services of its own (leave, working hours, goals, a routing) is refused. An event's attendees are
-changed by these and by those already on it. A work effort keeps its kind, a production run stays one and nothing else
+changed by these, and one of them answers for themselves and may leave. A work effort keeps its kind, a production run stays one and nothing else
 becomes one, and it goes only into a project or under a parent the user may change too; a task (`update#Task`,
 `requireTaskUpdate`) also under its new parent's root, and into a project the user sees. A task's milestone is one of its
 own project (`set#TaskMilestone`). Commits, branches, merge request items and records are linked to a work effort, and taken
