@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="sendOtp" method="post">
         <service-call name="org.moqui.impl.UserServices.send#ExternalAuthcCode" in-map="{factorId:factorId}"/>
         <!-- in the browser nothing is loaded, so the passwords typed beside it stay -->
-        <conditional-response type="none"><condition><expression>stayOpen == 'Y'</expression></condition></conditional-response>
+        <conditional-response type="none"><condition><expression>stayOpen === 'Y'</expression></condition></conditional-response>
         <default-response url="."/>
     </transition>
 
