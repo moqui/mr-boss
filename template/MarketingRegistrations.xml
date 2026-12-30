@@ -29,11 +29,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="enterRegistration" method="post">
         <actions>
             <set field="requestKey" from="requestKey || ec.user.randomString(24).replace(/[^A-Za-z0-9]/g, 'x')"/>
-            <!-- the ticket chosen names its offer: "offer:ticket" -->
-            <set field="eventRegistrationOfferId" from="ticketKey ? String(ticketKey).split(':')[0] : eventRegistrationOfferId"/>
+            <!-- the ticket chosen names its offer: "offer:ticket"; the page stays that of its own offer, or of all of the event's -->
+            <set field="ticketOfferId" from="ticketKey ? String(ticketKey).split(':')[0] : eventRegistrationOfferId"/>
             <set field="ticketTypeId" from="ticketKey ? String(ticketKey).split(':')[1] : ticketTypeId"/>
             <service-call name="mantle.work.EventRegistrationServices.reserve#Registration" out-map="reserved"
-                    in-map="{eventRegistrationOfferId:eventRegistrationOfferId, ticketTypeId:ticketTypeId, quantity:1, buyerName:buyerName,
+                    in-map="{eventRegistrationOfferId:ticketOfferId, ticketTypeId:ticketTypeId, quantity:1, buyerName:buyerName,
                         buyerEmail:buyerEmail, marketingCampaignId:(marketingCampaignId || null), requestKey:requestKey}"/>
             <if condition="!ec.message.hasError() &amp;&amp; reserved?.state === 'held'">
                 <service-call name="mantle.work.EventRegistrationServices.complete#Registration" out-map="completed"
