@@ -51,7 +51,10 @@ along with this software (see the LICENSE.md file). If not, see
                     workEffortName:workEffortName, description:description, startDay:startDay, dueDay:dueDay, statusId:statusId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if>
         </actions>
-        <default-response url="."><parameter name="list"/></default-response>
+        <!-- the kind and project of the address are what the list is limited to, not the new item's: the forms send them beside -->
+        <default-response url=".">
+            <parameter name="list"/><parameter name="kind" from="pageKind"/><parameter name="rootWorkEffortId" from="pageRootWorkEffortId"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- the in-place edits of a row (m-editable), as JSON: due and status -->
@@ -93,6 +96,9 @@ along with this software (see the LICENSE.md file). If not, see
             // the project of the find: the tab's (kept out of the find's own fields, so no filter chip shows it), else the find's
             const projectId = projectFixed ? ec.context.get('projectTabId') : (rootWorkEffortId || null)
             if (projectFixed) rootWorkEffortId = null
+            // what the page is limited to, which its forms send beside a new item's own values: the answer is the page they were on
+            pageKind = kind || null
+            pageRootWorkEffortId = rootWorkEffortId || null
             pageWorkEffortId = projectFixed ? projectId : null
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
             // the day given last is in it, whole
@@ -145,6 +151,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- hemp: mr-boss:outline/Roadmap#ep7bq -->
                     <form-single name="NewMilestone" transition="savePlanItem" focus-field="workEffortName">
                         <field name="workEffortId" from="pageWorkEffortId"><default-field><hidden/></default-field></field>
+                        <field name="pageKind" from="pageKind"><default-field><hidden/></default-field></field>
+                        <field name="pageRootWorkEffortId" from="pageRootWorkEffortId"><default-field><hidden/></default-field></field>
                         <field name="kind" from="'milestone'"><default-field><hidden/></default-field></field>
                         <field name="list" from="list"><default-field><hidden/></default-field></field>
                         <field name="rootWorkEffortId" from="addProjectId"><conditional-field condition="!projectFixed" title="Project">
@@ -170,6 +178,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- hemp: mr-boss:outline/Roadmap#etob6 -->
                     <form-single name="NewRelease" transition="savePlanItem" focus-field="workEffortName">
                         <field name="workEffortId" from="pageWorkEffortId"><default-field><hidden/></default-field></field>
+                        <field name="pageKind" from="pageKind"><default-field><hidden/></default-field></field>
+                        <field name="pageRootWorkEffortId" from="pageRootWorkEffortId"><default-field><hidden/></default-field></field>
                         <field name="kind" from="'release'"><default-field><hidden/></default-field></field>
                         <field name="list" from="list"><default-field><hidden/></default-field></field>
                         <field name="rootWorkEffortId" from="addProjectId"><conditional-field condition="!projectFixed" title="Project">

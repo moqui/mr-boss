@@ -55,7 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                         end:(end || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${end ? 'Course ended' : 'Course saved'}</message></if>
         </actions>
-        <default-response url="."/>
+        <!-- the course of the address is what the sessions are limited to, not the one saved: the forms send it beside -->
+        <default-response url="."><parameter name="trainingClassId" from="pageTrainingClassId"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- the user's own place asked for: it waits for approval (Mantle checks the employment, the seats and a second place) -->
@@ -72,6 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="caps" from="people?.capabilities || {}"/>
         <set field="showing" from="['upcoming', 'mine', 'training', 'past', 'all'].includes(show) ? show : 'upcoming'"/>
+        <!-- what the page is limited to, which a course's forms send beside its own id: the answer is the page they were on -->
+        <set field="pageTrainingClassId" from="trainingClassId || null"/>
         <service-call name="mantle.humanres.DevelopmentServices.find#Training" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{show:showing, trainingClassId:(trainingClassId || null), pageIndex:(pageIndex || 0)}"/>
         <script><![CDATA[
@@ -249,6 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewCourseDialog" button-text="New course" icon="sym_o_add" width="760" title="Add a course">
                             <!-- hemp: mr-boss:outline/Training#e4riq -->
                             <form-single name="NewCourse" transition="storeTrainingClass" map="newCourse">
+                                <field name="pageTrainingClassId" from="pageTrainingClassId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
                                         <drop-down>
@@ -312,6 +316,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         map="{trainingClassId:trainingClassId, expectedRevision:revision, title:title, trainingClassTypeEnumId:trainingClassTypeEnumId,
                                                             qualificationTypeEnumId:qualificationTypeEnumId, validityMonths:validityMonths, assessmentRequired:(assessmentRequired ? 'Y' : 'N'),
                                                             description:description}">
+                                                    <field name="pageTrainingClassId" from="pageTrainingClassId"><default-field><hidden/></default-field></field>
                                                     <field name="trainingClassId"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="title"><default-field title="Title"><text-line size="50"/></default-field></field>
@@ -334,7 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </form-single>
                                             </container-dialog>
                                             <link url="storeTrainingClass" link-type="hidden-form" text="End" icon="sym_o_event_busy" btn-type="danger"
-                                                    parameter-map="{trainingClassId:trainingClassId, end:'true', expectedRevision:revision}"
+                                                    parameter-map="{trainingClassId:trainingClassId, end:'true', expectedRevision:revision, pageTrainingClassId:pageTrainingClassId}"
                                                     confirmation="End the course ${title}? It takes no new session; its sessions and places are kept."/>
                                         </default-field>
                                     </field>

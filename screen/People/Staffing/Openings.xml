@@ -43,10 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
                         revision:(revision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${action === 'open' ? 'Opening open' : action === 'close' ? 'Opening closed' : 'Opening saved'}</message></if>
         </actions>
-        <default-response url="."/>
+        <!-- the employer of the address is what the list is limited to, not the opening's: the forms send it beside -->
+        <default-response url="."><parameter name="organizationPartyId" from="pageOrganizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- what the page is limited to, which its forms send beside a new record's own values: the answer is the page they were on -->
+        <set field="pageOrganizationPartyId" from="organizationPartyId || null"/>
         <set field="can" from="people.capabilities"/>
         <set field="canEdit" from="!!(can.recruitView &amp;&amp; can.recruitEdit)"/>
         <service-call name="mantle.humanres.RecruitingServices.find#Openings" out-map="found" transaction="force-new" ignore-error="true"
@@ -80,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" text="An opening recruits for approved, active seats of one employer: a planned seat is approved first. Applicants are never public before a careers page exists."/>
                     <!-- hemp: mr-boss:outline/JobOpenings#evvww -->
                     <form-single name="NewOpening" transition="storeOpening" map="newOpening">
+                        <field name="pageOrganizationPartyId" from="pageOrganizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="organizationPartyId">
                             <default-field title="Employer">
                                 <drop-down>
@@ -222,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     ownerPartyId:ownerPartyId, emplPositionIds:emplPositionIds, fromDate:fromDate, thruDate:thruDate,
                                                     intakePlusTag:intakePlusTag, scorecardFormId:scorecardFormId, internalOnly:(internalOnly ? 'Y' : 'N'),
                                                     organizationPartyId:organizationPartyId}">
+                                            <field name="pageOrganizationPartyId" from="pageOrganizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="jobOpeningId"><default-field><hidden/></default-field></field>
                                             <field name="revision"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -260,10 +265,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <link url="storeOpening" text="Open" icon="sym_o_lock_open" condition="statusId !== 'JoOpen'"
                                             confirmation="Open ${title} to applicants?"
-                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:(statusId === 'JoClosed' ? 'reopen' : 'open')}"/>
+                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:(statusId === 'JoClosed' ? 'reopen' : 'open'),
+                                                pageOrganizationPartyId:pageOrganizationPartyId}"/>
                                     <link url="storeOpening" text="Close" icon="sym_o_lock" btn-type="danger" condition="statusId === 'JoOpen'"
                                             confirmation="Close ${title}? It takes no new application; its applicants stay."
-                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:'close'}"/>
+                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:'close', pageOrganizationPartyId:pageOrganizationPartyId}"/>
                                 </conditional-field>
                                 <default-field><ignored/></default-field>
                             </field>
