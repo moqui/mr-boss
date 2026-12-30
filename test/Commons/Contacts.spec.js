@@ -775,10 +775,11 @@ feature("a photo for a contact: an image is its face image, shown as the avatar,
         imageStatus == 200
         noImageStatus == 404
         hiddenStatus == 404
-        shown.output.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        // with the id of the photo there is, so that the page shows the new one and not the one it has
+        shown.output.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         shown.output.includes("Change photo")
         shown.output.includes("contactAvatarRemove")
-        row.includes("contactAvatar?partyId=BOSS_DEMO_PC_ROBIN")
+        row.includes(`contactAvatar?partyId=BOSS_DEMO_PC_ROBIN&amp;v=${after[0].partyContentId}`)
         joe.robin.errors.includes("not found")
         joe.bob.errors.includes("You may not change contact ORG_ACME_BA")
         !joe.bobPage.includes('id="ContactPhotoDialog"')

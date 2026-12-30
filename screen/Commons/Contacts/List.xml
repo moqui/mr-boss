@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             const avatarBase = sri.buildUrl('contactAvatar').path
             contactRows = rows.map((row) => {
                 const selected = row.partyId === recordPartyId
-                const image = row.hasFaceImage ? ' image="' + enc(avatarBase + '?partyId=' + encodeURIComponent(row.partyId)) + '"' : ''
+                const image = row.hasFaceImage ? ' image="' + enc(avatarBase + '?partyId=' + encodeURIComponent(row.partyId) + '&v=' + encodeURIComponent(row.faceImageId)) + '"' : ''
                 const second = [row.emailAddress, row.phone].filter((part) => part).join(' · ')
                 const icon = row.isPersonal ? '<q-icon name="sym_o_lock" size="xs" class="m-muted"><q-tooltip>' + enc(L('Personal: only you see it')) + '</q-tooltip></q-icon>'
                     : row.homeKind === 'household' ? '<q-icon name="sym_o_home" size="xs" class="m-muted"><q-tooltip>' + enc(L('Everyone in the household sees it')) + '</q-tooltip></q-icon>' : ''
