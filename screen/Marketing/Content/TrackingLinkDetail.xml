@@ -38,7 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="captionText" from="[link.campaignName, link.siteName, link.utmText].filter(Boolean).join(' · ')"/>
         <set field="campaignPath" from="sharedLinks['Campaigns/CampaignDetail']"/>
         <set field="pagePath" from="sharedLinks['Content/PageDetail']"/>
-        <set field="qrPath" from="'qrCode?trackingCodeId=' + encodeURIComponent(trackingCodeId)"/>
+        <!-- the code has the site's address in it, which a save can change: v is only for the browser to ask for it again -->
+        <set field="qrPath" from="'qrCode?trackingCodeId=' + encodeURIComponent(trackingCodeId) + '&amp;v=' + (link.revision || 0)"/>
         <set field="linkValues" from="{trackingCodeId:trackingCodeId, expectedRevision:link.revision, marketingCampaignId:link.marketingCampaignId,
                 campaignFixed:true, description:link.description, siteId:link.siteId, destinationKindEnumId:link.destinationKindEnumId,
                 sitePageId:link.sitePageId, redirectUrl:link.redirectUrl, safeUrl:link.safeUrl, trackingCodeTypeEnumId:link.trackingCodeTypeEnumId,
