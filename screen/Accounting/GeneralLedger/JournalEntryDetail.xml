@@ -55,6 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="previewId" from="null"/>
+            <parameter name="inputHash" from="null"/>
+            <parameter name="operationKey" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -65,8 +67,14 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="Object.assign({}, context, {acctgTransId:recordId})"
                     out-map="result"/>
         </actions>
+        <!-- the review is over with its hash and key; the account, facility and cost centre of the address are the report's, not the line's -->
         <default-response url=".">
             <parameter name="previewId" from="null"/>
+            <parameter name="inputHash" from="null"/>
+            <parameter name="operationKey" from="null"/>
+            <parameter name="glAccountId" from="pageGlAccountId"/>
+            <parameter name="facilityId" from="pageFacilityId"/>
+            <parameter name="costCenterId" from="pageCostCenterId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -79,6 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="previewId" from="null"/>
+            <parameter name="inputHash" from="null"/>
+            <parameter name="operationKey" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -91,6 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="previewId" from="null"/>
+            <parameter name="inputHash" from="null"/>
+            <parameter name="operationKey" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -146,10 +158,16 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="previewId" from="null"/>
+            <parameter name="inputHash" from="null"/>
+            <parameter name="operationKey" from="null"/>
         </default-response>
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- the options of the report in the address, which a line's form sends beside its own: the answer is the page it was on -->
+        <set field="pageGlAccountId" from="glAccountId || null"/>
+        <set field="pageFacilityId" from="facilityId || null"/>
+        <set field="pageCostCenterId" from="costCenterId || null"/>
         <service-call name="mantle.ledger.AccountingServices.get#Record"
                 in-map="{kind:'journals', recordId:recordId, organizationPartyId:organizationPartyId}"
                 out-map="context"
@@ -247,6 +265,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="isDraft">
                                     <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
                                     <form-single name="AddLine" transition="line">
+                                        <field name="pageGlAccountId" from="pageGlAccountId"><default-field><hidden/></default-field></field>
+                                        <field name="pageFacilityId" from="pageFacilityId"><default-field><hidden/></default-field></field>
+                                        <field name="pageCostCenterId" from="pageCostCenterId"><default-field><hidden/></default-field></field>
                                         <field name="recordId" from="recordId">
                                             <default-field>
                                                 <hidden/>

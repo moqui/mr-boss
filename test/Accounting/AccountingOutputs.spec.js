@@ -88,3 +88,31 @@ feature("the evidence prints of a record that is not there print its not-availab
         page.output.includes(text)
     }
 })
+
+feature("a journal entry's review is over once a line is saved: its preview, hash and key leave the address, and the line's account is not put there", {
+    // the page drawn in place keeps the parameters an answer does not name, and is loaded anew when one gets another value
+    when() {
+        const path = "GeneralLedger/JournalEntryDetail/"
+        const review = {recordId: "BOSS_ACCT_ENTRY", previewId: "_PREVIEW_", inputHash: "_HASH_", operationKey: "journal-spec"}
+        const given = answer => (answer.errors.length ? {errors: answer.errors} : JSON.parse(answer.output).screenParameters)
+        return lib.asUser("finance.gl", () => {
+            const lines = () => Array.from(ec.entity.find("mantle.ledger.transaction.AcctgTransEntry").condition("acctgTransId", "BOSS_ACCT_ENTRY")
+                .orderBy("acctgTransEntrySeqId").disableAuthz().useCache(false).list())
+            const before = lines()
+            const line = {...review, glAccountId: before[0].glAccountId, debitCreditFlag: "D", amount: "1", description: "Outputs spec"}
+            const added = given(lib.page(path + "line", line, "tui"))
+            const ofReport = given(lib.page(path + "line", {...line, pageGlAccountId: "REPORT_ACCOUNT"}, "tui"))
+            const made = lines().slice(before.length)
+            const removed = made.map(row => given(lib.page(path + "removeLine",
+                {...review, acctgTransEntrySeqId: row.acctgTransEntrySeqId, lastUpdatedStamp: Number(row.lastUpdatedStamp)}, "tui")))
+            return {added, ofReport, removed, made: made.length, left: lines().length - before.length}
+        })
+    },
+    then({added, ofReport, removed, made, left}) {
+        made == 2 && left == 0
+        added.recordId == "BOSS_ACCT_ENTRY"
+        added.previewId === "" && added.inputHash === "" && added.operationKey === ""
+        !added.glAccountId && ofReport.glAccountId == "REPORT_ACCOUNT"
+        removed.every(row => row.previewId === "" && row.inputHash === "" && row.operationKey === "")
+    }
+})
