@@ -121,10 +121,13 @@ feature(
             const detail = request(users.manager, "apps/People/Time/TimesheetDetail", {timesheetId: state.sheetId})
             if (!opened(detail) || !detail.output.includes("Approve"))
                 problems.push(`the manager's TimesheetDetail: ${detail.status} ${detail.errors}`)
+            const {recordRevision} = asUser(users.manager, () =>
+                system(() => invoke(TS + "get#TimesheetAccess", {timesheetId: state.sheetId}))
+            )
             const approved = request(
                 users.manager,
                 "apps/People/Time/TimesheetDetail/decide",
-                {action: "approve", timesheetId: state.sheetId},
+                {action: "approve", timesheetId: state.sheetId, recordRevision},
                 "post"
             )
             if (approved.errors) problems.push(`the manager approves: ${approved.errors}`)

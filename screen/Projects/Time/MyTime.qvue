@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="col-12 col-sm-auto row items-center justify-end q-gutter-xs">
                 <q-btn v-if="week.timesheetUrl && !week.isMine" flat dense no-caps icon="sym_o_open_in_new" :label="t('Timesheet')" @click="$root.setUrl(week.timesheetUrl)"></q-btn>
                 <q-btn v-if="week.access.canReopen" outline no-caps color="primary" icon="sym_o_lock_open" :label="t('Reopen')" @click="openDecide('reopen')"></q-btn>
-                <q-btn v-if="week.access.canReturn" outline no-caps color="primary" icon="sym_o_undo" :label="t('Return')" @click="openDecide('return')"></q-btn>
-                <q-btn v-if="week.access.canApprove" unelevated no-caps color="primary" icon="sym_o_task_alt" :label="t('Approve')" @click="decide('approve')"></q-btn>
+                <q-btn v-if="week.access.canReturn" outline no-caps color="primary" icon="sym_o_undo" :label="t('Return')" :disable="saving" @click="openDecide('return')"></q-btn>
+                <q-btn v-if="week.access.canApprove" unelevated no-caps color="primary" icon="sym_o_task_alt" :label="t('Approve')" :disable="saving" :loading="busy.decide" @click="decide('approve')"></q-btn>
                 <q-btn v-if="week.access.canSubmit" unelevated no-caps color="primary" icon="sym_o_send" :label="t('Submit week')" @click="openSubmit"></q-btn>
             </div>
         </div>
@@ -309,7 +309,7 @@ module.exports = {
             busy: { timer: false, entry: false, decide: false },
             entry: { open: false, isNew: true, timeEntryId: null, item: null, day: '', fromTime: '', thruTime: '', hours: '', breakHours: '', billable: 'Y', workTypeEnumId: null, comments: '' },
             dayDialog: { open: false, title: '', day: '', workEffortId: null },
-            submit: { open: false }, decision: { open: false, action: 'return', reason: '' }
+            submit: { open: false }, decision: { open: false, action: 'return', reason: '', recordRevision: null }
         };
     },
     computed: {
@@ -338,6 +338,8 @@ module.exports = {
             const pad = (n) => String(n).padStart(2, '0');
             return Math.floor(seconds / 3600) + ':' + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
         },
+        // a change of the user's own is on its way, or the week with it: a decision is of the week as it then shows
+        saving() { return this.loading || this.busy.entry || Object.keys(this.cellSaves).length > 0; },
         belowDays() { return this.week ? this.week.dayList.filter((day) => day.below) : []; },
         currentDay() { return this.week ? (this.week.dayList[this.dayIndex] || this.week.dayList[0]) : {}; },
         dayEntries() { return this.week ? this.week.entryList.filter((one) => one.day === this.currentDay.day) : []; },
@@ -556,15 +558,18 @@ module.exports = {
         },
         // ===== the flow =====
         openSubmit() { this.submit.open = true; },
-        openDecide(action) { this.decision = { open: true, action, reason: '' }; },
+        openDecide(action) { this.decision = { open: true, action, reason: '', recordRevision: this.week.access.recordRevision || '' }; },
         decide(action, reason) {
             this.busy.decide = true;
             const params = { action, weekDate: this.week.weekStart, timesheetId: this.week.timesheet.timesheetId || '' };
             if (reason) params.reason = reason;
+            // the week as it was read: one changed since is refused, and read again
+            if (action === 'approve') params.recordRevision = this.week.access.recordRevision || '';
+            if (action === 'return') params.recordRevision = this.decision.recordRevision;
             const decision = this.decision, decisionReason = decision.reason;
             this.post('decide', params).then(this.forScope((json) => {
                 this.busy.decide = false;
-                if (json.messageInfos) { this.submit.open = false; if (this.decision === decision && decision.reason === decisionReason) decision.open = false; }
+                if (json.messageInfos) { this.submit.open = false; if (this.decision === decision && (json.changed || decision.reason === decisionReason)) decision.open = false; }
                 this.load();
             }), this.forScope(() => { this.busy.decide = false; }));
         }

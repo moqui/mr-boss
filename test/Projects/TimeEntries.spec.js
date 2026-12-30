@@ -186,7 +186,7 @@ spec({
                 .one()
             if (sheet) {
                 try {
-                    call("mantle.work.TimesheetServices.approve#Timesheet", {timesheetId: sheet.timesheetId})
+                    call("mantle.work.TimesheetServices.approve#Timesheet", {timesheetId: sheet.timesheetId, recordRevision: call("mantle.work.TimesheetServices.get#TimesheetAccess", {timesheetId: sheet.timesheetId}).recordRevision})
                 } catch (err) {
                     ec.message.clearErrors()
                 }
@@ -799,3 +799,46 @@ feature(
         }
     }
 )
+
+feature("weeks are approved at the revision that the approver's list showed: one changed since is refused, alone and among those selected", {
+    when() {
+        const TS = "mantle.work.TimesheetServices."
+        const log = (who, day) =>
+            as(who, () =>
+                sys(() =>
+                    call("mantle.work.TimeServices.store#TimeEntry", {
+                        partyId: ec.user.userAccount.partyId,
+                        workEffortId: "TEW-1",
+                        fromDate: at(day, 9),
+                        hours: 2
+                    })
+                )
+            ).timeEntryId
+        const submit = (who, timesheetId) => as(who, () => sys(() => call(TS + "submit#Timesheet", {timesheetId})))
+        const [joes, bobs] = [log("joe.developer", 25), log("bob.developer", 25)].map(id => entry(id).timesheetId)
+        submit("joe.developer", joes)
+        submit("bob.developer", bobs)
+        const listed = id =>
+            sys(() => call("ironstone.projects.TimeServices.find#TimesheetRows", {list: "toApprove"})).rowList.find(row => row.timesheetId === id)
+        const status = id => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition("timesheetId", id).one()).statusId
+        const before = [listed(joes), listed(bobs)]
+        const decide = (action, row, reason) =>
+            post("Projects/Time/TimesheetDetail/decide", {timesheetId: row.timesheetId, action, reason, recordRevision: row.recordRevision})
+        decide("return", before[0], "Tuesday is missing")
+        log("joe.developer", 26)
+        submit("joe.developer", joes)
+        decide("approve", before[0])
+        const alone = status(joes)
+        post("Projects/Time/Timesheets/bulkAction", {bulk: "approve", list: "toApprove", selectedIds: before.map(row => row.selectionKey).join(",")})
+        const together = [status(joes), status(bobs)]
+        // looked at again, it is approved as it is now
+        decide("approve", listed(joes))
+        return {hours: before[0].hours, alone, together, last: status(joes)}
+    },
+    then({hours, alone, together, last}) {
+        hours == 2
+        alone == "TmshCompleted"
+        together == ["TmshCompleted", "TmshApproved"]
+        last == "TmshApproved"
+    }
+})

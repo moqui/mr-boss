@@ -164,7 +164,7 @@ feature("the invoice dialog refuses nothing selected, and a project with no clie
                     hours, comments, rateTypeEnumId: "RatpStandard" })
             call("mantle.work.TimesheetServices.submit#Timesheet", { timesheetId: entries()[0].timesheetId })
         }))
-        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: entries()[0].timesheetId }))
+        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: entries()[0].timesheetId, recordRevision: call("mantle.work.TimesheetServices.get#TimesheetAccess", {timesheetId: entries()[0].timesheetId}).recordRevision }))
         const noClient = post("Billing/Unbilled/CreateInvoice/createInvoice", { workEffortId: PROJECT, timeEntryIds: entries().map((row) => row.timeEntryId), entryGrouping: "entry" })
         const unbilled = render("apps/Projects/Billing/Unbilled", { rootWorkEffortId: PROJECT })
         sys(() => {
