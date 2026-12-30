@@ -18,7 +18,8 @@ const gatewayId = "AuthorizeNetDemo"
 const STORE = "mantle.product.store.ProductStore"
 const CONTRACT = "mantle.product.subscription.StoreRecurringContract"
 const RENEWAL = "mantle.product.subscription.StoreRenewalOccurrence"
-const renewalIds = ["SpecAdmRenewal", "SpecAdmRenewalOther"]
+const METHOD = "mantle.account.method.PaymentMethod"
+const renewalIds = ["SpecAdmRenewal", "SpecAdmRenewalElse", "SpecAdmRenewalOther"]
 const PRINTER = "moqui.basic.print.NetworkPrinter"
 const printerId = "SpecAdmPrinter"
 const newPrinterId = "SpecAdmNewPrinter"
@@ -58,11 +59,19 @@ spec({
                 mailPassword: secret
             })
             make(PRINTER, {networkPrinterId: printerId, serverHost: "127.0.0.1", serverPort: 1})
-            // a renewal that waits for the customer's card in the administrator's organization, and one in another
+            // renewals that wait: in the administrator's organization with a card at the gateway and with one at no gateway, and one
+            // in another organization
             renewalIds.forEach((id, index) => {
-                const organizationPartyId = [ids.organizationId, ids.accountingOrganizationId][index]
+                const organizationPartyId = [ids.organizationId, ids.organizationId, ids.accountingOrganizationId][index]
                 make(STORE, {productStoreId: id, storeName: id, organizationPartyId})
-                make(CONTRACT, {storeRecurringContractId: id, productStoreId: id, organizationPartyId, statusId: "ScsPastDue"})
+                make(METHOD, {paymentMethodId: id, paymentMethodTypeEnumId: "PmtCreditCard", paymentGatewayConfigId: index === 1 ? null : gatewayId})
+                make(CONTRACT, {
+                    storeRecurringContractId: id,
+                    productStoreId: id,
+                    organizationPartyId,
+                    paymentMethodId: id,
+                    statusId: "ScsPastDue"
+                })
                 make(RENEWAL, {
                     storeRenewalOccurrenceId: id,
                     storeRecurringContractId: id,
@@ -83,6 +92,7 @@ spec({
         ec.entity.find(BINDING).condition("paymentGatewayConfigId", gatewayId).deleteAll()
         ec.entity.find(RENEWAL).condition("storeRenewalOccurrenceId", "in", renewalIds).deleteAll()
         ec.entity.find(CONTRACT).condition("storeRecurringContractId", "in", renewalIds).deleteAll()
+        ec.entity.find(METHOD).condition("paymentMethodId", "in", renewalIds).deleteAll()
         ec.entity.find(STORE).condition("productStoreId", "in", renewalIds).deleteAll()
         ec.entity.find(PRINTER).condition("networkPrinterId", "in", [printerId, newPrinterId]).deleteAll()
         ec.artifactExecution.enableAuthz()
@@ -206,7 +216,7 @@ feature(
             out.owned.smtpHost == "mail.example.com" && out.owned.mailPassword == secret && out.owned.disabled == null
             out.own != null && out.own.disabled == "N" && out.own.thruDate == null
             out.permitted.includes("The organization may use the gateway")
-            out.permitted.includes("1 renewal(s) of the organization's subscriptions wait")
+            out.permitted.includes("1 renewal(s) of subscriptions whose card is kept at this gateway wait")
             out.other == null
             out.readers == null
             out.addedOwner == ids.organizationId

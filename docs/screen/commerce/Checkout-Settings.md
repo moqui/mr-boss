@@ -84,6 +84,6 @@ next, so current subscriptions keep the terms they accepted; **End** stops new s
 
 A renewal is not charged while the organization may not use the card's gateway (Admin, Connections), or when the
 customer has agreed to no card: it waits, and the customer is told that the subscription needs a card. When the gateway
-may be used again nothing is charged by itself. Admin says then how many renewals wait. Find them under **Customers**,
-**Subscriptions** with the **State** Renewal payment due, open each and use **Retry renewal**, which charges it once; one
-with no card agreed to waits for the customer to choose a card in Shop.
+may be used again nothing is charged by itself. Admin says then how many renewals with a card kept at that gateway wait.
+Find them under **Customers**, **Subscriptions** with the **State** Renewal payment due, open each and use **Retry
+renewal**, which charges it once; one with no card agreed to waits for the customer to choose a card in Shop.
