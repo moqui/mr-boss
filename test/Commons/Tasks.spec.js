@@ -3,7 +3,7 @@
 // load#CommonsDemo), the find, the list with its chips, the quick-add row, the in-place due and priority, and the row actions.
 // The bulk actions, the board and the calendar are in TaskViews, a task's own page in TaskDetail.
 // Authorization stays on, as for a browser request. Run: ./moq test mr-boss --spec Tasks
-const { render, post, sys, one, current, rows, idsOf, dayOf, keep, quickAdd, dayText } =
+const { render, post, sys, one, current, rows, idsOf, dayOf, keep, quickAdd, dayStart, dayText } =
     ec.resource.script("component://mr-boss/test/Commons/TaskSpecLib.js")
 let todayText, tomorrowText, inThreeText
 const made = {}
@@ -87,6 +87,40 @@ feature("each smart list has john.doe's tasks of the demo, with the counts of ev
         !watched.canUpdate
         watched.assigneeText == "Joe Developer"
         lists.overdue.rowList[0].overdue
+    },
+})
+
+feature("what is due alone has a task due by its start, and one that is only followed, and none that is due later or done", {
+    when() {
+        const at = (days) => new Date(dayStart(days) + 12 * 3600000)
+        const joe = one("moqui.security.UserAccount", { username: "joe@public.com" }).partyId
+        const mine = { ownerPartyId: ec.user.userAccount.partyId }, joes = { ownerPartyId: joe }
+        const tasks = Object.entries({
+            startsToday: { ...mine, estimatedStartDate: at(0) }, startedBefore: { ...mine, estimatedStartDate: at(-2) },
+            startsLater: { ...mine, estimatedStartDate: at(3) }, dueLater: { ...mine, estimatedStartDate: at(-2), estimatedCompletionDate: at(3) },
+            followedToday: { ...joes, estimatedCompletionDate: at(0) }, followedBefore: { ...joes, estimatedStartDate: at(-2) },
+            followedLater: { ...joes, estimatedCompletionDate: at(3) },
+            followedDone: { ...joes, estimatedCompletionDate: at(-2), statusId: "WeComplete" },
+        })
+        const follow = (workEffortId) => ({ recordEntityName: "mantle.work.effort.WorkEffort", recordId: workEffortId, userId: ec.user.userId })
+        return sys(() => {
+            for (const [workEffortId, fields] of tasks) {
+                call("create#mantle.work.effort.WorkEffort", { workEffortId, workEffortTypeEnumId: "WetTask", statusId: "WeInPlanning", workEffortName: "BOSS_TEST due", ...fields })
+                if (workEffortId.startsWith("followed")) call("create#mantle.record.RecordFollower", follow(workEffortId))
+            }
+            const made = tasks.map(([id]) => id)
+            const [all, due] = [{}, { dueOnly: true }].map((more) => ["today", "overdue", "all"].map((list) => idsOf(rows(list, more)).filter((id) => made.includes(id)).sort()))
+            for (const id of made) {
+                ec.entity.find("mantle.record.RecordFollower").condition(follow(id)).deleteAll()
+                ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", id).deleteAll()
+            }
+            return { all, due }
+        })
+    },
+    then({ all, due }) {
+        const [today, overdue] = [["followedToday", "startsToday"], ["followedBefore", "startedBefore"]]
+        assert.deepEqual(all.slice(0, 2), [today, overdue])
+        assert.deepEqual(due, [today, overdue, [...overdue, ...today].sort()])
     },
 })
 
