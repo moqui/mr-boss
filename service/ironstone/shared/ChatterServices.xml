@@ -1460,7 +1460,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="change" noun="Activity" allow-remote="false">
         <description>Changes the fields given of an activity check#Activity has passed: a task as its own services say who may
             (mantle.work.TaskServices.update#Task, and set#TaskStatus for its status); a meeting (an event) is changed by its owner and assignees, which check#Activity
-            is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, in a project that is open; but
+            is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, which checks a new time against the
+            meeting's rooms and equipment, in a project that is open; but
             one an application keeps is changed there (check#EventAccess managedBy).</description>
         <in-parameters>
             <parameter name="workEffort" type="Map" required="true"><description>As check#Activity answers it</description></parameter>
