@@ -12,6 +12,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const returnHeaders = () => ec.resource.script("component://mr-mantle/service/mantle/order/ReturnHeaders.js")
 const orders = () => ec.resource.script("component://mr-boss/service/ironstone/customerservice/Orders.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {one, rows, call, denied, ms} = lib
 // a return's status in Customer Service's words (mr-mantle StatusLabels.js return)
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
@@ -125,14 +126,11 @@ function applyBatch(p) {
             // the refusal's code: Mantle's "CODE: message", after the error's own prefix
             const code =
                 lib.reasonCode(error) || (/^(?:Error: )?([A-Z][A-Z0-9_]+):/.exec(String(error.message || "")) || [])[1] || null
-            if (!code) ec.logger.error("Return batch " + action + " of " + returnId + " failed: " + error.message)
             results.push({
                 returnId,
                 result: code === "PERMISSION_DENIED" ? "Forbidden" : code ? "Refused" : "Failed",
                 code: code || null,
-                message: String(error.message || "")
-                    .replace(/^Error: /, "")
-                    .replace(/^[A-Z][A-Z0-9_]+: /, "")
+                message: notChanged.why("Return " + returnId + ": " + action, error)
             })
         }
     }

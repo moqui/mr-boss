@@ -468,6 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
             const asks = (topic) => ec.entity.find('moqui.security.user.NotificationTopic').condition('topic', topic).useCache(true)
                     .disableAuthz().one()?.approveRecentAuth === 'Y'
             if (Array.from(new Set(Array.from(mine.values()).map((row) => row.topic))).some(asks)) UserSecurityChecks.assertRecentAuth()
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
@@ -477,11 +478,8 @@ along with this software (see the LICENSE.md file). If not, see
                     approvedCount++
                 } catch (err) {
                     failedIds.push(id)
-                    const reason = String(err && err.message ? err.message : err)
-                    ec.logger.warn(`Approve of notification ${id} by ${ec.user.username} failed: ${reason}`)
-                    // its title and the reason's words, without the stack and the code a service puts before them
                     refusals.push(ec.resource.expand('Not approved: ${title}. ${reason}', '', {title: mine.get(id)?.titleText || id,
-                        reason: reason.split('\n')[0].replace(/^(Error: )*([A-Z0-9_]+: )?/, '')}))
+                        reason: notChanged.why(`Approve of notification ${id} by ${ec.user.username}`, err)}))
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()

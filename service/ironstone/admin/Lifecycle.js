@@ -16,6 +16,7 @@
 // as the caller: Mantle's identity scope is the organization filters of the caller's grant (nothing with none, but for ADMIN).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const identityLib = ec.resource.script("component://mr-mantle/service/mantle/party/Identity.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, rows, denied} = lib
 const access = lib.access
 const S = "mantle.party.IdentityServices."
@@ -380,10 +381,10 @@ function bulkDisable(p) {
         let reason = null
         try {
             const out = startOperation({userId, kind: "disable", reason: p.reason})
-            if (ec.message.hasError()) reason = ec.message.getErrorsString()
-            else if (!out.applied) reason = out.reason || out.reasonCode
+            reason = notChanged.why("Disable of user " + userId)
+            if (!reason && !out.applied) reason = out.reason || out.reasonCode
         } catch (error) {
-            reason = String(error.message || error)
+            reason = notChanged.why("Disable of user " + userId, error)
         } finally {
             ec.message.clearErrors()
             ec.message.popErrors()
@@ -516,7 +517,7 @@ function transferAssignments(p) {
                     })
                 else ownerCall("ironstone.commons.RequestServices.reassign#Request", {requestId: id, assignToPartyId: to.partyId})
             } catch (error) {
-                failures.push(String(error.message || error))
+                failures.push(notChanged.why("Reassign of " + kind + " " + id, error))
             }
         }
     if (failures.length)
@@ -528,7 +529,7 @@ function transferAssignments(p) {
                 " " +
                 assignmentNames[kind].toLowerCase() +
                 " not reassigned: " +
-                failures[0].replace(/^(Error: )+/, "") +
+                failures[0] +
                 ". Someone who may edit it, or an administrator, can reassign it."
         )
     ec.logger.info(

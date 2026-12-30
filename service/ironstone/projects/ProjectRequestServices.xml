@@ -499,6 +499,7 @@ along with this software (see the LICENSE.md file). If not, see
             failedCount = 0
             const ids = Array.from(new Set(String(requestIds || '').split(',').map((id) => id.trim()).filter((id) => id))).slice(0, 500)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select the requests first')); return }
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             const failures = []
             for (const id of ids) {
                 ec.message.pushErrors()
@@ -514,14 +515,14 @@ along with this software (see the LICENSE.md file). If not, see
                         case 'cancel': Object.assign(parameters, {action: 'status', value: 'ReqCancelled', resolutionEnumId: value || 'RrRejected'}); break
                         case 'makeWork': service = 'ironstone.projects.ProjectRequestServices.make#WorkItemFromRequest'; break
                         case 'linkWork': service = 'ironstone.projects.ProjectRequestServices.link#RequestWorkItem'; parameters.workEffortId = value; break
-                        default: throw new Error(ec.resource.expand('Unknown change ${action}', '', {action}))
+                        default: throw Object.assign(new Error(ec.resource.expand('Unknown change ${action}', '', {action})), ec.message.errorMark('refusal'))
                     }
                     ec.service.sync().name(service).parameters(parameters).requireNewTransaction(true).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     doneCount++
                 } catch (err) {
                     failedCount++
-                    failures.push(id + ': ' + String(err && err.message ? err.message : err).split('\n')[0])
+                    failures.push(id + ': ' + notChanged.why(`Requests bulk ${action}: ${id}`, err))
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()

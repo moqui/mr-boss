@@ -733,9 +733,11 @@ along with this software (see the LICENSE.md file). If not, see
                         .requireNewTransaction(true).call()
                 return ec.message.hasError() ? ec.message.getErrorsString() : null
             }
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             // one notice a user for all the tasks
             ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').together(() => {
                 for (const id of ids) {
+                    const what = `Tasks bulk ${action}: ${id}`
                     ec.message.pushErrors()
                     let reason = null
                     let task = null
@@ -754,10 +756,10 @@ along with this software (see the LICENSE.md file). If not, see
                             else if (action === 'setPriority') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'priority', value: priority}]
                             else call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: rootWorkEffortId || null}]
                             ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
-                            if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                            reason = notChanged.why(what)
                         }
                     } catch (err) {
-                        reason = String(err && err.message ? err.message : err)
+                        reason = notChanged.why(what, err)
                     } finally {
                         ec.message.clearErrors()
                         ec.message.popErrors()
@@ -765,7 +767,6 @@ along with this software (see the LICENSE.md file). If not, see
                     if (reason) {
                         failedCount++
                         failures.push({workEffortId: id, reason: reason, name: inHome ? task?.workEffortName || ec.l10n.localize('This task') : id})
-                        ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
                     } else doneCount++
                 }
             })

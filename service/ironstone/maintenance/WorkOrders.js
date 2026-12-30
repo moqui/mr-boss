@@ -6,6 +6,7 @@
 // read here goes through it or checks its own permission first.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const maintenance = ec.resource.script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, denied, ms} = lib
 const L = (words) => ec.l10n.localize(words)
 
@@ -275,7 +276,7 @@ function transferAssignments(p) {
                 })
             }
         } catch (error) {
-            failures.push(id + ": " + String(error.message || error))
+            failures.push(id + ": " + notChanged.why("Move of maintenance " + kind + " " + id, error))
         }
     }
     if (failures.length)

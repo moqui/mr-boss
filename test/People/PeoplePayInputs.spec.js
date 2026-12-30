@@ -196,12 +196,21 @@ feature(
                 signedInAgo(6)
                 return page("Payroll/PayAdjustments/approveSelected", {show: "decide", selectedIds: payrollInputId})
             }).errors.join(" ")
+            // who made it does not decide it, and is told why not in words
+            const toldMaker = asUser(users.payroll, () => {
+                ec.message.clearAll()
+                page("Payroll/PayAdjustments/approveSelected", {show: "decide", selectedIds: payrollInputId})
+                const told = Array.from(ec.message.messageInfos || []).map(info => String(info.message))
+                ec.message.clearAll()
+                return told
+            })
             const {statusId} = ec.entity.find("mantle.humanres.payroll.PayrollInput").condition({payrollInputId}).disableAuthz().one()
             return {
                 status: rendered.status,
                 errors: rendered.errors,
                 problems,
                 unconfirmed: [unconfirmed.includes("Confirm it is you"), statusId],
+                toldMaker,
                 adjusted: state.adjustment.statusId,
                 payrollGroups: values(
                     options(users.payroll, {choice: "hoursGroups", term: "zzz no match", selected: state.group})
@@ -227,12 +236,14 @@ feature(
                 hrAdvances: values(options(users.hr, {choice: "payAdvances", partyRelationshipId: employmentId})).length
             }
         },
-        then({status, errors, problems, unconfirmed, adjusted, payrollGroups, managerGroups, hrGroups, periods, advances, hrAdvances}) {
+        then({status, errors, problems, unconfirmed, toldMaker, adjusted, payrollGroups, managerGroups, hrGroups, periods, advances, hrAdvances}) {
             status == 200
             errors == []
             problems == []
             adjusted == "PinProposed"
             unconfirmed == [true, "PinProposed"]
+            toldMaker.length == 1 && toldMaker[0].startsWith("0 adjustments approved; not approved: ")
+            !/server's log|Error|[A-Z]_[A-Z]+:/.test(toldMaker[0])
             payrollGroups == [state.group]
             managerGroups
             hrGroups == 0

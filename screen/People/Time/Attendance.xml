@@ -72,23 +72,27 @@ along with this software (see the LICENSE.md file). If not, see
                 const dayIds = Array.from(new Set(String(selectedIds || '').split(',').map(id => id.trim()).filter(id => id)))
                 let approved = 0
                 const refused = []
+                const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
                 for (const dayId of dayIds) {
                     const waiting = Array.from(ec.entity.find('mantle.humanres.attendance.AttendanceCorrection')
                         .condition({attendanceDayId: dayId, statusId: 'AcsRequested'}).disableAuthz().limit(1).list())[0]
                     if (!waiting) continue
+                    const what = `Attendance correction ${waiting.attendanceCorrectionId}: approve`
+                    let why = null
                     ec.message.pushErrors()
                     try {
                         ec.service.sync().name('mantle.humanres.AttendanceServices.decide#Correction')
                             .parameters({attendanceCorrectionId: waiting.attendanceCorrectionId, decision: 'approve'})
                             .requireNewTransaction(true).call()
-                        if (ec.message.hasError()) refused.push(ec.message.getErrorsString())
-                        else approved++
+                        why = notChanged.why(what)
                     } catch (error) {
-                        refused.push(String(error.message || error))
+                        why = notChanged.why(what, error)
                     } finally {
                         ec.message.clearErrors()
                         ec.message.popErrors()
                     }
+                    if (why) refused.push(why)
+                    else approved++
                 }
                 const template = refused.length
                     ? (approved === 1 ? '${count} correction approved; not approved: ${names}' : '${count} corrections approved; not approved: ${names}')

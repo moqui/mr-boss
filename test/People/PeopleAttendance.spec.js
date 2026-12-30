@@ -79,6 +79,14 @@ feature(
             employment(new Date(Date.now() + 90 * 86400000))
             const rendered = asUser(users.manager, () => page("Time/Attendance", {attendanceDayId: state.dayId}))
             employment(null)
+            // HR sees the day and does not decide it: Approve selected tells why not, in words
+            const toldHr = asUser(users.hr, () => {
+                ec.message.clearAll()
+                page("Time/Attendance/approveSelected", {selectedIds: state.dayId})
+                const told = Array.from(ec.message.messageInfos || []).map(info => String(info.message))
+                ec.message.clearAll()
+                return told
+            })
             const notice = system(
                 () =>
                     Array.from(
@@ -96,9 +104,9 @@ feature(
                 )
             )
             const day = asUser(users.employee, () => system(() => invoke(A + "get#Day", {attendanceDayId: state.dayId})))
-            return {rendered, notice, approved, day}
+            return {rendered, toldHr, notice, approved, day}
         },
-        then({rendered, notice, approved, day}) {
+        then({rendered, toldHr, notice, approved, day}) {
             state.imported.importedCount == 1 && state.imported.errorCount == 1
             state.asked.statusId == "AcsRequested"
             rendered.status == 200 && rendered.errors.length == 0
@@ -108,6 +116,8 @@ feature(
                 rendered.output.includes("Shop door") &&
                 rendered.output.includes("DOOR-1")
             rendered.output.includes(REASON) && rendered.output.includes("Approve") && rendered.output.includes("Refuse")
+            toldHr.length == 1 && toldHr[0].startsWith("0 corrections approved; not approved: ")
+            !/server's log|Error|[A-Z]_[A-Z]+:/.test(toldHr[0])
             // the notice names the person and the day, never the reason
             String(notice.titleText).includes("Tomas Lindqvist on 2026-10-05") && !String(notice.titleText).includes(REASON)
             !String(notice.messageJson).includes(REASON)

@@ -10,6 +10,7 @@
 // ACCOUNTING_VIEW); anyone else sees them withheld, never zero (§2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, rows, denied} = lib
 
 const INVOICE = "mantle.account.invoice.Invoice",
@@ -755,8 +756,11 @@ function reevaluate(p) {
             } else if (current) message = "Matched as applied: " + (current.resultText || current.resultName || "")
             results.push({invoiceId, resultCode: "DONE", message})
         } catch (error) {
-            const message = plain(error.message || error)
-            results.push({invoiceId, resultCode: lib.reasonCode({message}) || "REFUSED", message})
+            results.push({
+                invoiceId,
+                resultCode: lib.reasonCode({message: plain(error.message || error)}) || "REFUSED",
+                message: notChanged.why("Match of bill " + invoiceId, error)
+            })
         } finally {
             ec.message.clearErrors()
             ec.message.popErrors()

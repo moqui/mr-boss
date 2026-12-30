@@ -251,7 +251,9 @@ along with this software (see the LICENSE.md file). If not, see
             let previous = previousWorkEffortId || null
             const next = previous ? null : (nextWorkEffortId || null)
             const rankIt = !!(previous || next)
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             for (const id of ids) {
+                const what = `Backlog of ${rootWorkEffortId}: move of ${id}`
                 ec.message.pushErrors()
                 let reason = null
                 try {
@@ -262,10 +264,10 @@ along with this software (see the LICENSE.md file). If not, see
                     else {
                         ec.service.sync().name('ironstone.projects.PlanningServices.place#BacklogItem').parameters({workEffortId: id, sprintWorkEffortId: sprintWorkEffortId || null,
                             previousWorkEffortId: rankIt ? previous : null, nextWorkEffortId: rankIt && !previous ? next : null, rankIt: rankIt}).requireNewTransaction(true).call()
-                        if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                        reason = notChanged.why(what)
                     }
                 } catch (err) {
-                    reason = String(err && err.message ? err.message : err)
+                    reason = notChanged.why(what, err)
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()
@@ -273,7 +275,6 @@ along with this software (see the LICENSE.md file). If not, see
                 if (reason) {
                     failedCount++
                     failures.push({workEffortId: id, reason: reason})
-                    ec.logger.warn(`Backlog of ${rootWorkEffortId}: ${id} not moved: ${reason}`)
                 } else {
                     doneCount++
                     previous = id

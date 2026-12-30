@@ -945,6 +945,7 @@ along with this software (see the LICENSE.md file). If not, see
             const byId = {}
             for (const row of rows) byId[row.timeEntryId] = row
             const reasons = []
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             const refuse = (id, reason) => { failedCount++; if (reasons.length < 5) reasons.push(id + ': ' + reason) }
             for (const id of ids) {
                 const row = byId[id]
@@ -969,9 +970,7 @@ along with this software (see the LICENSE.md file). If not, see
                     else if (action === 'delete') call('mantle.work.TimeServices.delete#TimeEntry', {timeEntryId: id})
                     doneCount++
                 } catch (err) {
-                    const reason = String(err && err.message ? err.message : err).trim()
-                    ec.logger.warn(`Time entries: ${action} of ${id} was not done: ${reason}`)
-                    refuse(id, reason)
+                    refuse(id, notChanged.why(`Time entries: ${action} of ${id}`, err))
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
             const done = {move: '${count} entries moved', workType: '${count} entries given the work type', billable: value === 'N' ? '${count} entries not billable'

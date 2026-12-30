@@ -4,6 +4,7 @@ const {one, text} = ec.resource.script("component://framework/service/org/moqui/
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const copying = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCopy.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const closing = ec.resource.script("component://mr-mantle/service/mantle/work/WorkClosing.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const MOST = 200
@@ -135,6 +136,7 @@ const ACTIONS = {edit: save, move, copy, delete: remove}
 
 // Runs the action on one item: {changed, reason (why not, or null)}. Its errors are its own and mark no other item.
 function runOne(workEffortId, action, asked) {
+    const what = `Work items bulk ${action}: ${workEffortId}`
     ec.message.pushErrors()
     try {
         const access =
@@ -147,17 +149,9 @@ function runOne(workEffortId, action, asked) {
         if ((action !== "copy" && !access.canUpdate) || (action === "delete" && !access.canDelete))
             return {reason: L("you may not change it")}
         const changed = ACTIONS[action](workEffortId, asked, access.workEffort)
-        return {
-            changed,
-            reason: ec.message.hasError()
-                ? ec.message
-                      .getErrorsString()
-                      .trim()
-                      .replace(/\s*\n\s*/g, "; ")
-                : null
-        }
+        return {changed, reason: notChanged.why(what)}
     } catch (error) {
-        return {reason: String(error?.message || error)}
+        return {reason: notChanged.why(what, error)}
     } finally {
         ec.message.clearErrors()
         ec.message.popErrors()

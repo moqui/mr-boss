@@ -925,10 +925,12 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // each copy's first version names the page it was copied from
             const noteOf = (fromPath) => ec.resource.expand('Copied from ${space}/${path}', '', {space: src.wikiSpaceId, path: fromPath}).substring(0, 255)
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             const failedUnder = []
             for (const [index, item] of pages.entries()) {
                 // a page under one that failed is not copied either
                 if (failedUnder.some((failed) => item.toPath.startsWith(failed + '/'))) { failedPaths.push(item.fromPath); continue }
+                const what = `Knowledge: copy of page ${src.wikiSpaceId}/${item.fromPath}`
                 ec.message.pushErrors()
                 let out = null
                 let why = null
@@ -937,9 +939,9 @@ along with this software (see the LICENSE.md file). If not, see
                         fromPagePath: item.fromPath, toWikiSpaceId: spaceId, toParentPath: item.toParent, toPageName: item.toName, versionNote: noteOf(item.fromPath),
                         usePublished: !!usePublished})
                             .requireNewTransaction(true).call()
-                    if (ec.message.hasError()) why = ec.message.getErrorsString()
+                    why = notChanged.why(what)
                 } catch (err) {
-                    why = err && err.message ? err.message : String(err)
+                    why = notChanged.why(what, err)
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()

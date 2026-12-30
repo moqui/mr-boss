@@ -236,19 +236,19 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             if (!ids.length) { ec.message.addError(L('Select the allocations first')); return }
             if (!['approve', 'reject'].includes(action)) { ec.message.addError(ec.resource.expand('Not an allocation action: ${action}', '', {action})); return }
             if (action === 'reject' && !String(reason || '').trim()) { ec.message.addError(L('Say why the allocations are rejected')); return }
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             const failed = []
             for (const id of ids) {
+                const what = `Allocations bulk ${action}: ${id}`
+                let why = null
                 ec.message.pushErrors()
                 try {
                     ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation')
                         .parameters({workEffortAllocationId: id, action: action, reason: reason || null}).requireNewTransaction(true).call()
-                    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    doneCount++
-                } catch (err) {
-                    failedCount++
-                    failed.push({id, why: String(err?.message || err).replace(/^Error: /, '').trim()})
-                    ec.logger.warn(`Allocations bulk ${action}: ${id} failed: ${err && err.message ? err.message : err}`)
-                } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                    why = notChanged.why(what)
+                } catch (err) { why = notChanged.why(what, err) }
+                finally { ec.message.clearErrors(); ec.message.popErrors() }
+                if (why) { failedCount++; failed.push({id, why}) } else doneCount++
             }
             // whose they are, from the rows the user sees, read once a project
             const whose = new Map(), read = new Set()

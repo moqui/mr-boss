@@ -83,23 +83,27 @@ along with this software (see the LICENSE.md file). If not, see
                 const decided = new Set()
                 // asked once for them all, not told for each (each asks too)
                 if (inputIds.length) UserSecurityChecks.assertRecentAuth()
+                const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
                 for (const inputId of inputIds) {
                     const input = ec.entity.find('mantle.humanres.payroll.PayrollInput').condition('payrollInputId', inputId).disableAuthz().one()
                     const leadId = input?.seriesInputId || inputId
                     if (decided.has(leadId)) continue
                     decided.add(leadId)
+                    const what = `Pay adjustment ${leadId}: approve`
+                    let why = null
                     ec.message.pushErrors()
                     try {
                         ec.service.sync().name('mantle.humanres.PayrollInputServices.decide#Adjustment')
                             .parameters({payrollInputId: leadId, decision: 'approve'}).requireNewTransaction(true).call()
-                        if (ec.message.hasError()) refused.push(ec.message.getErrorsString())
-                        else approved++
+                        why = notChanged.why(what)
                     } catch (error) {
-                        refused.push(String(error.message || error))
+                        why = notChanged.why(what, error)
                     } finally {
                         ec.message.clearErrors()
                         ec.message.popErrors()
                     }
+                    if (why) refused.push(why)
+                    else approved++
                 }
                 const template = refused.length
                     ? (approved === 1 ? '${count} adjustment approved; not approved: ${names}' : '${count} adjustments approved; not approved: ${names}')

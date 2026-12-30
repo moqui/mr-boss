@@ -14,6 +14,7 @@ const purchasing = ec.resource.script("component://mr-boss/service/ironstone/pur
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const orderLabel = (statusId, context) => statusLabels.statusLabel(statusId, "purchaseOrder", context)
 const itemKinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderItemKinds.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, rows, denied} = lib
 
 const ORDER = "mantle.order.OrderHeader",
@@ -762,7 +763,11 @@ function bulk(p) {
             const message = String(error.message || error)
                 .split("\n")[0]
                 .replace(/^Error: /, "")
-            results.push({orderId, resultCode: lib.reasonCode({message}) || "REFUSED", message})
+            results.push({
+                orderId,
+                resultCode: lib.reasonCode({message}) || "REFUSED",
+                message: notChanged.why("Purchase order " + orderId + ": " + action, error)
+            })
         } finally {
             ec.message.clearErrors()
             ec.message.popErrors()

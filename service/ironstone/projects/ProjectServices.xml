@@ -309,7 +309,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (!['manager', 'hold', 'close'].includes(action)) { ec.message.addError(ec.resource.expand('${action} is not a bulk change', '', {action})); return }
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more projects first')); return }
             if (action === 'manager' && !value) { ec.message.addError(ec.l10n.localize('Choose the manager')); return }
+            const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
             for (const id of ids) {
+                const what = `Projects bulk ${action}: ${id}`
                 ec.message.pushErrors()
                 let reason = null
                 try {
@@ -325,9 +327,9 @@ along with this software (see the LICENSE.md file). If not, see
                             if (ec.message.hasError()) break
                         }
                     }
-                    if (!reason && ec.message.hasError()) reason = ec.message.getErrorsString()
+                    if (!reason) reason = notChanged.why(what)
                 } catch (err) {
-                    reason = String(err && err.message ? err.message : err)
+                    reason = notChanged.why(what, err)
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()
@@ -335,7 +337,6 @@ along with this software (see the LICENSE.md file). If not, see
                 if (reason) {
                     failedCount++
                     failures.push(id + ' ' + reason)
-                    ec.logger.warn(`Projects bulk ${action}: ${id} skipped: ${reason}`)
                 } else doneCount++
             }
             message = ec.resource.expand('${count} projects changed', '', {count: doneCount}) + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '',
