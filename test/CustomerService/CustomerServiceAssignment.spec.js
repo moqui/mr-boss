@@ -164,7 +164,29 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
                 title: "Mine now"
             })
         )
-        return {saved, block, facts, badAction, otherGroup, notOwner}
+        // Remove in an action's row posts the row's text as well: the answer, for the page drawn in place, does not name it, or it
+        // would be what the replies are searched for
+        const action = system(() =>
+            Array.from(
+                ec.entity
+                    .find("mantle.request.support.SavedReplyAction")
+                    .condition("emailTextBlockId", saved.emailTextBlockId)
+                    .list()
+            )
+        )[0]
+        const removed = asUser(users.manager, () =>
+            lib.page(
+                "Settings/SavedReplies/saveAction",
+                {
+                    emailTextBlockId: saved.emailTextBlockId,
+                    savedReplyActionId: action.savedReplyActionId,
+                    actionAction: "remove",
+                    text: "Add the tag VIP"
+                },
+                "tui"
+            )
+        )
+        return {saved, block, facts, badAction, otherGroup, notOwner, removed}
     },
     then(r) {
         r.block.ownerUserId == "BOSS_CS_MANAGER"
@@ -173,6 +195,9 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
         r.badAction.includes("TAG_UNKNOWN")
         r.otherGroup.includes("GROUP_UNAVAILABLE")
         r.notOwner.includes("REPLY_UNAVAILABLE")
+        r.removed.errors == []
+        JSON.parse(r.removed.output).screenParameters.emailTextBlockId == r.saved.emailTextBlockId
+        JSON.parse(r.removed.output).screenParameters.text === undefined
     }
 })
 

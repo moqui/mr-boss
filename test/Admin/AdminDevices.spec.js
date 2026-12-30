@@ -154,12 +154,20 @@ feature("the code makes one browser the device, which opens nothing outside its 
         out.account = request("apps/Commons/Notifications", {}, "get", cookie)
         out.editor = request("apps/Insights/Playlists/createPlaylist", {playlistId: "SpecDevicePlaylist"}, "post", cookie)
         out.seen = deviceNamed("Spec plant wall")
-        asUser(users.access, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceCredentialId}, "html"))
+        // a link in a row posts the row's group and state as well: the answer, for the page drawn in place, names none of them, or the
+        // list would be limited to that device's
+        out.answer = asUser(users.access, () =>
+            page(
+                "Security/Devices/revokeDevice",
+                {deviceId: device.deviceCredentialId, routeGroupId: device.routeGroupId, state: "active"},
+                "tui"
+            )
+        )
         out.revoked = deviceNamed("Spec plant wall")
         out.next = request("apps/Insights/WallDisplay/data", {}, "get", cookie)
         return out
     },
-    then({redeemed, data, admin, insightsHome, account, editor, seen, revoked, next}) {
+    then({redeemed, data, admin, insightsHome, account, editor, seen, answer, revoked, next}) {
         String(redeemed.setCookie).includes("HttpOnly") && cookie.startsWith(device.deviceCredentialId + ".")
         // its route group's transition is not refused it; everything else is, whatever its account may read
         // (admitted, and then decided as the display account, which holds the reader bundle alone and not the launcher's)
@@ -168,6 +176,8 @@ feature("the code makes one browser the device, which opens nothing outside its 
         seen.redeemedDate != null && seen.lastSeenDate != null
         revoked.revokedDate != null && revoked.revokedByUserId != null
         next.errors.includes("registration was revoked")
+        answer.errors.length == 0 && answer.output.includes("Device revoked")
+        !/deviceId|routeGroupId|state/.test(Object.keys(JSON.parse(answer.output).screenParameters).join())
     }
 })
 

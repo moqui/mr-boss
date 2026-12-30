@@ -143,6 +143,7 @@ feature("a mover moves part of an asset, and a retry of the same operation moves
         const scanned = asUser("warehouse.move", () =>
             answered("Transfers/Move/selectScan", {facilityId: "ZIRET_WH", scanCode: "01020102", scanCode_type: "location"})
         )
+        const elsewhere = asUser("warehouse.move", () => answered("Transfers/Move/selectFacility", {facilityId: "ZIRET_WH"}))
         const reader = asUser("warehouse.read", () =>
             post("Transfers/Move/moveStock", Object.assign({}, parameters, {operationKey: key()}))
         )
@@ -150,17 +151,21 @@ feature("a mover moves part of an asset, and a retry of the same operation moves
             first,
             retry,
             scanned,
+            elsewhere,
             reader,
             moved: stockAt("01020102"),
             left: one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P5_A"})
         }
     },
-    then({first, retry, scanned, reader, moved, left}) {
+    then({first, retry, scanned, elsewhere, reader, moved, left}) {
         first == ""
         // the asset moved is not chosen any more, nor is what was scanned before a location
         retry.assetId === ""
         scanned.locationSeqId == "01020102"
         ;["assetId", "containerId", "productId"].every(name => scanned[name] === "")
+        // nor what was chosen in another facility once one is picked
+        elsewhere.facilityId == "ZIRET_WH"
+        ;["assetId", "locationSeqId", "containerId", "productId"].every(name => elsewhere[name] === "")
         reader.includes("PERMISSION_DENIED")
         sum(moved) == 4
         n(left.quantityOnHandTotal) == 6

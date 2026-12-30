@@ -119,6 +119,33 @@ feature("the Retail operator signs a Retail user out, and is refused the shared 
     }
 })
 
+feature("a staff account refused for its username says so and leaves the Users list's organization filter alone", {
+    when() {
+        const username = system(() => ec.entity.find("moqui.security.UserAccount").condition("userId", ids.retailUserId).one()).username
+        const answer = asUser(users.identity, () =>
+            page(
+                "Users/Users/createStaffAccount",
+                {
+                    firstName: "Spec",
+                    lastName: "Refused",
+                    emailAddress: "adm.users.refused@example.test",
+                    username,
+                    staffOrganizationPartyId: ids.organizationId,
+                    relationshipTypeEnumId: "PrtEmployee",
+                    bundleGroupIdList: "BOSS_USERS"
+                },
+                "tui"
+            )
+        )
+        return {answer, shown: JSON.parse(answer.output)}
+    },
+    then({answer, shown}) {
+        answer.errors.length == 0
+        answer.output.includes("is already in use")
+        !("organizationPartyId" in (shown.screenParameters || {}))
+    }
+})
+
 feature("Login as is on the account's audit log, and answers with an address the browser loads, so the page is the other user's", {
     when() {
         login("john.doe")

@@ -194,7 +194,21 @@ feature(
                 () => refusalOrResult(task + "ship#OutgoingShipment", {operationKey: "c16-spec-ship-again", shipmentId}),
                 false
             )
-            return {shipper, shipperService, other, before, manager, unshipped, again, after: statusOf()}
+            // a package's delivery recorded in PackageTracking's list, drawn in place: its shipment is not named for the page's
+            // address, or the list would show only that shipment from then on
+            const delivery = asUser("warehouse.ship", () =>
+                lib.page(
+                    "Shipping/PackageTracking/recordDelivery",
+                    {
+                        shipmentId,
+                        shipmentPackageSeqId: "01",
+                        recipientName: "Front desk",
+                        operationKey: "c16-spec-delivery"
+                    },
+                    "tui"
+                )
+            )
+            return {shipper, shipperService, other, before, manager, unshipped, again, delivery, after: statusOf()}
         },
         then(r) {
             r.shipper.includes("PERMISSION_DENIED")
@@ -205,6 +219,9 @@ feature(
             r.unshipped == "ShipPacked"
             r.again.error == ""
             r.after == "ShipShipped"
+            r.delivery.errors == []
+            r.delivery.output.includes("Delivery recorded")
+            JSON.parse(r.delivery.output).screenParameters.shipmentId === undefined
         }
     }
 )

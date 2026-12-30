@@ -33,7 +33,11 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{plantId:plantId}"
                     out-map="context"/>
         </actions>
-        <default-response url="."/>
+        <!-- another plant: what was looked up in the one before is over -->
+        <default-response url=".">
+            <parameter name="lookupType" from="null"/>
+            <parameter name="lookupId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <widgets>

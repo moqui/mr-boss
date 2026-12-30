@@ -81,6 +81,11 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; !revoked.applied"><script>ec.message.addMessage(revoked.reason, 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; revoked.applied">
                 <message type="success">Device revoked: its next request is refused</message></if>
+            <!-- a link in a row posts the row's device, group, place and state too: they are not what the page is limited to -->
+            <set field="deviceId" from="null"/>
+            <set field="routeGroupId" from="null"/>
+            <set field="facilityId" from="null"/>
+            <set field="state" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

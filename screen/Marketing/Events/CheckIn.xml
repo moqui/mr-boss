@@ -70,7 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
                     : ec.l10n.localize('checked in') + (decision.ticketText ? ' · ' + decision.ticketText : '')), checked.repeated ? 'warning' : 'success')
             }
         ]]></script></actions>
-        <default-response url="."><parameter name="eventRegistrationOfferId"/></default-response>
+        <!-- the search is over: the page is ready for the next person -->
+        <default-response url="."><parameter name="eventRegistrationOfferId"/><parameter name="term" from="null"/></default-response>
     </transition>
 
     <actions>

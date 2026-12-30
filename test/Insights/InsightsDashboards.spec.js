@@ -198,8 +198,11 @@ feature("the mounted editor saves a copy and a version and returns under Insight
             definitionId: "boss-commerce-checkout-failures",
             copyId: copyId + "_A"
         })
+        // a copy with no new ID, as the form is sent when it is left empty: the reason and the editor again, not a server error
+        const unnamed = post(users.author, "DashboardEditor/copy", {definitionId: boardId, copyId: "", copyTitle: "No ID"})
         const stored = system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", copyId).one())
         return {
+            unnamed,
             copied,
             saved,
             regrouped,
@@ -210,7 +213,9 @@ feature("the mounted editor saves a copy and a version and returns under Insight
             group: stored?.userGroupId
         }
     },
-    then({copied, saved, regrouped, search, alert, owner, version, group}) {
+    then({unnamed, copied, saved, regrouped, search, alert, owner, version, group}) {
+        unnamed.status != 500
+        unnamed.errors.includes("cannot be empty")
         copied.errors == ""
         copied.location.includes("/Insights/DashboardEditor?definitionId=" + copyId)
         saved.errors == ""

@@ -872,7 +872,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
 
-                <container-box>
+                <container-box id="CampaignActivityBox">
                     <box-header title="Activity"/>
                     <box-body>
                         <section name="NativeNotes" condition="noteList.length">
@@ -892,7 +892,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <chatter id="CampaignChatter" record-entity="mantle.marketing.campaign.MarketingCampaign" record-id="${marketingCampaignId}"/>
                     </box-body>
                 </container-box>
-                <container-box>
+                <container-box id="CampaignFilesBox">
                     <box-header title="Files"/>
                     <box-body>
                         <record-files id="CampaignFiles" record-entity="mantle.marketing.campaign.MarketingCampaign" record-id="${marketingCampaignId}"/>

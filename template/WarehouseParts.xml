@@ -33,7 +33,35 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{facilityId:facilityId}"
                     out-map="context"/>
         </actions>
-        <default-response url="."/>
+        <!-- another place: what the pages have of the one before (a scan, a choice, a look-up, a rule tried) goes from the address,
+            as a page drawn in place keeps what is not named -->
+        <default-response url=".">
+            <parameter name="assetId" from="null"/>
+            <parameter name="productId" from="null"/>
+            <parameter name="locationSeqId" from="null"/>
+            <parameter name="containerId" from="null"/>
+            <parameter name="workEffortId" from="null"/>
+            <parameter name="targetProductId" from="null"/>
+            <parameter name="quantity" from="null"/>
+            <parameter name="locationScope" from="null"/>
+            <parameter name="lotId" from="null"/>
+            <parameter name="lotScope" from="null"/>
+            <parameter name="statusId" from="null"/>
+            <parameter name="mode" from="null"/>
+            <parameter name="physicalInventoryDate" from="null"/>
+            <parameter name="varianceReasonEnumId" from="null"/>
+            <parameter name="comments" from="null"/>
+            <parameter name="originalMovement" from="null"/>
+            <parameter name="scanText" from="null"/>
+            <parameter name="lookupType" from="null"/>
+            <parameter name="lookupId" from="null"/>
+            <parameter name="lookupFacilityId" from="null"/>
+            <parameter name="testProductId" from="null"/>
+            <parameter name="testQuantity" from="null"/>
+            <parameter name="testFromLocationSeqId" from="null"/>
+            <parameter name="testAsOfDate" from="null"/>
+            <parameter name="pageIndex" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <widgets>
