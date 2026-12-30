@@ -59,11 +59,12 @@ along with this software (see the LICENSE.md file). If not, see
             // a Date: a time-only pattern (h:mm a) on a time stamp or its millis text answers the millis
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             const L = (text) => ec.l10n.localize(text)
-            dayLabel = fmt(nowMillis, 'EEEE, MMM d')
+            // what is shown has the pattern of the user's language, a text of its own in the language packs
+            dayLabel = fmt(nowMillis, L('EEEE, MMM d'))
             const today = fmt(nowMillis, 'yyyy-MM-dd')
-            const timeOf = (millis) => fmt(millis, 'h:mm a')
+            const timeOf = (millis) => fmt(millis, L('h:mm a'))
             // a day of the last week by its name, an older one by its date
-            const dayOf = (millis) => nowMillis - millis < 6 * 86400000 ? fmt(millis, 'EEE') : fmt(millis, 'MMM d')
+            const dayOf = (millis) => nowMillis - millis < 6 * 86400000 ? fmt(millis, L('EEE')) : fmt(millis, L('MMM d'))
             const icons = {task: 'sym_o_task_alt', call: 'sym_o_call', email: 'sym_o_mail', todo: 'sym_o_checklist', meeting: 'sym_o_groups',
                 event: 'sym_o_event', request: 'sym_o_support', approval: 'sym_o_how_to_reg', timer: 'sym_o_timer', timesheet: 'sym_o_schedule_send',
                 review: 'sym_o_rate_review', triage: 'sym_o_inbox'}

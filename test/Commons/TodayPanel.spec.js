@@ -79,6 +79,31 @@ feature("the Today view has the demo items in their groups, the Requests source 
     },
 })
 
+feature("the times and days of Today are written as the person's language has them", {
+    when() {
+        const before = ec.user.locale
+        const said = () => {
+            const { dayLabel, groups } = view()
+            const items = groups.flatMap((group) => group.items)
+            return [dayLabel].concat(["BOSS_DEMO_TODAY_CALL", "BOSS_DEMO_TODAY_MEETING", "BOSS_DEMO_TODAY_OVERDUE"].map((id) => items.find((item) => item.workEffortId === id)?.timeText))
+        }
+        for (const [original, localized] of [["h:mm a", "HH:mm"], ["EEE", "d.M."], ["MMM d", "d.M."], ["EEEE, MMM d", "d.M.yyyy"]])
+            sys(() => call("store#moqui.basic.LocalizedMessage", { original, locale: "de_DE", localized }))
+        const english = said()
+        ec.user.setLocale("de_DE")
+        try { return { english, german: said() } } finally { ec.user.setLocale(before) }
+    },
+    then({ english, german }) {
+        assert.match(english[0], /^[A-Z][a-z]+day, [A-Z][a-z]{2} \d+$/)
+        assert.match(english[1], /\d:\d\d [AP]M$/)
+        assert.match(english[2], /^\d+:\d\d [AP]M – \d+:\d\d [AP]M$/)
+        assert.match(german[0], /^\d+\.\d+\.\d{4}$/)
+        assert.match(german[1], / \d\d:\d\d$/)
+        assert.match(german[2], /^\d\d:\d\d – \d\d:\d\d$/)
+        assert.match(german[3], / \d+\.\d+\.$/)
+    },
+})
+
 // Home shows the first eight: the rest are counted, and their links are not looked for
 feature("an item limit answers the first items of the day, and the counts of all", {
     when() {
