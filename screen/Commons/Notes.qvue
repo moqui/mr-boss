@@ -19,23 +19,25 @@ along with this software (see the LICENSE.md file). If not, see
     the menu (Save a named version, Move to a space or in HOME Share with the household, Copy link, Delete), its tags, the markdown text area with its preview,
     the tasks, events and requests it is linked to, and its files when it has any (the pictures of a captured page), which open
     here or in the apps that take them. A note moved to a space becomes a page there with its history. Notes have
-    no review and no publish (design §10). Keys: n new note, / search, Ctrl+S save now. -->
+    no review and no publish (design §10). An account from outside has only the notes it wrote before, to read and to delete. Keys: n new note, / search, Ctrl+S save now. -->
 <template><div class="boss-notes">
     <m-screen-context record-entity="moqui.resource.wiki.WikiPage" :record-id="note ? note.wikiPageId : ''" :title="note ? note.title : t('Notes')"></m-screen-context>
 
     <div class="row no-wrap items-start">
         <!-- ===== the list ===== -->
         <div v-if="wide || !selectedId" :class="wide ? 'col-auto q-pr-md' : 'col-12'"
-                :style="wide ? {width: '320px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - 66px)', overflowY: 'auto'} : {}">
+                :style="wide ? {width: '320px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - var(--m-foot, 0px) - 66px)', overflowY: 'auto'} : {}">
             <div class="row items-center no-wrap q-mb-sm">
                 <div class="col text-h6">{{t('Notes')}}</div>
-                <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('New note')" :loading="creating" @click="newNote">
+                <q-btn v-if="canCreate" unelevated no-caps color="primary" icon="sym_o_add" :label="t('New note')" :loading="creating" @click="newNote">
                     <q-tooltip>{{t('New note')}} (n)</q-tooltip></q-btn>
                 <!-- hemp: mr-boss:outline/Notes#eimnt -->
-                <q-btn v-if="canImport" id="boss-notes-fromfile" flat dense round icon="sym_o_upload_file" class="q-ml-xs" :aria-label="t('New note from a file')" @click="importNote">
+                <q-btn v-if="canCreate && canImport" id="boss-notes-fromfile" flat dense round icon="sym_o_upload_file" class="q-ml-xs" :aria-label="t('New note from a file')" @click="importNote">
                     <q-tooltip>{{t('New note from a file')}}</q-tooltip></q-btn>
             </div>
-            <m-text-line id="boss-notes-search" name="notesSearch" v-model="searchText" :label="t('Search notes')"></m-text-line>
+            <div v-if="!canCreate" id="boss-notes-closed" class="text-body2 m-muted q-mb-sm">{{t('Your account keeps no new notes on this server.')}}
+                {{notes.length || searchText || tag ? t('Those you have stay, to read and to delete.') : ''}}</div>
+            <m-text-line v-if="canCreate || totalCount" id="boss-notes-search" name="notesSearch" v-model="searchText" :label="t('Search notes')"></m-text-line>
             <div v-if="tags.length" class="row q-gutter-xs q-mt-xs">
                 <q-chip dense square clickable :class="!tag ? 'm-tonal text-primary' : ''" @click="setTag(null)">{{t('All')}} · {{totalCount}}</q-chip>
                 <q-chip v-for="item in tags" :key="item.name" dense square clickable :class="tag === item.name ? 'm-tonal text-primary' : ''"
@@ -53,13 +55,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <span v-for="name in item.tags" :key="name" class="q-ml-sm text-primary ellipsis">#{{name}}</span>
                         </q-item-label>
                     </q-item-section>
-                    <q-item-section side top>
+                    <q-item-section v-if="canCreate" side top>
                         <q-btn flat dense round size="sm" :icon="item.pinned ? 'push_pin' : 'sym_o_keep'" :color="item.pinned ? 'primary' : undefined"
                                 :aria-label="item.pinned ? t('Unpin') : t('Pin')" @click.stop="togglePin(item)"><q-tooltip>{{item.pinned ? t('Unpin') : t('Pin to the top')}}</q-tooltip></q-btn>
                     </q-item-section>
                 </q-item>
             </q-list>
-            <div v-if="ready && !notes.length" class="text-center q-pa-lg">
+            <div v-if="ready && !notes.length && (canCreate || searchText || tag)" class="text-center q-pa-lg">
                 <q-icon name="sym_o_sticky_note_2" size="40px" class="m-muted"></q-icon>
                 <div class="text-body2 m-muted q-mt-sm">{{searchText || tag ? t('No notes match') : t('No notes yet. New note starts one.')}}</div>
                 <q-btn v-if="searchText || tag" flat dense no-caps color="primary" :label="t('Clear filters')" @click="clearFilters"></q-btn>
@@ -68,9 +70,9 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- ===== the note ===== -->
         <div v-if="wide || selectedId" class="col" style="min-width:0">
-            <div v-if="!selectedId" class="text-center q-pa-xl m-muted">
+            <div v-if="!selectedId && (canCreate || totalCount)" class="text-center q-pa-xl m-muted">
                 <q-icon name="sym_o_edit_note" size="48px"></q-icon>
-                <div class="text-body1 q-mt-sm">{{t('Choose a note, or start a new one')}}</div>
+                <div class="text-body1 q-mt-sm">{{canCreate ? t('Choose a note, or start a new one') : t('Choose a note')}}</div>
             </div>
             <div v-else-if="loadingNote && !note" class="q-pa-md">
                 <q-skeleton type="text" width="40%" class="text-h5"></q-skeleton>
@@ -90,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <div class="text-caption m-muted">{{stateText}}</div>
                     </div>
                     <div class="row items-center no-wrap q-gutter-x-xs col-auto">
-                        <q-btn flat dense round :icon="note.pinned ? 'push_pin' : 'sym_o_keep'" :color="note.pinned ? 'primary' : undefined"
+                        <q-btn v-if="note.canUpdate" flat dense round :icon="note.pinned ? 'push_pin' : 'sym_o_keep'" :color="note.pinned ? 'primary' : undefined"
                                 :aria-label="note.pinned ? t('Unpin') : t('Pin')" @click="togglePin(note)">
                             <q-tooltip>{{note.pinned ? t('Unpin') : t('Pin to the top')}}</q-tooltip></q-btn>
                         <q-btn v-if="!phone" unelevated dense no-caps class="m-btn-tonal q-px-sm" icon="sym_o_history" :label="t('History')" @click="openHistory"></q-btn>
@@ -98,13 +100,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-menu auto-close>
                                 <q-list dense style="min-width:220px">
                                     <q-item v-if="canAskAssist && !dirty" clickable @click="askNote"><q-item-section avatar><q-icon name="sym_o_auto_awesome"></q-icon></q-item-section><q-item-section>{{isBoard ? t('Ask Assist') : t('Ask Assist about the saved note')}}</q-item-section></q-item>
-                                    <q-item clickable @click="openNamed"><q-item-section avatar><q-icon name="sym_o_bookmark_add"></q-icon></q-item-section><q-item-section>{{t('Save a named version')}}</q-item-section></q-item>
+                                    <q-item v-if="note.canUpdate" clickable @click="openNamed"><q-item-section avatar><q-icon name="sym_o_bookmark_add"></q-icon></q-item-section><q-item-section>{{t('Save a named version')}}</q-item-section></q-item>
                                     <q-item v-if="phone" clickable @click="openHistory"><q-item-section avatar><q-icon name="sym_o_history"></q-icon></q-item-section><q-item-section>{{t('History')}}</q-item-section></q-item>
-                                    <q-item v-if="!shares" clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to a space')}}</q-item-section></q-item>
-                                    <q-item v-else-if="shareSpaceId" clickable @click="openShare"><q-item-section avatar><q-icon name="sym_o_home"></q-icon></q-item-section><q-item-section>{{t('Share with the household')}}</q-item-section></q-item>
+                                    <q-item v-if="!shares && note.canUpdate" clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to a space')}}</q-item-section></q-item>
+                                    <q-item v-if="shares && shareSpaceId" clickable @click="openShare"><q-item-section avatar><q-icon name="sym_o_home"></q-icon></q-item-section><q-item-section>{{t('Share with the household')}}</q-item-section></q-item>
                                     <q-item clickable @click="copyLink"><q-item-section avatar><q-icon name="sym_o_link"></q-icon></q-item-section><q-item-section>{{t('Copy link')}}</q-item-section></q-item>
-                                    <q-separator></q-separator>
-                                    <q-item clickable class="text-negative" @click="confirmDelete"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete')}}</q-item-section></q-item>
+                                    <q-separator v-if="note.canDelete"></q-separator>
+                                    <q-item v-if="note.canDelete" clickable class="text-negative" @click="confirmDelete"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete')}}</q-item-section></q-item>
                                 </q-list>
                             </q-menu>
                         </q-btn>
@@ -113,8 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the tags -->
                 <div class="row items-center q-gutter-xs q-mb-sm">
-                    <q-chip v-for="name in note.tags" :key="name" dense square removable icon="sym_o_label" class="m-tonal text-primary" @remove="removeTag(name)">{{name}}</q-chip>
-                    <div style="width:180px"><m-text-line id="boss-notes-tag" name="newTag" v-model="newTag" :label="t('Add a tag')" @keyup.enter="addTag"></m-text-line></div>
+                    <q-chip v-for="name in note.tags" :key="name" dense square :removable="note.canUpdate" icon="sym_o_label" class="m-tonal text-primary" @remove="removeTag(name)">{{name}}</q-chip>
+                    <div v-if="note.canUpdate" style="width:180px"><m-text-line id="boss-notes-tag" name="newTag" v-model="newTag" :label="t('Add a tag')" @keyup.enter="addTag"></m-text-line></div>
                 </div>
 
                 <q-banner v-if="conflict" dense rounded class="q-mb-sm" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
@@ -136,17 +138,17 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- the note's co-edited document (each device and tab live; saved as a version when left a while), else the markdown text -->
                 <m-coedit v-else-if="useCoedit" id="boss-notes-editor" :key="'coedit-' + note.wikiPageId" :doc-key="'WikiPage:' + note.wikiPageId" rows="18"
                         :placeholder="t('Write the note')" :image-source="imageSource" @fallback="coeditFallback" @saved="coeditSaved"></m-coedit>
-                <m-text-area v-else id="boss-notes-editor" name="pageText" v-model="text" editor-type="md" rows="18" :label="t('Note (Markdown)')"></m-text-area>
+                <m-text-area v-else id="boss-notes-editor" name="pageText" v-model="text" editor-type="md" rows="18" :readonly="!note.canUpdate" :label="t('Note (Markdown)')"></m-text-area>
 
                 <!-- the records it is linked to -->
                 <div class="q-mt-md">
                     <div class="text-caption text-weight-medium m-muted">{{shares ? t('Linked tasks') : t('Linked tasks and requests')}}</div>
                     <div class="row items-center q-gutter-xs q-mt-xs">
-                        <q-chip v-for="record in note.records" :key="record.recordEntityName + record.recordId" dense square removable :icon="record.icon || 'sym_o_description'"
+                        <q-chip v-for="record in note.records" :key="record.recordEntityName + record.recordId" dense square :removable="note.canUpdate" :icon="record.icon || 'sym_o_description'"
                                 clickable @click="record.url && go(record.url)" @remove="unlinkRecord(record)">{{record.typeLabel}} · {{record.title}}</q-chip>
                         <span v-if="!note.records.length" class="text-body2 m-muted">{{t('None yet')}}</span>
                     </div>
-                    <div class="q-mt-xs" style="max-width:420px">
+                    <div v-if="note.canUpdate" class="q-mt-xs" style="max-width:420px">
                         <m-drop-down id="boss-notes-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
                                 :options-url="url('searchRecords')" options-method="get" :label="shares ? t('Link a task or event') : t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                     </div>
@@ -272,7 +274,7 @@ module.exports = {
     name: 'BossNotes',
     data() {
         return {
-            ready: false, notes: [], tags: [], totalCount: 0, tag: null, searchText: '', loadingList: false, listSeq: 0, creating: false,
+            ready: false, canCreate: true, notes: [], tags: [], totalCount: 0, tag: null, searchText: '', loadingList: false, listSeq: 0, creating: false,
             note: null, loadingNote: false, notFound: false, noteSeq: 0, text: '', savedText: '', baseText: null, baseVersion: null, saving: false, savePending: null, saveFailed: false,
             savedAt: '', conflict: null, newTag: '', linkRecordValue: null, coeditOff: false,
             named: { open: false, note: '' },
@@ -366,6 +368,7 @@ module.exports = {
             return moqui.request(this.url('notes'), { params: { text: this.searchText || '', tag: this.tag || '' } }).then((result) => {
                 if (seq !== this.listSeq) return;
                 const json = result.json || {};
+                this.canCreate = json.canCreate !== false;
                 this.notes = json.noteList || [];
                 this.tags = json.tagList || [];
                 this.totalCount = json.totalCount || 0;
@@ -378,7 +381,7 @@ module.exports = {
             }, (err) => { if (seq === this.listSeq) { this.loadingList = false; this.ready = true; } moqui.handleAjaxError(err); });
         },
         newNote() {
-            if (this.creating) return true;
+            if (this.creating || !this.canCreate) return true;
             this.creating = true;
             this.flush().then(() => this.post('createNote', {})).then((json) => {
                 this.creating = false;

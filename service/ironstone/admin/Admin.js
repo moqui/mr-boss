@@ -719,10 +719,31 @@ function staffAccounts() {
 }
 
 // ===== choices =====
+// The groups that make their members' accounts ones from outside everywhere (EXTERNAL_USER; the village's visitors of mr-three):
+// for a customer's account, on the group's own page, and never proposed for one of staff. Mantle has the rule of whose an account is.
+const customerAccounts = () => ec.resource.script("component://mr-mantle/service/mantle/party/CustomerAccounts.js")
+// those of a later day too, as the rule on the membership has it
+const outsideGroups = () => {
+    const {outsideGroupIds, isOpen} = customerAccounts()
+    return outsideGroupIds(isOpen)
+}
+// The customers' accounts whose name, username or address matches the term, for a group of outsideGroups. Such an account is in an
+// instance administrator's scope alone (Mantle's identity scope), and a term is needed, as there may be many. One whose address is
+// not verified says so: once it is in a group it can verify none.
+function outsideOptions(userScope, term) {
+    if (!userScope.grants.systemAdmin || !term) return []
+    return customerAccounts()
+        .choices(term, choiceLimit)
+        .map(({userId, username, userFullName, isVerified}) => ({
+            value: userId,
+            label: `${userFullName || username} (${username})` + (isVerified ? "" : " · " + ec.l10n.localize("address not verified"))
+        }))
+}
 // The staff identities in Mantle's identity scope whose name or username matches the term, for GroupMembers' member search
-// (P3).
-function memberOptions(userScope, term, selected) {
+// (P3); for a group for people from outside, those of customers.
+function memberOptions(userScope, term, selected, p) {
     if (!userScope.capabilities.accessView) return []
+    if (p?.userGroupId && outsideGroups().has(p.userGroupId)) return outsideOptions(userScope, term)
     let accounts = staffAccounts().selectField("userId").selectField("userFullName").selectField("username").distinct(true)
     if (term) {
         const factory = ec.entity.conditionFactory
@@ -754,10 +775,11 @@ const choiceSources = {
     // P3: the users an access administrator may add to a group
     members: memberOptions,
     // P4: the registered bundles the user may propose for a new staff account (NewStaffAccount), each checked by the framework's
-    // delegation rules for the user (AccessServices.check#GrantProposal), BOSS_USERS first
+    // delegation rules for the user (AccessServices.check#GrantProposal), BOSS_USERS first; none for people from outside
     bundles: (userScope, term, selected) => {
         if (!userScope.capabilities.identityManage && !userScope.capabilities.accessManage) return []
-        const registry = rows("moqui.security.CapabilityBundle").filter(row => row.disabled !== "Y")
+        const outside = outsideGroups()
+        const registry = rows("moqui.security.CapabilityBundle").filter(row => row.disabled !== "Y" && !outside.has(row.userGroupId))
         if (!registry.length) return []
         const checked = ec.service
             .sync()

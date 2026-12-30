@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageView').parameters({wikiPageId: bound.wikiPageId,
                 versionName: versionName || null}).call()
             if (ec.message.hasError() || !out.page) { ec.web.sendJsonResponse({}); return }
-            const page = Object.assign({}, out.page, {canUpdate: false, title: out.page.title || bound.title})
+            const page = Object.assign({}, out.page, {canUpdate: false, canDelete: false, title: out.page.title || bound.title})
             ec.web.sendJsonResponse({page: page, failedParts: out.failedParts})
         ]]></script></actions>
         <default-response type="none"/>

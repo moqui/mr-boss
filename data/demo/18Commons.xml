@@ -13,6 +13,10 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <entity-facade-xml type="demo">
+    <!-- Joe and Bob Developer work here, which has to be stored before the files demo (20FilesKnowledgeAndMail.xml): an account in no group is
+        one from outside, and has no drive -->
+    <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0469" userGroupId="BOSS_USERS" userId="ORG_ZIZI_JD" fromDate="2026-10-01 00:00:00"/>
+    <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0468" userGroupId="BOSS_USERS" userId="ORG_ZIZI_BD" fromDate="2026-10-01 00:00:00"/>
     <!-- M0: one record of john.doe (EX_JOHN_DOE) for each screen moved from the first SimpleScreens port that opens on a
         record, so the screens have content and test/AppStructure.spec.js renders them with a real id. A time here loads as
         UTC: the request's date, the event's start and the message's date are set again at their time of day in john.doe's

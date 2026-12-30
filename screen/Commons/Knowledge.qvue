@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ===== the side pane: a column from 1024 px, a drawer over the page below ===== -->
         <div v-if="!wide && sideOpen && !inCommerce" class="fixed-full bg-black" style="opacity:.35;z-index:3000" @click="sideOpen = false"></div>
         <div v-if="(wide || sideOpen) && !inCommerce" :class="wide ? 'col-auto q-pr-md' : 'fixed-left q-pa-md shadow-8 scroll ' + (dark ? 'bg-dark' : 'bg-white')"
-                :style="wide ? {width: '280px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - 66px)', overflowY: 'auto'} : {width: 'min(320px, 86vw)', zIndex: 3001}">
+                :style="wide ? {width: '280px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - var(--m-foot, 0px) - 66px)', overflowY: 'auto'} : {width: 'min(320px, 86vw)', zIndex: 3001}">
             <div class="row items-center no-wrap q-mb-sm">
                 <div v-if="inProject" class="col" style="min-width:0">
                     <div class="text-subtitle2 ellipsis">{{project && project.spaceName ? project.spaceName : t('Documentation')}}</div>
@@ -300,8 +300,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item clickable @click="copyLink"><q-item-section avatar><q-icon name="sym_o_link"></q-icon></q-item-section><q-item-section>{{t('Copy link')}}</q-item-section></q-item>
                                         <q-item v-if="!inCommerce && page.wikiPageId && !page.isNotes" clickable @click="toggleWatch"><q-item-section avatar><q-icon :name="page.following ? 'sym_o_visibility_off' : 'sym_o_visibility'"></q-icon></q-item-section>
                                             <q-item-section>{{page.following ? t('Stop watching') : t('Watch this page')}}</q-item-section></q-item>
-                                        <q-separator v-if="!inCommerce && canEdit && !page.isRoot && page.wikiPageId"></q-separator>
-                                        <q-item v-if="!inCommerce && canEdit && !page.isRoot && page.wikiPageId" clickable class="text-negative" @click="confirmDelete"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete')}}</q-item-section></q-item>
+                                        <q-separator v-if="canDelete"></q-separator>
+                                        <q-item v-if="canDelete" clickable class="text-negative" @click="confirmDelete"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete')}}</q-item-section></q-item>
                                     </q-list>
                                 </q-menu>
                             </q-btn>
@@ -473,7 +473,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <q-btn v-if="canAskAssist && !page.viewingOld" flat round dense size="sm" icon="sym_o_auto_awesome" :aria-label="t('Ask Assist')" @click="askPage(file)"><q-tooltip>{{t('Ask Assist')}}</q-tooltip></q-btn>
                                             <m-file-openers :source="page.wikiPageId ? { kind: 'wiki', wikiPageId: page.wikiPageId, attachment: file.filename } : null" :name="file.filename" round size="sm"></m-file-openers>
                                             <q-btn flat round dense size="sm" icon="sym_o_download" @click="download(fileUrl(file, false))"><q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
-                                            <q-btn v-if="page.canUpdate" flat round dense size="sm" color="negative" icon="sym_o_delete" @click="confirmRemoveFile(file)"><q-tooltip>{{t('Remove')}}</q-tooltip></q-btn>
+                                            <q-btn v-if="page.canDelete" flat round dense size="sm" color="negative" icon="sym_o_delete" @click="confirmRemoveFile(file)"><q-tooltip>{{t('Remove')}}</q-tooltip></q-btn>
                                         </div>
                                     </q-item-section>
                                 </q-item>
@@ -792,6 +792,11 @@ module.exports = {
             if (this.inCommerce) return !!(this.commerce && this.commerce.canEdit && this.page && this.page.exists && !this.page.viewingOld);
             // a whiteboard is drawn in Comms' board editor (Open the board), not edited here as markdown
             return !!(this.page && this.page.exists && this.page.canUpdate && !this.page.viewingOld && !this.isBoard);
+        },
+        // also where nothing new comes in: the notes of somebody who is from outside now
+        canDelete() {
+            const page = this.page;
+            return !this.inCommerce && !!(page && page.exists && page.canDelete && page.wikiPageId && !page.isRoot && !page.viewingOld && !this.isBoard);
         },
         isBoard() { return !!this.page && this.page.wikiType === 'excalidraw'; },
         // a whiteboard is approved beside the picture of the version asked about, the last of the compare, which says what it leaves out

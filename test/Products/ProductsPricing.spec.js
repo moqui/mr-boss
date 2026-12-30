@@ -498,13 +498,19 @@ feature("the unchanged price REST URLs guard reads, validate writes and expire i
 })
 feature("the client restriction survives composed price-editor grants and disabled artifact authorization", {
     when() {
-        as("john.doe", () =>
-            call("create#moqui.security.UserGroupMember", {
-                userId: "BOSS_PRD_PRICE_EDIT",
-                userGroupId: "BOSS_PROJECT_CLIENT",
-                fromDate: new Date(0).toISOString()
-            })
-        )
+        as("john.doe", () => {
+            // Mantle refuses such a group to who is in one of ours: a row from before that rule
+            const wasOff = ec.artifactExecution.disableEntityEca()
+            try {
+                call("create#moqui.security.UserGroupMember", {
+                    userId: "BOSS_PRD_PRICE_EDIT",
+                    userGroupId: "BOSS_PROJECT_CLIENT",
+                    fromDate: new Date(0).toISOString()
+                })
+            } finally {
+                if (!wasOff) ec.artifactExecution.enableEntityEca()
+            }
+        })
         let result
         try {
             result = as("catalog.price.edit", () => ({
