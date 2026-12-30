@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <div class="row no-wrap items-start">
             <!-- ===== the file tree ===== -->
-            <div v-if="wide" class="col-auto q-pr-md" :style="{width: '300px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - 66px)', overflowY: 'auto'}">
+            <div v-if="wide" class="col-auto q-pr-md" :style="{width: '300px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - var(--m-foot, 0px) - 66px)', overflowY: 'auto'}">
                 <q-tree :nodes="treeNodes" node-key="key" dense default-expand-all no-connectors :selected="selectedPath" @update:selected="goToFile">
                     <template v-slot:default-header="prop">
                         <div class="row items-center no-wrap full-width" style="min-width:0">
