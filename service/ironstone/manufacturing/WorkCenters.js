@@ -525,37 +525,21 @@ function calendarEvents(p) {
 // ===== get#WorkCalendars (Big-Reviews1 3.8) =====
 // The work calendars of the user's organizations (resource and shared calendars, as a work center chooses them, up to 200), each
 // with its working hours, the work centers on it, the People holiday calendar it follows and whether the user may change that
-// (an editor of the calendar, or WORKING_HOURS_EDIT; mantle.work.CalendarServices.store#CalendarHolidays checks again); and the
+// (Mantle's BusinessTime.js changesHolidays, which mantle.work.CalendarServices.store#CalendarHolidays asks too); and the
 // holiday calendars each may follow (shared, or of the calendar's organization).
 function workCalendars() {
     const userScope = manufacturing.required()
     const calendars = Array.from(manufacturing.calendarFind(userScope).limit(200).list())
     const ids = calendars.map(row => row.calendarId)
     const centersOf = new Map()
-    // the organizations of each calendar's work centers, for the resource administrator's Holidays
-    const ownersOf = new Map()
     if (ids.length)
         for (const center of Array.from(find("mantle.work.production.WorkCenter").condition("calendarId", "in", ids).list())) {
             const facility = one("mantle.facility.Facility", {facilityId: center.facilityId})
             if (!facility || !manufacturing.owns(userScope, facility.ownerPartyId)) continue
             if (!centersOf.has(center.calendarId)) centersOf.set(center.calendarId, [])
             centersOf.get(center.calendarId).push(facilityName(facility))
-            ownersOf.set(center.calendarId, (ownersOf.get(center.calendarId) || []).concat([facility.ownerPartyId]))
         }
-    const access = ids.length
-        ? lib.call("mantle.work.CalendarServices.check#CalendarAccess", {calendarIdList: ids}).permissionMap || {}
-        : {}
-    const mayEditHours = ec.user.hasPermission("WORKING_HOURS_EDIT")
-    // a work center's calendar is Manufacturing's own resource right's too (METHOD_RESOURCES), for a center of the user's
-    // organizations that the calendar's owner owns, never a party's own working-hours calendar (its business clock; Mantle's
-    // store#CalendarHolidays checks it again)
-    const mayEditResources = lib.access.has("METHOD_RESOURCES")
-    const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
-    const resourceCalendar = row =>
-        mayEditResources &&
-        !!row.ownerPartyId &&
-        (ownersOf.get(row.calendarId) || []).includes(row.ownerPartyId) &&
-        zones.scheduleCalendarId(row.ownerPartyId) !== row.calendarId
+    const businessTime = ec.resource.script("component://mr-mantle/service/mantle/work/BusinessTime.js")
     const holidayCalendars = Array.from(
         find("mantle.work.effort.WorkEffortCategory", {categoryTypeEnumId: "WcatHoliday"}).orderBy("description").list()
     )
@@ -577,7 +561,7 @@ function workCalendars() {
             holidayCategoryId: row.holidayCategoryId || "",
             holidayCalendarName: row.holidayCategoryId ? names.get(row.holidayCategoryId) || row.holidayCategoryId : "",
             holidayOptions: options.filter(option => !option.ownerPartyId || option.ownerPartyId === row.ownerPartyId),
-            canChange: mayEditHours || resourceCalendar(row) || ["CalpEdit", "CalpManage"].includes(access[row.calendarId])
+            canChange: businessTime.changesHolidays(row)
         }
     })
     return {calendarList}
