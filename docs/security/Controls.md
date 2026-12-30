@@ -148,7 +148,6 @@ A whole number still leaves in what cannot be done without it:
 | A bank file: NACHA, positive pay (`NachaServices`, `PositivePayServices`) | The bank pays, or honours a check, by the account's number | `PAYMENT_RUN_APPROVE` or `PAYMENT_EDIT`; a payment run's asks for a recent sign-in as it is written |
 | The line at the foot of a check (`PaymentServices.get#PaymentDocumentInfo`, `PctCheckImage`) | The bank reads it | Treasury: `PAYMENT_VIEW` with `PAYMENT_EDIT` or `ACCOUNTING_ADMIN` |
 | W-2 and 1099 forms, their electronic files and a 1099's export | The tax authority matches a taxpayer by the number; BOSS's page of a 1099 has the last four digits | `PAYROLL_VIEW`, `TAX_STATEMENT_EDIT` |
-| The invoice of a garnishment that the older payroll makes (`PayrollServices.process#TimePeriodPay`, which no page of BOSS or Marble starts) | The court or agency matches the payment to a person by it | Who reads that invoice |
 
 ### Fields by the state of the record
 
