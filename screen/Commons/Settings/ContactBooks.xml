@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the users of the share dialog -->
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
+            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, toShare:true}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.userList || []).map((user) =&gt; ({value: user.value, label: user.label})))</script>
         </actions>
         <default-response type="none"/>
@@ -98,15 +98,18 @@ along with this software (see the LICENSE.md file). If not, see
                 const shares = isShared && canManage ? Array.from(ec.entity.find('mantle.party.contact.ContactBookShare').condition('contactBookId', book.contactBookId)
                         .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list()).map((share) => {
                     let who = share.userId || share.userGroupId
+                    let shut = ''
                     if (share.userId) {
                         const user = ec.entity.find('moqui.security.UserAccount').condition('userId', share.userId).useCache(true).one()
                         if (user) who = user.userFullName || user.username
+                        // a child's own, which does not reach them now (Mantle's HouseholdShares.js)
+                        shut = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js').shutText(user?.partyId, share.sharedByUserId)
                     } else if (share.userGroupId) {
                         const group = ec.entity.find('moqui.security.UserGroup').condition('userGroupId', share.userGroupId).useCache(true).one()
                         if (group) who = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js').groupName(share.userGroupId) || (group.description || group.userGroupId) + ' (' + L('group') + ')'
                     }
                     return {contactBookShareId: share.contactBookShareId, contactBookId: book.contactBookId, who: who, isMe: share.userId === ec.user.userId,
-                        permissionText: permissionText[share.permissionEnumId] || share.permissionEnumId}
+                        permissionText: [permissionText[share.permissionEnumId] || share.permissionEnumId, shut].filter(Boolean).join(' · ')}
                 }) : []
                 const owner = book.ownerPartyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', book.ownerPartyId).one() : null
                 return Object.assign({}, book, {canManage: canManage, canEdit: ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId), isShared: isShared,
