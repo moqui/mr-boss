@@ -193,9 +193,11 @@ along with this software (see the LICENSE.md file). If not, see
                 const can = ec.resource.script('component://mr-boss/service/ironstone/purchasing/Purchasing.js').scope().capabilities
                 contentType.canReadPrices = !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead)
             }
-            // Big-Reviews1 6.4: a purchase order's issued PDF shows its prices, so it is listed and read only by a user who sees the
-            // order's amounts (Purchasing's contentReadable), as OrderDetail's Documents box withholds it
+            // Big-Reviews1 6.4: a purchase order's issued PDF and a supplier's quote show their prices, so they are listed and read
+            // only by a user who sees the order's amounts (Purchasing's contentReadable), as OrderDetail's Documents box and
+            // QuoteDetail withhold them
             if (info.recordEntityName === 'mantle.order.OrderHeader') {
+                const {pricedTypeIds} = ec.resource.script('component://mr-mantle/service/mantle/order/OrderFiles.js')
                 let readable = false
                 try {
                     readable = !!ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
@@ -208,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                     changesReadable = !!info.recordId && !!ec.resource.script('component://mr-mantle/service/mantle/order/OrderChanges.js')
                         .readsAmounts(info.recordId)
                 } catch (error) { changesReadable = false }
-                contentType.withheldTypeIds = (readable ? [] : ['OctPurchaseOrderIssued']).concat(changesReadable ? []
+                contentType.withheldTypeIds = (readable ? [] : pricedTypeIds).concat(changesReadable ? []
                         : ['OctOrderChangeApplied', 'OctOrderConfirmation', 'OctSalesQuoteIssued'])
             }
             // a payment method's signatures: for who prints checks or keeps them (Mantle's rule, as for a party's)
@@ -368,7 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
                         query = query.condition(cf.makeCondition([cf.makeCondition('contentTypeEnumId', 'is-null', null),
                             cf.makeCondition('contentTypeEnumId', 'not-equals', 'PctCheckImage')], 'or'))
                     }
-                    // a purchase order's issued PDF only for a user who sees its amounts (get#ContentType withheldTypeIds)
+                    // a purchase order's issued PDF and a supplier's quote only for a user who sees amounts (get#ContentType withheldTypeIds)
                     if (content.withheldTypeIds?.length) {
                         const cf = ec.entity.conditionFactory
                         query = query.condition(cf.makeCondition([cf.makeCondition(content.typeField, 'is-null', null),
@@ -546,6 +548,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if ((contentType.withheldTypeIds || []).includes(contentRow[contentType.typeField]))
                     ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied(contentRow[contentType.typeField] === 'OctPurchaseOrderIssued'
                         ? 'PERMISSION_DENIED: The issued purchase order shows its prices, which are withheld from you'
+                        : contentRow[contentType.typeField] === 'OctSupplierQuote'
+                        ? "PERMISSION_DENIED: The supplier's quote shows its prices, which are withheld from you"
                         : 'PERMISSION_DENIED: This file is withheld from you')
                 if (recordOut.info.recordEntityName === 'mantle.account.payment.Payment') {
                     if (contentRow.contentTypeEnumId === 'PctCheckImage' && !contentType.paymentCanReadCheck)
@@ -965,8 +969,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="RecordFilesZip">
         <description>All the record's files as one zip (Big-Reviews1 6.4, Joins A2-06): the files get#RecordFiles lists for the user,
-            each read through get#RecordFile, so a file the user may not read (a payment's check image, an approved agreement's or
-            an issued purchase order's prices, a client contact's internal files) is not in it. A file that cannot be read is left
+            each read through get#RecordFile, so a file the user may not read (a payment's check image, an approved agreement's, an
+            issued purchase order's or a supplier's quote's prices, a client contact's internal files) is not in it. A file that cannot be read is left
             out and counted (skippedCount), the others go in. Written under runtime://tmp/drive-zip (cleaned by
             clean#DriveTempFiles) for the caller to send; the files of the record's folder that have no content row are not in
             it.</description>

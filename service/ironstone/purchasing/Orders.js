@@ -60,6 +60,8 @@ const statusColors = {
 const {blank, enumText, statusText, quantityText, dec} = ec.resource.script(
     "component://framework/service/org/moqui/ScriptLib.js"
 )
+// the types of an order's files that show its purchase prices
+const {pricedTypeIds} = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFiles.js")
 // a supplier's charges on an order (PurchaseOrders.js)
 const chargeTypes = ["ItemShipping", "ItemFee", "ItemMiscCharge"]
 // Whether a line buys something that is received or accepted: a product, or a line of a product's type without one. Charges, tax and
@@ -436,8 +438,8 @@ function detail(p) {
                     .pop(),
             typeText: enumText(row.orderContentTypeEnumId),
             dateText: lib.dateText(row.contentDate),
-            // the issued PDF shows the prices (contentReadable)
-            canOpen: showAmounts || row.orderContentTypeEnumId !== "OctPurchaseOrderIssued"
+            // the issued PDF and a supplier's quote show the prices (contentReadable)
+            canOpen: showAmounts || !pricedTypeIds.includes(row.orderContentTypeEnumId)
         }))
     const emailRows = rows("mantle.order.OrderEmailMessage", {orderId}).map(row => {
         const message = one("moqui.basic.email.EmailMessage", {emailMessageId: row.emailMessageId})
@@ -895,10 +897,10 @@ function costCenterChoices(userScope, term, selected) {
     return limited
 }
 
-// Whether the user may open an order's stored file (OrderDetail's orderContent): the issued PDF shows the prices, so only to
-// a user who sees amounts.
+// Whether the user may open an order's stored file (OrderDetail's orderContent): the issued PDF and a supplier's quote show the
+// prices, so only to a user who sees amounts.
 const contentReadable = content =>
-    content?.orderContentTypeEnumId !== "OctPurchaseOrderIssued" || amountsVisible(purchasing.required().capabilities)
+    !pricedTypeIds.includes(content?.orderContentTypeEnumId) || amountsVisible(purchasing.required().capabilities)
 
 // call-context (get#CallContext, org.moqui.comms.ProviderInterfaces.call#Context; Big-Reviews1 6.3, D-10): a supplier's open purchase
 // orders when the supplier, or one of its contacts, rings: the open view of findOrders for each of the caller's parties as the
