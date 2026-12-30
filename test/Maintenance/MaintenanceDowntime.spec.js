@@ -64,14 +64,16 @@ feature("an outage recorded on the compressor makes it out of service in Manufac
                 () => invoke("ironstone.warehouse.FacilityServices.get#Equipment", {assetId: ids.compressorId}).availabilityText
             )
         })
-        const recorded = asUser(users.supervisor, () => {
-            ec.artifactExecution.disableAuthz()
-            return invoke(R + "record#ResourceUnavailability", {
-                assetId: ids.compressorId,
-                unavailabilityReasonEnumId: "RurEquipmentFault",
-                description: "Pressure relief valve lifting (MaintenanceDowntime spec)"
-            })
-        })
+        // recorded from the list of every outage, as its dialog posts it
+        const description = "Pressure relief valve lifting (MaintenanceDowntime spec)"
+        const answer = asUser(users.supervisor, () =>
+            page(
+                "Equipment/Downtime/recordDowntime",
+                {assetId: ids.compressorId, unavailabilityReasonEnumId: "RurEquipmentFault", description},
+                "tui"
+            )
+        )
+        const recorded = system(() => ec.entity.find("mantle.work.effort.ResourceUnavailability").condition({description}).one())
         const down = availability()
         const restored = asUser(users.supervisor, () => {
             ec.artifactExecution.disableAuthz()
@@ -82,10 +84,14 @@ feature("an outage recorded on the compressor makes it out of service in Manufac
                 endComments: "Valve reseated"
             })
         })
-        return {recorded, down, restored, up: availability()}
+        return {answer, recorded, down, restored, up: availability()}
     },
-    then({recorded, down, restored, up}) {
-        recorded.linked == false
+    then({answer, recorded, down, restored, up}) {
+        answer.errors == []
+        // the list drawn in place is still that of every outage, not of what was recorded
+        const answered = JSON.parse(answer.output).screenParameters
+        !["assetId", "facilityId", "unavailabilityReasonEnumId", "resourceUnavailabilityId"].some(name => name in answered)
+        recorded.assetId == ids.compressorId
         down.manufacturing == "Out of service"
         down.warehouse == "Out of service"
         restored.resultCode == "RESTORED"

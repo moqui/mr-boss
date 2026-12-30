@@ -27,6 +27,8 @@ spec({
         login("john.doe")
     },
     cleanupSpec() {
+        if (state.returnPolicyId)
+            system(() => ec.entity.find("mantle.order.return.ReturnPolicy").condition({returnPolicyId: state.returnPolicyId}).deleteAll())
         // the returns made here are cancelled (none received or credited), so the order's lines are free again
         for (const returnId of state.returnIds)
             asUser(users.returns, () => refusal(P + "cancel#CustomerReturn", {returnId, reason: "Spec cleanup"}), false)
@@ -211,6 +213,34 @@ feature("the order pickers find a customer's order older than their newest 30 by
         )
     }
 })
+feature("a return policy is saved from its settings screen, with one response and several reasons ticked", {
+    when() {
+        const saved = asUser(users.admin, () =>
+            page(
+                "Settings/ReturnPolicies/savePolicy",
+                {
+                    organizationPartyId: ids.organizationId,
+                    policyName: "CSRS draft policy",
+                    windowDays: 14,
+                    allowedReasonEnumIds: ["RrsnDefective", "RrsnDidNotWant"],
+                    allowedResponseEnumIds: "RrspCredit",
+                    draft: "Y"
+                },
+                "tui"
+            )
+        )
+        const policy = system(() => ec.entity.find("mantle.order.return.ReturnPolicy").condition({policyName: "CSRS draft policy"}).one())
+        state.returnPolicyId = policy?.returnPolicyId
+        return {saved, policy}
+    },
+    then({saved, policy}) {
+        saved.errors == []
+        policy.fromDate == null
+        policy.allowedReasonEnumIds == "RrsnDefective,RrsnDidNotWant"
+        policy.allowedResponseEnumIds == "RrspCredit"
+    }
+})
+
 feature("Returns, NewReturn and ReturnDetail render once (qvt)", {
     when() {
         const list = asUser(users.returns, () => page("Returns/Returns", {view: "authorized"}))
