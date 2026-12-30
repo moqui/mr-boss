@@ -276,7 +276,8 @@ feature("an adjustment is approved at the revision that the approver's list show
                 decision: "approve",
                 recordRevision: row.revision
             })
-        const alone = approve(before[0]).errors.join(" ")
+        // told, no error: the page is drawn again with what it is now
+        const alone = approve(before[0]).errors
         const afterAlone = now(changed)
         decides("approveSelected", {selectedIds: before.map(row => row.leadInputId + "@" + row.revision).join(",")})
         const together = [now(changed), now(other)]
@@ -285,7 +286,7 @@ feature("an adjustment is approved at the revision that the approver's list show
         return {alone, afterAlone, together, again, last: now(changed)}
     },
     then({alone, afterAlone, together, again, last}) {
-        alone.includes("REVISION_CHANGED")
+        alone == []
         afterAlone == "PinProposed 900"
         together == ["PinProposed 900", "PinApproved 80"]
         again == []

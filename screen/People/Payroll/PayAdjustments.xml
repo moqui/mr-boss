@@ -66,11 +66,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="decideAdjustment" method="post">
         <actions>
-            <if condition="!recordRevision"><then>
-                <return error="true" message="This adjustment changed since it was read; open it again"/></then></if>
-            <service-call name="mantle.humanres.PayrollInputServices.decide#Adjustment"
-                    in-map="{payrollInputId:payrollInputId, decision:decision, reason:(reason || null), recordRevision:recordRevision}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision === 'refuse' ? 'Adjustment refused' : 'Adjustment approved'}</message></if>
+            <!-- one changed since it was listed is told, and the list drawn again with what it is now -->
+            <set field="decided" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('mantle.humanres.PayrollInputServices.decide#Adjustment')
+                    .parameters({payrollInputId:payrollInputId, decision:decision, reason:(reason || null), recordRevision:(recordRevision || null)}))"/>
+            <if condition="decided"><message type="success">${decision === 'refuse' ? 'Adjustment refused' : 'Adjustment approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="show"/></default-response>
         <error-response url="."><parameter name="show"/></error-response>
@@ -81,26 +81,20 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script><![CDATA[
                 // the inputs of a series are one adjustment
-                const selected = Array.from(new Set(String(selectedIds || '').split(',').map(key => key.trim()).filter(key => key)))
+                const decisions = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js')
+                const selected = decisions.selected(selectedIds)
                 let approved = 0
                 const refused = []
                 // asked once for them all, not told for each (each asks too)
                 if (selected.length) UserSecurityChecks.assertRecentAuth()
-                for (const key of selected) {
-                    const [inputId, recordRevision] = key.split('@')
-                    if (!recordRevision) { refused.push(ec.l10n.localize('This adjustment changed since it was read; open it again')); continue }
-                    ec.message.pushErrors()
-                    try {
-                        ec.service.sync().name('mantle.humanres.PayrollInputServices.decide#Adjustment')
-                            .parameters({payrollInputId: inputId, decision: 'approve', recordRevision}).requireNewTransaction(true).call()
-                        if (ec.message.hasError()) refused.push(ec.message.getErrorsString())
-                        else approved++
-                    } catch (error) {
-                        refused.push(String(error.message || error))
-                    } finally {
-                        ec.message.clearErrors()
-                        ec.message.popErrors()
-                    }
+                for (const {id, recordRevision} of selected) {
+                    const decided = decisions.decideOne(ec.service.sync().name('mantle.humanres.PayrollInputServices.decide#Adjustment')
+                        .parameters({payrollInputId: id, decision: 'approve', recordRevision}))
+                    if (decided.out) { approved++; continue }
+                    // whose it is, of one that the user may read
+                    const input = decided.code === 'REVISION_CHANGED' ? ec.entity.find('mantle.humanres.payroll.PayrollInput')
+                        .condition({payrollInputId: id}).disableAuthz().one() : null
+                    refused.push((input ? decisions.names([input.partyId]) + ': ' : '') + decided.words)
                 }
                 const template = refused.length
                     ? (approved === 1 ? '${count} adjustment approved; not approved: ${names}' : '${count} adjustments approved; not approved: ${names}')
