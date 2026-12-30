@@ -300,9 +300,11 @@ feature("NewProject's Team step adds a member and asks for their allocation; a b
         const asked = () => sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("rootWorkEffortId", made.draft).list()))
         const rows = asked()
         const bulk = post("Resources/Allocations/bulkAction", { bulk: "approve", selectedIds: rows[0].workEffortAllocationId, list: "requested" })
-        return { added, step, rows, bulk, after: asked()[0].statusId }
+        const told = sys(() => call("ironstone.projects.ResourceServices.bulk#Allocations", { action: "approve",
+            selectedIds: rows[0].workEffortAllocationId + ",NONE_SUCH" }))
+        return { added, step, rows, bulk, told, after: asked()[0].statusId }
     },
-    then({ added, step, rows, bulk, after }) {
+    then({ added, step, rows, bulk, told, after }) {
         added.errors == ""
         rows.length == 1
         rows[0].partyId == "ORG_ZIZI_BD"
@@ -313,6 +315,9 @@ feature("NewProject's Team step adds a member and asks for their allocation; a b
         // it is refused on its own, the page comes back
         bulk.errors == ""
         bulk.status == 302
+        // by the person and the project, with the reason, and by its ID where the user sees none
+        told.message.startsWith("0 approved; 2 not changed: Bob Developer, Resource draft (You may not decide your own request")
+        told.message.includes("; NONE_SUCH (")
         after == "WealRequested"
     },
 })
