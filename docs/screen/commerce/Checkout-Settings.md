@@ -87,3 +87,9 @@ customer has agreed to no card: it waits, and the customer is told that the subs
 may be used again nothing is charged by itself. Admin says then how many renewals with a card kept at that gateway wait.
 Find them under **Customers**, **Subscriptions** with the **State** Renewal payment due, open each and use **Retry
 renewal**, which charges it once; one with no card agreed to waits for the customer to choose a card in Shop.
+
+A refund of the latest paid term ends the renewal. A renewal payment already sent by then may still be approved: the charge
+and the access it pays for stand, and nothing renews after it. Who looks after the store's subscriptions is notified once,
+the subscription's page says so until the charge is refunded, and the store's Subscription Renewal email tells the customer
+(`note` in the email's parameters, for a template of your own; empty for any other renewal). Decide whether to refund it in
+Accounting.

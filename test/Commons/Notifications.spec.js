@@ -514,7 +514,8 @@ const digestTopics = [
     "QualificationExpiring",
     "ProductPriceExpiring",
     "SupportCaseSlaWarning",
-    "SupportCaseSlaBreach"
+    "SupportCaseSlaBreach",
+    "SubscriptionChargedAfterCancel"
 ]
 // given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without)
 const emailTopics = [
@@ -549,6 +550,7 @@ const emailTopics = [
     "QualityInspectionDecision",
     "RecurringInvoiceFailed",
     "RoutingRelease",
+    "SubscriptionChargedAfterCancel",
     "WarehouseCountsDue",
     "WarehouseReceiptException",
     "WarehouseShortPick",
