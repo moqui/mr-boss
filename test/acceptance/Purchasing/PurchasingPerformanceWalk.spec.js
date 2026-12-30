@@ -154,7 +154,7 @@ spec({
             if (ec.message.hasError()) throw new Error("The walk's budget: " + ec.message.getErrorsString())
         })
         asUser(users.admin, () => {
-            invoke(B + "change#BudgetState", {budgetId: state.budgetId, action: "approve"})
+            invoke(B + "change#BudgetState", {budgetId: state.budgetId, action: "approve", recordRevision: invoke(B + "get#BudgetAmounts", {budgetId: state.budgetId}).recordRevision})
             if (ec.message.hasError()) throw new Error("Budget approval: " + ec.message.getErrorsString())
         }, false)
     },
