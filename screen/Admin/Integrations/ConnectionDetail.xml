@@ -52,7 +52,9 @@ along with this software (see the LICENSE.md file). If not, see
                         reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
                 <script>ec.message.addMessage(stored.applied ? (stored.reason || (stored.active ? ec.l10n.localize('The organization may use the gateway') : ec.l10n.localize('Saved: the organization may not use the gateway now'))) : stored.reason,
-                    !stored.applied || stored.reason ? 'warning' : 'success')</script>
+                    !stored.applied || stored.reason ? 'warning' : 'success')
+                    if (stored.waitingRenewalCount > 0) ec.message.addMessage(ec.resource.expand("${waitingRenewalCount} renewal(s) of the organization's subscriptions wait for a card or a new try. None is charged by itself: in Commerce, Subscriptions with the state Renewal payment due lists them, and Retry renewal charges one.",
+                        '', {waitingRenewalCount: stored.waitingRenewalCount}), 'warning')</script>
             </if>
         </actions>
         <default-response url="."><parameter name="adapterKey"/><parameter name="connectionKey"/></default-response>

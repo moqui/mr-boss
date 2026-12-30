@@ -3,7 +3,7 @@
 // Retail's integration administrator lists SYSTEM and no mail account's server; ConnectionDetail's one qvt render shows a
 // payment gateway's own form, its organizations and no secret; a relay is started, given its sign-in and repointed through
 // the screens' transitions (the password cleared and the relay disabled), a mail account's server is changed on no path, and a
-// payment gateway is permitted for the administrator's own organization and no other; the administrative reader opens none of
+// payment gateway is permitted for the administrator's own organization, saying how many renewals wait there, and for no other; the administrative reader opens none of
 // it. The framework's rules (the endpoint-change rule, the tests, the write-only secrets) are the framework's
 // AdminConnectionServices spec, the gateways' validation and the binding's dates Mantle's GatewayConnections.
 // Run: ./moq test mr-boss --spec AdminRelays
@@ -15,6 +15,10 @@ const BINDING = "mantle.account.method.PaymentGatewayOrganization"
 const relayId = "SpecAdmRelay"
 const ownedId = "SpecAdmOwned"
 const gatewayId = "AuthorizeNetDemo"
+const STORE = "mantle.product.store.ProductStore"
+const CONTRACT = "mantle.product.subscription.StoreRecurringContract"
+const RENEWAL = "mantle.product.subscription.StoreRenewalOccurrence"
+const renewalIds = ["SpecAdmRenewal", "SpecAdmRenewalOther"]
 const PRINTER = "moqui.basic.print.NetworkPrinter"
 const printerId = "SpecAdmPrinter"
 const newPrinterId = "SpecAdmNewPrinter"
@@ -54,6 +58,18 @@ spec({
                 mailPassword: secret
             })
             make(PRINTER, {networkPrinterId: printerId, serverHost: "127.0.0.1", serverPort: 1})
+            // a renewal that waits for the customer's card in the administrator's organization, and one in another
+            renewalIds.forEach((id, index) => {
+                const organizationPartyId = [ids.organizationId, ids.accountingOrganizationId][index]
+                make(STORE, {productStoreId: id, storeName: id, organizationPartyId})
+                make(CONTRACT, {storeRecurringContractId: id, productStoreId: id, organizationPartyId, statusId: "ScsPastDue"})
+                make(RENEWAL, {
+                    storeRenewalOccurrenceId: id,
+                    storeRecurringContractId: id,
+                    organizationPartyId,
+                    statusId: "SrsActionRequired"
+                })
+            })
             make("moqui.basic.email.EmailAccount", {emailAccountId: ownedId, emailServerId: ownedId, ownsEmailServer: "Y"})
         })
     },
@@ -65,6 +81,9 @@ spec({
         ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", ownedId).deleteAll()
         ec.entity.find(SERVER).condition("emailServerId", "in", [relayId, ownedId]).deleteAll()
         ec.entity.find(BINDING).condition("paymentGatewayConfigId", gatewayId).deleteAll()
+        ec.entity.find(RENEWAL).condition("storeRenewalOccurrenceId", "in", renewalIds).deleteAll()
+        ec.entity.find(CONTRACT).condition("storeRecurringContractId", "in", renewalIds).deleteAll()
+        ec.entity.find(STORE).condition("productStoreId", "in", renewalIds).deleteAll()
         ec.entity.find(PRINTER).condition("networkPrinterId", "in", [printerId, newPrinterId]).deleteAll()
         ec.artifactExecution.enableAuthz()
     }
@@ -127,12 +146,15 @@ feature(
             post(users.integrations, "Protocols/MailRelayDetail/testConnection", {connectionKey: ownedId})
             out.owned = server(ownedId)
             // a payment gateway for the administrator's own organization, never another's
-            post(users.integrations, "Integrations/ConnectionDetail/storeAvailability", {
-                adapterKey: "paymentGateway",
-                connectionKey: gatewayId,
-                organizationPartyId: ids.organizationId,
-                isEnabled: "true",
-                reason: "Spec: Retail takes cards"
+            out.permitted = asUser(users.integrations, () => {
+                page("Integrations/ConnectionDetail/storeAvailability", {
+                    adapterKey: "paymentGateway",
+                    connectionKey: gatewayId,
+                    organizationPartyId: ids.organizationId,
+                    isEnabled: "true",
+                    reason: "Spec: Retail takes cards"
+                }, "html")
+                return ec.message.getMessagesString()
             })
             post(users.integrations, "Integrations/ConnectionDetail/storeAvailability", {
                 adapterKey: "paymentGateway",
@@ -183,6 +205,8 @@ feature(
             out.otherMount == "smtp.elsewhere.example.net"
             out.owned.smtpHost == "mail.example.com" && out.owned.mailPassword == secret && out.owned.disabled == null
             out.own != null && out.own.disabled == "N" && out.own.thruDate == null
+            out.permitted.includes("The organization may use the gateway")
+            out.permitted.includes("1 renewal(s) of the organization's subscriptions wait")
             out.other == null
             out.readers == null
             out.addedOwner == ids.organizationId
