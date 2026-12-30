@@ -304,6 +304,25 @@ feature("a page of description and forty people outside are asked for on a card 
     },
 })
 
+feature("a move of an event whose equipment can no longer be booked is made, and its answer warns of it as the card did", {
+    when() {
+        const bookable = (value) => sys(() => call("update#mantle.product.asset.Asset", { assetId: "BOSS_DEMO_PROJECTOR", bookable: value }))
+        const { eventId } = tool("event_create", { title: "CT projector", start: day(16) + " 10:00" })
+        sys(() => call("mantle.work.EventServices.book#Resource", { workEffortId: eventId, assetId: "BOSS_DEMO_PROJECTOR" }))
+        const before = tool("event_move", { eventId, start: day(16) + " 12:00" })
+        bookable("N")
+        try {
+            const move = { eventId, start: day(16) + " 14:00" }
+            return { before, card: told("event_move", move), moved: tool("event_move", move) }
+        } finally { bookable("Y") }
+    },
+    then({ before, card, moved }) {
+        !before.refused && before.warnings == null
+        card.includes("No longer available to book: ")
+        moved.warnings.length == 1 && card.includes(moved.warnings[0])
+    },
+})
+
 feature("all of a series is told and moved by its rule, also from one that was changed on its own, and by the clock of its zone", {
     when() {
         const first = `${year}-01-04`, at = (weeks, time) => addDays(first, 7 * weeks) + " " + time

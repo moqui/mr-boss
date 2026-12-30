@@ -369,12 +369,13 @@ function describedLines(description, shown) {
 }
 const createTells = (made, few, cut) => ['title', 'start', 'end', 'zone', ...(made.people.length <= (few || 15) && made.people.every((person) => toldWhole(person.name, 40)) ? ['people'] : []), 'room',
     ...(toldWhole(made.where, 255) ? ['where'] : []), ...(!cut && toldLines(made.description) ? ['description'] : []), 'calendar', 'repeat', 'reminderMinutes']
+const warningsOf = (out) => (list(out.warningList).length ? {warnings: list(out.warningList).map((text) => plain(text, 300))} : {})
 function create(p) {
     const made = planNew(p)
     const out = held(() => made.place.create({workEffortName: made.title, ...wallSpan(made.span), calendarId: made.calendar?.calendarId || null, facilityId: made.room?.value || null,
         attendeePartyIds: made.people.map((person) => person.partyId), repeat: made.repeat, reminderMinutes: made.reminder, location: made.where, description: made.description, allOrNone: true}))
     return {eventId: out.workEffortId, when: inZone(made.span), ...(made.repeat ? {instanceStart: wallSpan(made.span).start} : {}), invited: made.people.filter((person) => list(out.invitedPartyIdList).includes(person.partyId)).map((person) => person.name), said: plain(out.message, 300),
-        ...(list(out.warningList).length ? {warnings: list(out.warningList).map((text) => plain(text, 300))} : {}), screen: screenOf(places.eventUrl(out.workEffortId)), hint: SHOWN}
+        ...warningsOf(out), screen: screenOf(places.eventUrl(out.workEffortId)), hint: SHOWN}
 }
 
 // ===== event_move =====
@@ -497,7 +498,7 @@ function moveEvent(p) {
     const out = held(() => made.place.move({workEffortId: event.workEffortId, instanceStart: recurring && !event.isInstance ? event.instanceStart : null, scope, ...wallSpan(span), notify: made.tell ? 'Y' : 'N', allowConflicts: !!p.allowClash}))
     const clashes = [...new Set(list(out.conflictList).map((clash) => plain(clash.resourceName, 80)))]
     return {eventId: out.targetWorkEffortId, when: inZone(span), ...(recurring ? {moved: SCOPES[scope], ...(scope !== 'this' ? {instanceStart: wallSpan(span).start} : {})} : {}), told: list(out.toldPartyIdList).length, ...(list(out.skippedList).length ? {notTold: list(out.skippedList).map((one) => ({name: made.people.find((person) => person.partyId === one.partyId)?.name || idOf(one.partyId), why: plain(one.reason, 200)}))} : {}), ...(clashes.length ? {bookedTwice: clashes} : {}),
-        screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}
+        ...warningsOf(out), screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}
 }
 
 // ===== event_respond =====
