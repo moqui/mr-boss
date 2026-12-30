@@ -457,7 +457,9 @@ function dinarOrder(orderId) {
         })
         invoke("create#mantle.order.OrderPart", {
             ...part,
-            ...{statusId: "OrderApproved", vendorPartyId: ids.organizationId, customerPartyId: ids.accounts.wingtip}
+            ...{statusId: "OrderApproved", vendorPartyId: ids.organizationId, customerPartyId: ids.accounts.wingtip},
+            // of a warehouse, where the line is reserved without stock too: other specs may have taken it all
+            facilityId: "ZIRET_WH"
         })
         invoke("create#mantle.order.OrderItem", {
             ...part,
