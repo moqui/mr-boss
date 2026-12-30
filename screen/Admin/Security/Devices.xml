@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="q-px-md q-pb-md m-muted" condition="unusableDisplays.length &gt; 0"
                             text="${unusableDisplays.length} display account(s) cannot run a device now: ${unusableDisplays.map(row => row.displayName + ' (' + row.unusableReason + ')').join('; ')}"/>
                     <label type="p" style="q-px-md q-pb-md m-muted" condition="sharedDisplays.length &gt; 0"
-                            text="${sharedDisplays.length} display account(s) also show an organization you do not administer, so you can revoke their devices but not register one: ${sharedDisplays.map(row => row.displayName).join('; ')}"/>
+                            text="${sharedDisplays.length} display account(s) also show an organization you do not administer or have not selected, so you can revoke their devices but not register one: ${sharedDisplays.map(row => row.displayName).join('; ')}"/>
                 </box-body-nopad>
             </container-box>
         </widgets></section>
