@@ -297,6 +297,43 @@ feature("another organization's record is refused like a missing one, by the rec
     }
 })
 
+// SEC-BAP-246: the files panel lets a reader of an asset add a file, and offers the change of one to who adjusts stock alone
+feature("a reader adds a file to an asset in the files panel, and one with the adjust permission removes it", {
+    when() {
+        const record = {recordEntity: "mantle.product.asset.Asset", recordId: ids.assetId}
+        const panel = (transition, parameters, method) => {
+            const out = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Warehouse.xml")
+                .render("RecordFiles/" + transition, Object.assign({}, record, parameters), method)
+            const errors = Array.from(out.errorMessages || []).join(" | ")
+            ec.message.clearErrors()
+            return {errors, json: JSON.parse(String(out.output || "{}"))}
+        }
+        const file = () => {
+            const {json} = panel("filesData", {}, null)
+            return {canUpload: json.canUpload, ...(json.fileList || []).find(row => row.fileName === "spec-pallet.txt")}
+        }
+        const reader = asUser("warehouse.read", () => {
+            const added = panel("upload", {contentFile: uploadedFile("spec-pallet.txt", "the pallet")}, "post")
+            const own = file()
+            return {added, own, removed: panel("remove", {contentKey: own.contentKey}, "post"),
+                versions: panel("versions", {drivePath: own.drivePath}, null)}
+        })
+        const adjuster = asUser("warehouse.adjust", () => {
+            const seen = file()
+            return {seen, removed: panel("remove", {contentKey: seen.contentKey}, "post"), after: file()}
+        })
+        return {reader, adjuster}
+    },
+    then({reader, adjuster}) {
+        reader.added.errors == "" && reader.own.canUpload == true
+        reader.own.byName != null && reader.own.canRemove == false
+        reader.removed.errors.includes("You may not remove spec-pallet.txt")
+        reader.versions.errors == "" && reader.versions.json.canChange == false
+        adjuster.seen.canRemove == true
+        adjuster.removed.errors == "" && adjuster.after.contentKey == null
+    }
+})
+
 // A write is refused for its permission: the same move of the reader's own stock that the mover's check passes, and the
 // mover is refused another organization's stock for the record, not the permission.
 feature("a write is refused for its permission: the reader may not move stock the mover may", {

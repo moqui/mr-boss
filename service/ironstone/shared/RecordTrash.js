@@ -69,6 +69,10 @@ function kept(content, row, entityName) {
         (content.protectedContentIds || []).includes(String(row.workEffortContentId))
     )
 }
+// Whether the user changes a file that is not kept: by the record's own rule for its files where it has one (get#ContentType
+// mayChangeFiles), else one they added, or any with mayChangeRecord (check#MayChangeRecord)
+const changesFile = (content, row, mayChangeRecord = false) =>
+    content.mayChangeFiles ?? ((!!row?.userId && row.userId === ec.user.userId) || mayChangeRecord)
 function mayChange(content, row, entityName, recordId, record = null) {
     if (
         !content ||
@@ -77,7 +81,7 @@ function mayChange(content, row, entityName, recordId, record = null) {
         (row.contentTypeEnumId === "PctCheckImage" && !content.paymentCanReadCheck)
     )
         return false
-    if (row.userId && row.userId === ec.user.userId) return true
+    if (content.mayChangeFiles != null || (row.userId && row.userId === ec.user.userId)) return changesFile(content, row)
     if (record && record.mayChangeRecord != null) return record.mayChangeRecord
     const answer = !!ec.service
         .sync()
@@ -130,4 +134,4 @@ function recoverable(trash, known = null) {
     return {drive: access.drive, content, row}
 }
 
-;({forCall, kept, mayChange, recoverable, query, rehash, working, extra})
+;({forCall, kept, changesFile, mayChange, recoverable, query, rehash, working, extra})
