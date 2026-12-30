@@ -27,9 +27,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TeamPlanner#e1a2f -->
     <transition name="staff" method="post">
         <actions>
-            <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="staffOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:'staff',
-                    partyId:staffPartyId}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(staffOut.message, 'success')</script></if>
+            <set field="staffOut" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('ironstone.projects.ResourceServices.decide#Allocation')
+                    .parameters({workEffortAllocationId:workEffortAllocationId, action:'staff', partyId:staffPartyId, recordRevision:(recordRevision || null)}))"/>
+            <if condition="staffOut"><script>ec.message.addMessage(staffOut.message, 'success')</script></if>
         </actions>
         <default-response url=".."><parameter name="list" value="unstaffed"/></default-response>
         <error-response url=".."/>
@@ -72,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="rateText" hide="!ratesShown"><default-field title="Cost"><display/></default-field></field>
                 <field name="staffLink" align="right" hide="!canStaff"><default-field title="">
                         <link url="staff" link-type="hidden-form-link" text="Staff" icon="sym_o_person_add" confirmation="Staff ${allocation.whoText} with ${name}?"
-                                parameter-map="{workEffortAllocationId:workEffortAllocationId, staffPartyId:partyId}"/></default-field></field>
+                                parameter-map="{workEffortAllocationId:workEffortAllocationId, staffPartyId:partyId, recordRevision:allocation.recordRevision}"/></default-field></field>
                 <columns type="mobile">
                     <column><field-ref name="name"/></column>
                     <column><field-ref name="fitText"/><field-ref name="freeText"/></column>

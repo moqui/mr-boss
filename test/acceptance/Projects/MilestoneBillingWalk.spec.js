@@ -236,7 +236,7 @@ feature("joe's approved week and Design's share become one client invoice: the d
             made.sheet = Array.from(ec.entity.find("mantle.work.time.TimeEntry").condition("workEffortId", made.cart).list())[0].timesheetId
             call("mantle.work.TimesheetServices.submit#Timesheet", { timesheetId: made.sheet })
         }))
-        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: made.sheet }))
+        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: made.sheet, recordRevision: call("mantle.work.TimesheetServices.get#TimesheetAccess", {timesheetId: made.sheet}).recordRevision }))
         const dialog = render("apps/Projects/Billing/Unbilled/CreateInvoice", { workEffortId: PROJECT })
         const draft = sys(() => call("ironstone.projects.BillingServices.get#InvoiceDraft", { workEffortId: PROJECT }).draft)
         const created = post("Billing/Unbilled/CreateInvoice/createInvoice", { workEffortId: PROJECT, timeEntryIds: draft.selectedIds, milestoneIds: draft.selectedMilestoneIds,

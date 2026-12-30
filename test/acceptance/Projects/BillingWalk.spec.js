@@ -131,7 +131,7 @@ feature("joe logs his week and submits it: Unbilled lists the project, its time 
 
 feature("john.doe approves the week; the time is ready and the invoice dialog offers each approved billable entry, all ticked", {
     when() {
-        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: made.sheet }))
+        sys(() => call("mantle.work.TimesheetServices.approve#Timesheet", { timesheetId: made.sheet, recordRevision: call("mantle.work.TimesheetServices.get#TimesheetAccess", {timesheetId: made.sheet}).recordRevision }))
         const ready = render("apps/Projects/Billing/Unbilled", { list: "ready", rootWorkEffortId: PROJECT })
         const dialog = render("apps/Projects/Billing/Unbilled/CreateInvoice", { workEffortId: PROJECT })
         const draft = sys(() => call("ironstone.projects.BillingServices.get#InvoiceDraft", { workEffortId: PROJECT }).draft)

@@ -52,6 +52,8 @@ const weekOf = (who, partyId) => as(who, () => json("Time/MyTime/week", Object.a
 const rowOf = (week, id) => Array.from(week.rowList).find((row) => row.workEffortId === id)
 const sheetId = () => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition({ partyId: "ORG_ZIZI_JD" })
         .condition("fromDate", "less-equals", new Date(at(9, 12))).condition("thruDate", "greater-than", new Date(at(9, 12))).one()?.timesheetId)
+// what a decision of the week names, as its page shows it
+const revision = () => sys(() => call("mantle.work.TimesheetServices.get#TimesheetAccess", { timesheetId: sheetId() }).recordRevision)
 
 spec({
     stepwise: true,
@@ -182,7 +184,7 @@ feature("joe submits the week: it is locked; john.doe finds it in To approve and
 
 feature("john.doe returns the week with a reason; joe sees it, fixes Friday and submits again", {
     when() {
-        const returned = post("Time/TimesheetDetail/decide", { timesheetId: sheetId(), action: "return", reason: "Friday is missing: add the review you did" })
+        const returned = post("Time/TimesheetDetail/decide", { timesheetId: sheetId(), recordRevision: revision(), action: "return", reason: "Friday is missing: add the review you did" })
         const seen = weekOf("joe.developer").week
         setNow(at(11, 17))
         const fixed = as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId: "TWK-2", day: "2037-12-11", hours: "4" }))
@@ -204,7 +206,7 @@ feature("john.doe returns the week with a reason; joe sees it, fixes Friday and 
 
 feature("john.doe approves it from Timesheets; the week is approved and read only, with who approved it", {
     when() {
-        const approved = post("Time/Timesheets/bulkAction", { bulk: "approve", selectedIds: sheetId(), list: "toApprove" })
+        const approved = post("Time/Timesheets/bulkAction", { bulk: "approve", selectedIds: sheetId() + "@" + revision(), list: "toApprove" })
         const week = weekOf("joe.developer").week
         return { approved, week, detail: render("apps/Projects/Time/TimesheetDetail", { timesheetId: sheetId() }) }
     },

@@ -114,9 +114,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/MyTime#ea67u mr-boss:outline/MyTime#eqtk7 -->
     <transition name="decide" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
-                weekDate: weekDate || null, reason: reason || null}).call() || {}
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {timesheetId: out.timesheetId, messageInfos: [{type: 'success', message: out.message}]})
+            // at the revision that the page showed; of a week changed since the page is told, and reads it again
+            ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').answer(
+                ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
+                    weekDate: weekDate || null, reason: reason || null, recordRevision: recordRevision || null}),
+                (out) => ({timesheetId: out.timesheetId}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

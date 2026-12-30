@@ -8,10 +8,29 @@
 // clock, Time import HR's).
 // Run: ./moq test mr-boss --spec PeopleAttendance
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
 const A = "mantle.humanres.AttendanceServices."
 const REASON = "Forgot to clock out at the till"
+const DAY = "mantle.humanres.attendance.AttendanceDay"
 const state = {}
+// The manager's own employment is for a time that has not ended
+function withManagerEmployed(work) {
+    const employment = thruDate =>
+        system(() =>
+            ec.entity
+                .find("mantle.party.PartyRelationship")
+                .condition("relationshipTypeEnumId", "PrtEmployee")
+                .condition("fromPartyId", asUser(users.manager, () => ec.user.userAccount.partyId))
+                .updateAll({thruDate})
+        )
+    employment(new Date(Date.now() + 90 * 86400000))
+    try {
+        return work()
+    } finally {
+        employment(null)
+    }
+}
 
 spec({
     stepwise: true,
@@ -67,22 +86,16 @@ feature(
     "Attendance as the manager: Tomas's day open with its punch as it came, what is missing, his correction and Approve; she approves it from Approvals",
     {
         when() {
-            // her own employment is for a time that has not ended
-            const employment = thruDate =>
-                system(() =>
-                    ec.entity
-                        .find("mantle.party.PartyRelationship")
-                        .condition("relationshipTypeEnumId", "PrtEmployee")
-                        .condition("fromPartyId", asUser(users.manager, () => ec.user.userAccount.partyId))
-                        .updateAll({thruDate})
-                )
-            employment(new Date(Date.now() + 90 * 86400000))
-            const rendered = asUser(users.manager, () => page("Time/Attendance", {attendanceDayId: state.dayId}))
-            employment(null)
+            const rendered = withManagerEmployed(() =>
+                asUser(users.manager, () => page("Time/Attendance", {attendanceDayId: state.dayId}))
+            )
             // HR sees the day and does not decide it: Approve selected tells why not, in words
+            const {recordRevision} = withManagerEmployed(() =>
+                asUser(users.manager, () => system(() => invoke(A + "find#Attendance", {toDecide: true})))
+            ).days.find(day => day.attendanceCorrectionId === state.asked.attendanceCorrectionId)
             const toldHr = asUser(users.hr, () => {
                 ec.message.clearAll()
-                page("Time/Attendance/approveSelected", {selectedIds: state.dayId})
+                page("Time/Attendance/approveSelected", {selectedIds: state.asked.attendanceCorrectionId + "@" + recordRevision})
                 const told = Array.from(ec.message.messageInfos || []).map(info => String(info.message))
                 ec.message.clearAll()
                 return told
@@ -117,6 +130,7 @@ feature(
                 rendered.output.includes("DOOR-1")
             rendered.output.includes(REASON) && rendered.output.includes("Approve") && rendered.output.includes("Refuse")
             toldHr.length == 1 && toldHr[0].startsWith("0 corrections approved; not approved: ")
+            !toldHr[0].includes("changed since")
             !/server's log|Error|[A-Z]_[A-Z]+:/.test(toldHr[0])
             // Close goes back to the list, and not to the day again
             const closes = Array.from(rendered.output.matchAll(/<(?:a|m-link|q-btn)\b[^>]*href="([^"]*)"[^>]*>(?:(?!<\/(?:a|m-link|q-btn)>)[^])*?Close/g), found => found[1])
@@ -128,6 +142,59 @@ feature(
         }
     }
 )
+
+feature("corrections are approved as the approver's list showed them: one asked anew since is refused, the others selected are approved", {
+    when() {
+        const asEmployee = (service, parameters) => asUser(users.employee, () => system(() => invoke(A + service, parameters)))
+        const imported = asUser(users.hr, () =>
+            system(() => {
+                const {attendanceImportId} = invoke(A + "preview#Import", {
+                    organizationPartyId: ids.organizationId,
+                    importText:
+                        "worker,time,direction,id\n" +
+                        "tomas.lindqvist@biziwork.example,2026-10-06 08:02,in,DOOR-3\n" +
+                        "tomas.lindqvist@biziwork.example,2026-10-07 08:02,in,DOOR-4\n",
+                    fileName: "shop-door-2.csv",
+                    sourceSystem: "Shop door",
+                    timeZone: "America/Chicago",
+                    workerIdKind: "workEmail"
+                })
+                return invoke(A + "import#Records", {attendanceImportId})
+            })
+        )
+        const ask = (attendanceDate, thruTime) => {
+            const {attendanceDayId} = system(() =>
+                ec.entity.find(DAY).condition({partyRelationshipId: ids.employmentId, attendanceDay: attendanceDate}).one()
+            )
+            const {attendanceCorrectionId} = asEmployee("request#Correction", {attendanceDayId, fromTime: "08:00", thruTime, reason: REASON})
+            return {attendanceDayId, attendanceCorrectionId}
+        }
+        const status = attendanceDayId => system(() => ec.entity.find(DAY).condition({attendanceDayId}).one()).statusId
+        const asked = [ask("2026-10-06", "12:00"), ask("2026-10-07", "16:30")]
+        return withManagerEmployed(() => {
+            const listed = () =>
+                asUser(users.manager, () => system(() => invoke(A + "find#Attendance", {toDecide: true}))).days
+            const approveListed = days =>
+                asUser(users.manager, () =>
+                    links.told("apps/People/Time/Attendance/approveSelected", {selectedIds: days.map(day => day.attendanceCorrectionId + "@" + day.recordRevision).join(",")})
+                )
+            const before = listed()
+            asEmployee("decide#Correction", {attendanceCorrectionId: asked[0].attendanceCorrectionId, decision: "withdraw"})
+            ask("2026-10-06", "23:00")
+            const messages = approveListed(before)
+            const together = asked.map(row => status(row.attendanceDayId))
+            // looked at again, it is approved as it is now
+            approveListed(listed())
+            return {imported, count: before.length, messages, together, last: status(asked[0].attendanceDayId)}
+        })
+    },
+    then({imported, count, messages, together, last}) {
+        imported.importedCount == 2 && count == 2
+        messages == ["1 correction approved; not approved: Tomas Lindqvist 2026-10-06: This correction changed since it was read; open it again"]
+        together == ["AdsCorrectionAsked", "AdsCorrected"]
+        last == "AdsCorrected"
+    }
+})
 
 feature("Time import as HR shows the rows that were not imported and why; Admin's Imports lists the run with People's place", {
     when() {

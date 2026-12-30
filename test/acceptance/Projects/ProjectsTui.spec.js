@@ -311,7 +311,10 @@ feature("My time in the terminal: joe logs time, starts and stops the timer, del
         const submitted = as("joe.developer", () => post("Time/MyTimeTui/decide", { action: "submit", weekDate: WEEK }))
         const afterSubmit = week()
         const approverTwin = tui("Time/MyTimeTui", { partyId: "ORG_ZIZI_JD", weekDate: WEEK })
-        const returned = post("Time/MyTimeTui/decide", { action: "return", partyId: "ORG_ZIZI_JD", weekDate: WEEK, timesheetId: afterSubmit.timesheet.timesheetId,
+        const returned = post("Time/MyTimeTui/decide", { action: "return", 
+            // as the terminal's page sends it
+            recordRevision: /"(v1:[^"]+)"/.exec(approverTwin.output)?.[1],
+            partyId: "ORG_ZIZI_JD", weekDate: WEEK, timesheetId: afterSubmit.timesheet.timesheetId,
             reason: "Split the terminal entry by day" })
         const afterReturn = week()
         return { twin, logged, second, afterLog, deleted, started, running, runningTwin, stopped, afterStop, submitted, afterSubmit, approverTwin, returned, afterReturn }
@@ -423,7 +426,9 @@ feature("the Team planner in the terminal: john.doe moves a requested allocation
         const fromBefore = millisOf(sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one()).fromDate)
         const moved = post("Resources/TeamPlannerTui/moveAllocation", { rootWorkEffortId: PROJECT, workEffortAllocationId: id, shiftDays: "7" })
         const row = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
-        const approved = post("Resources/TeamPlannerTui/decideAllocation", { rootWorkEffortId: PROJECT, workEffortAllocationId: id, action: "approve" })
+        const approved = post("Resources/TeamPlannerTui/decideAllocation", { rootWorkEffortId: PROJECT, action: "approve",
+            // the choice of the planner as it is drawn after the move, which names the revision
+            workEffortAllocationId: new RegExp('"(' + id + '@[^"]+)"').exec(tui("Resources/TeamPlannerTui", { rootWorkEffortId: PROJECT }).output)?.[1] })
         const decided = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
         sys(() => call("update#mantle.approval.ApprovalPolicy", { approvalPolicyId: rule, thruDate: ec.user.nowTimestamp }))
         return { id, twin, moved, shiftedDays: Math.round((millisOf(row.fromDate) - fromBefore) / 86400000), approved, status: decided.statusId }

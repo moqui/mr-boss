@@ -200,9 +200,11 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
 
     <service verb="decide" noun="Allocation">
         <description>An allocation's action from the planner, Allocations or ProjectTeam: approve, reject (with a reason), cancel,
-            or staff (partyId; an approver allocates it too).</description>
+            or staff (partyId; an approver allocates it too). A decision names the revision that the page showed (recordRevision, of the
+            allocation's row).</description>
         <in-parameters>
             <parameter name="workEffortAllocationId" required="true"/>
+            <parameter name="recordRevision"/>
             <parameter name="action" required="true"/>
             <parameter name="reason"/>
             <parameter name="partyId"/>
@@ -213,6 +215,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                 cancel: 'mantle.work.ResourceServices.cancel#Allocation', staff: 'mantle.work.ResourceServices.staff#Allocation'}
             if (!names[action]) { ec.message.addError(ec.resource.expand('Not an allocation action: ${action}', '', {action})); return }
             const params = {workEffortAllocationId: workEffortAllocationId}
+            if (action !== 'cancel') params.recordRevision = recordRevision || null
             if (action === 'reject') params.reason = reason || null
             if (action === 'staff') params.partyId = partyId || ''
             message = ec.service.sync().name(names[action]).parameters(params).call()?.message || null
@@ -220,9 +223,10 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
     </service>
 
     <service verb="bulk" noun="Allocations">
-        <description>Allocations' bulk decisions on the selected rows (selectedIds, a comma list): approve or reject (with a reason),
-            each on its own, in a transaction of its own; the rest go on after a failure, and the message names the person and the
-            project of each one that is not changed (its ID where the user does not see it) with the reason.</description>
+        <description>Allocations' bulk decisions on the selected rows (selectedIds, a comma list of workEffortAllocationId@revision, as
+            each was listed): approve or reject (with a reason), each on its own, in a transaction of its own; the rest go on after a
+            failure. The message names who one changed since is of, and the person and the project of each other one that is not
+            changed (its ID where the user does not see it) with the reason.</description>
         <in-parameters>
             <parameter name="action" required="true"/>
             <parameter name="selectedIds"/>
@@ -231,24 +235,20 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
         <out-parameters><parameter name="message"/><parameter name="doneCount" type="Integer"/><parameter name="failedCount" type="Integer"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const ids = String(selectedIds || '').split(',').map((id) => id.trim()).filter((id) => id)
+            const decisions = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js')
+            const picked = decisions.selected(selectedIds)
             doneCount = 0; failedCount = 0
-            if (!ids.length) { ec.message.addError(L('Select the allocations first')); return }
+            if (!picked.length) { ec.message.addError(L('Select the allocations first')); return }
             if (!['approve', 'reject'].includes(action)) { ec.message.addError(ec.resource.expand('Not an allocation action: ${action}', '', {action})); return }
             if (action === 'reject' && !String(reason || '').trim()) { ec.message.addError(L('Say why the allocations are rejected')); return }
             const notChanged = ec.resource.script('component://mr-boss/service/ironstone/shared/NotChanged.js')
-            const failed = []
-            for (const id of ids) {
-                const what = `Allocations bulk ${action}: ${id}`
-                let why = null
-                ec.message.pushErrors()
-                try {
-                    ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation')
-                        .parameters({workEffortAllocationId: id, action: action, reason: reason || null}).requireNewTransaction(true).call()
-                    why = notChanged.why(what)
-                } catch (err) { why = notChanged.why(what, err) }
-                finally { ec.message.clearErrors(); ec.message.popErrors() }
-                if (why) { failedCount++; failed.push({id, why}) } else doneCount++
+            const failed = [], changed = []
+            for (const {id, recordRevision} of picked) {
+                const decided = notChanged.decideOne(`Allocations bulk ${action}: ${id}`, ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation')
+                        .parameters({workEffortAllocationId: id, action: action, reason: reason || null, recordRevision: recordRevision}))
+                if (decided.out) { doneCount++; continue }
+                failedCount++
+                if (decided.changed) changed.push(id); else failed.push({id, why: decided.words})
             }
             // whose they are, from the rows the user sees, read once a project
             const whose = new Map(), read = new Set()
@@ -263,8 +263,15 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                     whose.set(row.workEffortAllocationId, row.whoText + ', ' + row.projectName)
             }
             message = ec.resource.expand(action === 'approve' ? '${doneCount} approved' : '${doneCount} rejected', '', {doneCount})
-                    + (failedCount ? ec.resource.expand('; ${failedCount} not changed: ${names}', '', {failedCount,
+                    + (failed.length ? ec.resource.expand('; ${failedCount} not changed: ${names}', '', {failedCount: failed.length,
                         names: failed.map(({id, why}) => (whose.get(id) || id) + ' (' + why + ')').join('; ')}) : '')
+            if (changed.length) {
+                // a placeholder has no person yet: its id
+                const people = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAllocation').condition('workEffortAllocationId', 'in', changed)
+                        .disableAuthz().list()).map((row) => row.partyId ? decisions.names([row.partyId])[0] : row.workEffortAllocationId)
+                message += '. ' + ec.resource.expand('Changed since they were listed, look at them again: ${names}', '',
+                        {names: Array.from(new Set(people)).join(', ')})
+            }
         ]]></script></actions>
     </service>
 
@@ -310,13 +317,15 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
     </service>
     <service verb="decorate" noun="AllocationRows" allow-remote="false">
         <description>Texts, colors and links of allocation rows (find#Allocations): whoText, periodText, statusColor, projectUrl,
-            personUrl, rowKey.</description>
+            personUrl, selectionKey.</description>
         <in-parameters><parameter name="rowList" type="List"/></in-parameters>
         <out-parameters><parameter name="rowList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const colors = {WealRequested: 'grey', WealAllocated: 'primary', WealRejected: 'negative', WealCancelled: 'negative'}
-            rowList = Array.from(rowList || []).map((row) => Object.assign({}, row, {rowKey: row.workEffortAllocationId,
+            rowList = Array.from(rowList || []).map((row) => Object.assign({}, row, {
+                // what is ticked names the revision listed
+                selectionKey: row.workEffortAllocationId + (row.recordRevision ? '@' + row.recordRevision : ''),
                 whoText: row.personName || ([row.roleText, row.skillText ? '(' + row.skillText + ')' : ''].filter((part) => part).join(' ') || L('A person')),
                 roleSkillText: [row.roleText, row.skillText].filter((part) => part).join(' · '),
                 periodText: row.fromText + ' – ' + row.thruText, amountText: row.allocationPercent != null ? row.hoursText + ' ' + L('of capacity') : row.hoursText + ' ' + L('a week'),

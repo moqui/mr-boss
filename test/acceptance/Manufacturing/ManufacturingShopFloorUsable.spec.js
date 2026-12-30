@@ -300,7 +300,14 @@ feature("the supervisor approves the handler's week on ProductionTime, writing t
         const timesheetId = entry.timesheetId
         const timePage = asUser(users.supervise, () => page("ShopFloor/ProductionTime", {workEffortId: f.runId}, "html"))
         const submitted = post(users.material, "ShopFloor/ProductionTime/submitWeek", {workEffortId: f.runId, timesheetId})
-        const approved = post(users.supervise, "ShopFloor/ProductionTime/approveWeek", {workEffortId: f.runId, timesheetId})
+        // the page itself sends the revision of the week it shows
+        const submittedPage = asUser(users.supervise, () => page("ShopFloor/ProductionTime", {workEffortId: f.runId}, "html"))
+        const recordRevision = /name="recordRevision"[^>]*value="([^"]+)"/.exec(submittedPage.output)?.[1]
+        const approved = post(users.supervise, "ShopFloor/ProductionTime/approveWeek", {
+            workEffortId: f.runId,
+            timesheetId,
+            recordRevision
+        })
         const afterApproval = rows(EVENT, {sourceRecordEntityName: TIME, sourceRecordId: entry.timeEntryId})
         const reopened = post(users.supervise, "ShopFloor/ProductionTime/reopenWeek", {
             workEffortId: f.runId,

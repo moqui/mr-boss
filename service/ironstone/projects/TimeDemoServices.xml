@@ -89,7 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
                     })
                     const sheet = sheetOf('joe', week2)
                     as('joe', at(week1, 9), () => call(`${TS}.submit#Timesheet`, {timesheetId: sheet}))
-                    as('john', at(week1, 14), () => call(`${TS}.approve#Timesheet`, {timesheetId: sheet}))
+                    as('john', at(week1, 14), () => call(`${TS}.approve#Timesheet`, {timesheetId: sheet,
+                        recordRevision: call(`${TS}.get#TimesheetAccess`, {timesheetId: sheet}).recordRevision}))
                 })
                 step('Joe last week, submitted', () => {
                     weekdays(week1).forEach((day, i) => {
@@ -111,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const sheet = sheetOf('bob', week1)
                     as('bob', at(week0, 8), () => call(`${TS}.submit#Timesheet`, {timesheetId: sheet}))
                     as('john', at(week0, 10), () => call(`${TS}.return#Timesheet`, {timesheetId: sheet,
+                        recordRevision: call(`${TS}.get#TimesheetAccess`, {timesheetId: sheet}).recordRevision,
                         reason: 'Friday has no time: add the testing you did, or log it as leave.'}))
                 })
                 step('This week', () => {

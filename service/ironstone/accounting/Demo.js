@@ -1577,9 +1577,10 @@ function budgets(currency) {
                     amountMain: 1200
                 })
         })
-        asDemoUser("finance.approve", () =>
-            policy.call("mantle.other.BudgetServices.change#BudgetState", {budgetId, action: "approve"})
-        )
+        asDemoUser("finance.approve", () => {
+            const {recordRevision} = policy.call("mantle.other.BudgetServices.get#BudgetAmounts", {budgetId})
+            policy.call("mantle.other.BudgetServices.change#BudgetState", {budgetId, action: "approve", recordRevision})
+        })
         const raised = asDemoUser("finance.gl", () =>
             policy.call("mantle.other.BudgetServices.revise#Budget", {
                 budgetId,

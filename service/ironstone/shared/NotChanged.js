@@ -55,4 +55,25 @@ function why(what, error = null) {
     const lines = isHeld ? heldInWords() : thrown.split("\n").map(inWords)
     return Array.from(new Set(lines.filter(Boolean))).join("; ") || L(FAULT)
 }
-;({why})
+// One decision of several of a page, of the record as it was listed (PageDecisions.js of mr-mantle): {out}, what the service answers, or
+// {words, changed}: why it was not made, and whether the record changed since. Nothing stays in ec.message, so the others go on.
+function decideOne(what, call) {
+    ec.message.pushErrors()
+    try {
+        let out = null
+        let error = null
+        try {
+            out = call.requireNewTransaction(true).call() || {}
+        } catch (thrown) {
+            error = thrown
+        }
+        const said = [ec.message.getErrorsString() || "", error == null ? "" : String(error.message || error)].join("\n")
+        const words = why(what, error)
+        if (words === null) return {out}
+        return {words, changed: /^(?:Error: )*(?:REVISION_CHANGED|REVISION_REQUIRED|SOURCE_CHANGED): /m.test(said)}
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+;({why, decideOne})

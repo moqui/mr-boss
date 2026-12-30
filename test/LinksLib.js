@@ -39,4 +39,16 @@ const linkTo = (output, path, options = {}) =>
 // the hrefs of a render that start with //, which a browser reads as a host
 const hostHrefs = output => String(output).match(/href="\/\/[^"]*"/g) || []
 
-;({webPage, linkTo, hostHrefs})
+// What a page says after a post to a transition, as its form posts it: the texts of the errors, else of the messages
+function told(path, parameters = {}) {
+    const result = ec.screen
+        .makeTest()
+        .rootScreen("component://webroot/screen/webroot.xml")
+        .header("Accept", "application/json")
+        .render(path, parameters, "post")
+    ec.message.clearAll()
+    const errors = Array.from(result.errorMessages || [])
+    return errors.length ? errors : Array.from(result.jsonObject?.messageInfos || []).map(info => info.message)
+}
+
+;({webPage, linkTo, hostHrefs, told})

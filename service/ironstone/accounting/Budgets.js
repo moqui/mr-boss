@@ -265,6 +265,8 @@ function budgetDetail(p) {
         revisionText:
             revisionNumber == null ? "Draft" : revisionNumber === 0 ? "As approved" : "As of revision " + revisionNumber,
         canEdit: !!c.budgetEdit && statusId === "BudgetDraft",
+        // what the approval names
+        recordRevision: amounts.recordRevision || null,
         canApprove: !!c.budgetApprove && statusId === "BudgetDraft",
         // why not, for one who wrote it
         approveRefusal:

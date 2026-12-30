@@ -31,8 +31,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Timesheets#epklg -->
     <transition name="decide" method="post">
         <actions>
-            <service-call name="ironstone.projects.TimeServices.decide#Week" out-map="decideOut" in-map="{action:action, timesheetId:timesheetId, reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
+            <!-- at the revision that the page showed; of a week changed since the page is drawn again with what it is now -->
+            <set field="decideOut" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('ironstone.projects.TimeServices.decide#Week')
+                    .parameters({action:action, timesheetId:timesheetId, reason:(reason || null), recordRevision:(recordRevision || null)}))"/>
+            <if condition="decideOut"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="timesheetId"/></default-response>
         <error-response url="."/>
@@ -89,13 +92,14 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                     <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
-                        <link url="decide" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt" parameter-map="{timesheetId:timesheetId, action:'approve'}"
+                        <link url="decide" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt" parameter-map="{timesheetId:timesheetId, action:'approve', recordRevision:access.recordRevision}"
                                 condition="access.canApprove"/>
                         <container-dialog id="TimesheetReturnDialog" button-text="Return" icon="sym_o_undo" width="480" title="Return the week" condition="access.canReturn">
                             <!-- hemp: mr-boss:outline/Timesheets#epklg -->
                             <form-single name="ReturnWeek" transition="decide" focus-field="reason">
                                 <field name="timesheetId"><default-field><hidden/></default-field></field>
                                 <field name="action" from="'return'"><default-field><hidden/></default-field></field>
+                                <field name="recordRevision" from="access.recordRevision"><default-field><hidden/></default-field></field>
                                 <field name="reason"><default-field title="What to change"><text-area rows="3" cols="50"/></default-field></field>
                                 <field name="submitButton"><default-field title="Return"><submit/></default-field></field>
                             </form-single>

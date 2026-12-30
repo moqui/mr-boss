@@ -1,4 +1,4 @@
-// Focused regressions for MyTime's submitted snapshots and pending responses, and its entry dialog's date and time fields; no server or
+// Focused regressions for MyTime's submitted snapshots and pending responses, an approval after the user's own change, and its entry dialog's date and time fields; no server or
 // workflow fixtures.
 let page
 spec({
@@ -22,7 +22,7 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
             window.weekAnswer = () => ({week: {partyId: 'WORKER', isMine: true, isThisWeek: true, weekStart: day, label: 'Nov 9–15',
                 personOptions: [], expectedTotal: 8, total: saved.A + saved.B, billableTotal: saved.A + saved.B,
                 serverNow: Date.now(), timer: runningTimer && Object.assign({}, runningTimer), timesheet: {statusId: 'TmshInProcess', returned: false},
-                access: {canEdit: true}, dayList: [{day, label: 'Monday', dateLabel: 'Nov 9', expected: 8, total: saved.A + saved.B, isWorkday: true}],
+                access: {canEdit: true, canApprove: !!window.approver, recordRevision: 'A' + saved.A + 'B' + saved.B}, dayList: [{day, label: 'Monday', dateLabel: 'Nov 9', expected: 8, total: saved.A + saved.B, isWorkday: true}],
                 rowList: ['A', 'B'].map(id => ({workEffortId: id, workEffortName: 'Item ' + id, isOpen: true, total: saved[id],
                     cells: {[day]: {hours: saved[id], entryIds: saved[id] ? [id + '-ENTRY'] : []}}})),
                 entryList: ['A', 'B'].filter(id => saved[id]).map(id => ({timeEntryId: id + '-ENTRY', workEffortId: id, day, hours: saved[id], billable: true})),
@@ -161,6 +161,47 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
         )
         page.evaluate(async () => {
             vm.$refs.screen.decision.open = false
+            await settle()
+            return true
+        })
+        // An approver's own change on its way: the week is approved as it is after that change, not refused for it
+        page.evaluate(async () => {
+            window.approver = true
+            await vm.$refs.screen.load()
+            await settle()
+            return true
+        })
+        const approve = page.getByRole("button", {name: "Approve"})
+        page.getByLabel("A Monday").fill("6")
+        page.getByLabel("B Monday").click()
+        page.waitFor(() => pending.some(one => !one.done && one.name === "saveCell" && one.params.hours === "6"))
+        assert.equal(approve.isEnabled(), false, "Approve waits for the user's own change")
+        page.evaluate(() => {
+            const request = pending.find(one => !one.done && one.name === "saveCell" && one.params.hours === "6")
+            request.done = true
+            saved.A = 6
+            request.resolve({json: {timeEntryId: "A-ENTRY", hours: 6}})
+            return true
+        })
+        page.waitFor(() => saved.A === 6 && !vm.$refs.screen.saving)
+        approve.click()
+        page.waitFor(() => pending.some(one => !one.done && one.name === "decide"))
+        assert.equal(
+            page.evaluate(() => pending.find(one => !one.done && one.name === "decide").params.recordRevision),
+            "A6B4",
+            "the week is approved at the revision with the user's own change"
+        )
+        page.evaluate(async () => {
+            answer("decide", false)
+            window.approver = false
+            await settle()
+            return true
+        })
+        page.getByLabel("A Monday").fill("7")
+        page.getByLabel("B Monday").click()
+        page.waitFor(() => pending.some(one => !one.done && one.name === "saveCell"))
+        page.evaluate(async () => {
+            answer("saveCell", true)
             await settle()
             return true
         })

@@ -209,7 +209,8 @@ feature("the manager approves the report's submitted week in People's Timesheets
         // Timesheets under People, html (its rows): the report's week to approve, linking People's TimesheetDetail
         const list = asUser(users.manager, () => page("Time/Timesheets", {list: "toApprove"}, "html"))
         const hrApprove = asUser(users.hr, () => refusal(TS + "approve#Timesheet", {timesheetId: state.sheetId}))
-        const approved = post(users.manager, "Time/TimesheetDetail/decide", {action: "approve", timesheetId: state.sheetId})
+        const {recordRevision} = asUser(users.manager, () => system(() => invoke(TS + "get#TimesheetAccess", {timesheetId: state.sheetId})))
+        const approved = post(users.manager, "Time/TimesheetDetail/decide", {action: "approve", timesheetId: state.sheetId, recordRevision})
         const sheet = system(() => ec.entity.find("mantle.work.time.Timesheet").condition("timesheetId", state.sheetId).one())
         return {submitted, list, hrApprove, approved, status: sheet?.statusId}
     },
