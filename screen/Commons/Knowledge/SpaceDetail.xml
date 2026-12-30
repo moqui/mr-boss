@@ -54,17 +54,18 @@ along with this software (see the LICENSE.md file). If not, see
                 restrictView: restrictView === 'Y' ? 'Y' : 'N', restrictUpdate: restrictUpdate === 'Y' ? 'Y' : 'N'}).call()
             if (!ec.message.hasError()) ec.message.addMessage(ec.l10n.localize(restrictView === 'Y' || restrictUpdate === 'Y' ? 'Page restricted' : 'Page open to the space again'), 'success')
         ]]></script></actions>
-        <default-response url="."><parameter name="wikiSpaceId"/></default-response>
+        <!-- the page of the save is not one that Knowledge, the screen above, shows -->
+        <default-response url="."><parameter name="wikiSpaceId"/><parameter name="pagePath" from="null"/><parameter name="wikiPageId" from="null"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
     <transition name="storePageMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.store#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId, permission:(permission || 'view')}"/>
-        <default-response url="."><parameter name="wikiSpaceId"/></default-response>
+        <default-response url="."><parameter name="wikiSpaceId"/><parameter name="wikiPageId" from="null"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
     <transition name="removePageMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.remove#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId}"/>
-        <default-response url="."><parameter name="wikiSpaceId"/></default-response>
+        <default-response url="."><parameter name="wikiSpaceId"/><parameter name="wikiPageId" from="null"/></default-response>
     </transition>
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
