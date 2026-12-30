@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the users of the members drop-down -->
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
+            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, toShare:true}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.userList || []).filter((user) =&gt; user.value !== ec.user.userId).map((user) =&gt; ({value: user.value, label: user.label})))</script>
         </actions>
         <default-response type="none"/>

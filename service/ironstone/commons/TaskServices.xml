@@ -795,7 +795,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ]]></script>
                 <return/>
             </if>
-            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, limit:20}" out-map="found"/>
+            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, limit:20, toShare:true}" out-map="found"/>
             <script>optionList = Array.from(found.userList || []).map((user) => ({value: user.partyId, label: user.label}))</script>
         </actions>
     </service>

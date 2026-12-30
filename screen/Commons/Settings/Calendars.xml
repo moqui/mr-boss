@@ -59,6 +59,10 @@ along with this software (see the LICENSE.md file). If not, see
             if (!shareUserId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user'), null); return }
             // a user, or in a household's request all of the household (searchUsers)
             const isGroup = String(shareUserId).startsWith('group:')
+            // somebody whom a child may ask in as a guest is asked first (Mantle's TrustedGuests.js)
+            const asked = isGroup ? null : ec.resource.script('component://mr-mantle/service/mantle/party/TrustedGuests.js')
+                .ask({userId: shareUserId, thingKey: 'calendar:' + calendarId, permissionEnumId: permissionEnumId || 'CalpView'})
+            if (asked) { ec.message.addMessage(asked, 'success'); return }
             ec.service.sync().name('mantle.work.CalendarServices.share#Calendar').parameters({calendarId: calendarId,
                 userId: isGroup ? null : shareUserId, userGroupId: isGroup ? String(shareUserId).slice(6) : null,
                 permissionEnumId: permissionEnumId || 'CalpView'}).call()
@@ -155,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the users of the share dialog -->
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
+            <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, toShare:true}" out-map="found"/>
             <script><![CDATA[
                 // in a household's request all of the household first (Mantle's HouseholdShares.js)
                 const {audience, groupName} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
@@ -163,7 +167,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const all = household ? [{value: 'group:' + household, label: ec.resource.expand('Everyone in ${householdName}', '', {householdName: groupName(household)})}] : []
                 const asked = String(term || '').trim().toLowerCase()
                 ec.web.sendJsonResponse(all.filter((option) => option.label.toLowerCase().includes(asked)).concat(Array.from(found.userList || [])
-                    .filter((user) => user.value !== ec.user.userId).map((user) => ({value: user.value, label: user.label}))))
+                    .filter((user) => user.value !== ec.user.userId).map((user) => ({value: user.value, label: user.label})))
+                    .concat(ec.resource.script('component://mr-mantle/service/mantle/party/TrustedGuests.js').offered(asked).map(({userId, label}) => ({value: userId, label}))))
             ]]></script>
         </actions>
         <default-response type="none"/>
