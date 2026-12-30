@@ -68,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 cardUrl: card.linkPath ? places[card.linkPath] || null : null,
                 cardParameters: card.parameters ? Object.assign({organizationPartyId: scope.organizationPartyId}, card.parameters) : {}}))"/>
         <set field="upcomingRows" from="Array.from(upcomingFound?.rows || []).map(row =&gt; Object.assign({}, row, {
+                kind: ec.l10n.localize(row.kind || ''), state: ec.l10n.localize(row.state || ''),
                 registeredText: row.capacity == null ? '' : ec.resource.expand('${registeredCount} of ${capacity}', '', row),
                 rowUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordId ? '?' + (row.recordParameter || 'marketingCampaignId') + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
         <set field="upcomingSources" from="Array.from(upcomingFound?.sources || []).map(source =&gt; Object.assign({}, source, {
