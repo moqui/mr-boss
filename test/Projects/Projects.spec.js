@@ -84,6 +84,14 @@ feature("the chips and the find narrow the projects the user sees, templates lef
         acme.hoursText == "32 of 160 h"
         acme.budgetUsedText != ""
         found.all.withMoney == true
+        // each project has its own people and numbers, and one alone the same as in the list
+        const iron = found.all.rowList.find((row) => row.workEffortId === "IRON")
+        iron.clientPartyId != acme.clientPartyId
+        iron.nextMilestoneId != acme.nextMilestoneId
+        iron.itemCount >= 1
+        iron.subProjectCount == 0
+        found.health.rowList == [iron]
+        found.text.rowList == [acme]
     },
 })
 
