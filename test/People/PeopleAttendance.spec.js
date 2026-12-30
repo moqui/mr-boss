@@ -117,6 +117,9 @@ feature(
                 rendered.output.includes("Shop door") &&
                 rendered.output.includes("DOOR-1")
             rendered.output.includes(REASON) && rendered.output.includes("Approve") && rendered.output.includes("Refuse")
+            // Close goes back to the list, and not to the day again
+            const closes = Array.from(rendered.output.matchAll(/<(?:a|m-link|q-btn)\b[^>]*href="([^"]*)"[^>]*>(?:(?!<\/(?:a|m-link|q-btn)>)[^])*?Close/g), found => found[1])
+            closes.length > 0 && closes.every(href => !href.includes("attendanceDayId"))
             // the notice names the person and the day, never the reason
             String(notice.titleText).includes("Tomas Lindqvist on 2026-10-05") && !String(notice.titleText).includes(REASON)
             !String(notice.messageJson).includes(REASON)
