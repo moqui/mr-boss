@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-header title="Settings of ${sectionId}"/>
                         <box-body-nopad>
                             <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
-                            <form-list name="SectionSettings" list="settingRows" transition="saveSetting" paginate="false">
+                            <form-list name="SectionSettings" list="settingRows" transition="saveSetting" key-fields="themeId,template,sectionId,settingId" paginate="false">
                                 <field name="themeId"><default-field><hidden default-value="${themeId}"/></default-field></field>
                                 <field name="template"><default-field><hidden default-value="${template}"/></default-field></field>
                                 <field name="sectionId"><default-field><hidden default-value="${sectionId}"/></default-field></field>
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Theme settings"/>
                 <box-body-nopad>
                     <!-- hemp: mr-boss:outline/ThemeEditor#eus4w -->
-                    <form-list name="ThemeSettings" list="globalRows" transition="saveSetting" paginate="false">
+                    <form-list name="ThemeSettings" list="globalRows" transition="saveSetting" key-fields="themeId,settingId" paginate="false">
                         <field name="themeId"><default-field><hidden default-value="${themeId}"/></default-field></field>
                         <field name="template"><default-field><hidden default-value="${template}"/></default-field></field>
                         <field name="scope"><default-field><hidden/></default-field></field>
