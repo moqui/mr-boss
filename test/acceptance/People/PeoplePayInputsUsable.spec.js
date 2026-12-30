@@ -236,10 +236,14 @@ feature(
             const bonus = liveInputs(tomasEmploymentId).find(row => row.inputTypeEnumId === "PitAdjustment")
             const toDecide = asUser(users.payApprover, () => page("Payroll/PayAdjustments", {show: "decide"}, "html"))
             const operatorDecides = as(users.payroll, S + "find#Adjustments", {show: "decide"}).adjustments?.length || 0
+            // the revision the approver's list shows it at
+            const recordRevision = Array.from(as(users.payApprover, S + "find#Adjustments", {show: "decide"}).adjustments || []).find(
+                row => row.payrollInputId === bonus?.payrollInputId
+            )?.revision
             const approved = request(
                 users.payApprover,
                 "apps/People/Payroll/PayAdjustments/decideAdjustment",
-                {payrollInputId: bonus?.payrollInputId, decision: "approve"},
+                {payrollInputId: bonus?.payrollInputId, decision: "approve", recordRevision},
                 "post"
             )
             const after = system(() => ec.entity.find(INPUT).condition("payrollInputId", bonus?.payrollInputId).one())
