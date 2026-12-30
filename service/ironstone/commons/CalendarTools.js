@@ -441,7 +441,8 @@ function planSeries(p, {place, event, scope, apart}) {
     if (p.tell === true && !event.isOrganizer && people.length) throw refused('Only the organizer tells the people of an event: leave tell out')
     return {place, event, was, span, scope, recurring, keyMs, people, apart, tell: event.isOrganizer && people.length > 0 && p.tell !== false}
 }
-// the rooms and equipment of the event at its new time: an outage is refused, a clash too unless the user keeps it
+// the rooms and equipment of the event at its new time: an outage is refused, a clash too unless the user keeps it, and equipment that
+// the user could not book any more is told
 function bookingWords({event, span}, allowClash) {
     const out = call(EVENTS + 'check#ResourceBookings', {workEffortId: event.workEffortId, startDate: new Date(spanStart(span)), endDate: new Date(spanEnd(span)), checkOnly: true, allowConflicts: !!allowClash})
     const clashes = list(out.conflictList), hard = clashes.find((one) => one.hard)
@@ -449,7 +450,7 @@ function bookingWords({event, span}, allowClash) {
     const names = [...new Set(clashes.map((one) => quoted(one.resourceName, 60)))]
     if (names.length && !allowClash) throw refused(`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked then: choose another time, or give allowClash when the user wants to keep the booking over the other`)
     const asked = list(out.bookingList).filter((one) => /Requested$/.test(String(one.statusId || ''))).map((one) => quoted(one.resourceName, 60))
-    return [...(names.length ? [`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked by another event then too, and kept for both.`] : []), ...(asked.length ? [`${joined(asked)} ${asked.length === 1 ? 'is' : 'are'} asked for again: the approvers get a notice.`] : [])]
+    return [...(names.length ? [`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked by another event then too, and kept for both.`] : []), ...(asked.length ? [`${joined(asked)} ${asked.length === 1 ? 'is' : 'are'} asked for again: the approvers get a notice.`] : []), ...list(out.warningList).map((text) => plain(text, 300))]
 }
 // How each one of a series moves, by the clock its rule goes by, and the user's own for those to come where it is another. The
 // days of an all-day series are the user's, as they see them.

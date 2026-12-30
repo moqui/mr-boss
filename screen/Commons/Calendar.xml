@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
             const clashes = Array.from(out.conflictList || [])
             ec.web.sendJsonResponse({targetWorkEffortId: out.targetWorkEffortId, messageInfos: [{type: 'success', message: out.message}].concat(clashes.length
                 ? [{type: 'warning', message: ec.resource.expand('Booked then too: ${list}', '', {list: Array.from(new Set(clashes.map((clash) =>
-                    clash.resourceName + ' (' + clash.workEffortName + ')'))).join(', ')})}] : [])})
+                    clash.resourceName + ' (' + clash.workEffortName + ')'))).join(', ')})}] : [], places.warnings(out))})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
