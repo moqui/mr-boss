@@ -339,6 +339,8 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="term"/>
             <parameter name="limit" type="Integer" default="10"/>
+            <parameter name="toShare" type="Boolean" default="false"><description>To give them something by name: for a child only
+                those whom it reaches (Mantle's HouseholdShares.js)</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="userList" type="List"/></out-parameters>
         <actions>
@@ -364,7 +366,9 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 // the people of one's household are found, whatever the chat-target of a business says of them
                 const refused = homePartyIds ? new Set() : refusedOf(Array.from(accountList).map((account) => account.userId))
-                userList = Array.from(accountList).filter((account) => !refused.has(account.userId)).slice(0, pageLimit)
+                const found = Array.from(accountList).filter((account) => !refused.has(account.userId))
+                const {giftable} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')
+                userList = (toShare ? giftable(found) : found).slice(0, pageLimit)
                     .map((account) => ({id: account.userId, value: account.userId,
                     label: account.userFullName || account.username, partyId: account.partyId}))
                 // the users the apps' chat-target providers refuse to this user; all of them when the check cannot be made
