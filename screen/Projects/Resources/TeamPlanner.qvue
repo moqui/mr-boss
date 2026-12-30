@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="text-body2 m-muted">{{filtered ? t('No one matches the find') : t('No one to plan: the people on the projects you see show here.')}}</div>
         </div>
         <!-- ===== the scroll area ===== -->
-        <div v-else ref="scroller" class="boss-tp-scroll rounded-borders" :class="dark ? 'boss-tp-dark' : ''" :style="{maxHeight: 'calc(100vh - 230px)'}">
+        <div v-else ref="scroller" class="boss-tp-scroll rounded-borders" :class="dark ? 'boss-tp-dark' : ''" :style="{maxHeight: 'calc(100vh - var(--m-foot, 0px) - 230px)'}">
             <div class="relative-position" :style="{width: (gridW + chartW) + 'px'}">
                 <!-- the header: the weeks -->
                 <div class="boss-tp-head row no-wrap" :style="{height: headH + 'px'}">

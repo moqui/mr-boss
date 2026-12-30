@@ -832,7 +832,7 @@ module.exports = {
             }
             return groups;
         },
-        gridBodyHeight() { return this.phone ? 'calc(100vh - 230px)' : 'calc(100vh - 250px)'; },
+        gridBodyHeight() { return this.phone ? 'calc(100vh - var(--m-foot, 0px) - 230px)' : 'calc(100vh - var(--m-foot, 0px) - 250px)'; },
         // the second hour column (Settings › Preferences): minutes its zone is ahead of the user's on the first shown day, at
         // noon (one column, one offset), null for no column; both zones by name, never the browser's
         secondOffset() {
