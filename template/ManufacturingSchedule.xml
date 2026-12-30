@@ -43,7 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${moved.result?.message}</message>
             <set field="moveOperationId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="moveOperationId" from="null"/>
+            <parameter name="moveFacilityId" from="null"/>
+            <parameter name="moveStart" from="null"/>
+            <parameter name="moveEnd" from="null"/>
+            <parameter name="moveReason" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <transition name="requestOverride" method="post">
@@ -57,7 +63,13 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="info">${requested.result?.message}</message>
             <set field="moveOperationId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="moveOperationId" from="null"/>
+            <parameter name="moveFacilityId" from="null"/>
+            <parameter name="moveStart" from="null"/>
+            <parameter name="moveEnd" from="null"/>
+            <parameter name="moveReason" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <transition name="unscheduleOperation" method="post">
@@ -70,7 +82,13 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${unscheduled.result?.message}</message>
             <set field="moveOperationId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="moveOperationId" from="null"/>
+            <parameter name="moveFacilityId" from="null"/>
+            <parameter name="moveStart" from="null"/>
+            <parameter name="moveEnd" from="null"/>
+            <parameter name="moveReason" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <transition name="decideOverride" method="post">
