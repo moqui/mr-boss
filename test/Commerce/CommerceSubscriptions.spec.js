@@ -129,6 +129,35 @@ feature("subscriptions by store scope; a retry refused while a renewal payment i
 feature("Paid access shows its handler names read only; SubscriptionDetail and the pane each render once", {
     when() {
         const pane = as(users.services, "get#ProductPaidAccess", {productId: "BOSS_COM_PAID_MONTH"})
+        // a refund cancelled the contract an hour ago, and a renewal whose payment was on its way was charged since
+        const day = 86400000,
+            now = Number(ec.user.nowTimestamp)
+        system(() => {
+            make("mantle.account.payment.Payment", {
+                paymentId: prefix + "_PAY0",
+                statusId: "PmntDelivered",
+                amount: "9.50",
+                amountUomId: "USD",
+                fromPartyId: ids.customerId,
+                toPartyId: ids.organizationId,
+                effectiveDate: ec.user.nowTimestamp
+            })
+            make("mantle.product.subscription.StoreRenewalOccurrence", {
+                storeRenewalOccurrenceId: prefix + "_OCC0",
+                storeRecurringContractId: contractId,
+                periodStartDate: new Date(now - 30 * day),
+                statusId: "SrsActivated",
+                paymentId: prefix + "_PAY0",
+                attemptCount: 1,
+                createdDate: new Date(now - 30 * day),
+                activatedDate: ec.user.nowTimestamp
+            })
+            call("update#mantle.product.subscription.StoreRecurringContract", {
+                storeRecurringContractId: contractId,
+                statusId: "ScsCancelled",
+                cancelDate: new Date(now - 3600000)
+            })
+        })
         return {
             pane,
             edit: refused(users.subscriptions, "store#ProductSubscriptionResource", {
@@ -158,6 +187,8 @@ feature("Paid access shows its handler names read only; SubscriptionDetail and t
         r.detailRender.status == 200
         r.detailRender.errors == []
         r.detailRender.output.includes("A renewal payment is being processed")
+        r.detailRender.output.includes("was charged $9.50 although a refund cancelled this subscription")
+        r.detailRender.output.includes("The customer keeps the access that renewal paid for.")
         !r.detailRender.output.includes("Retry renewal")
     }
 })
