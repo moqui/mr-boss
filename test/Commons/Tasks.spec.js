@@ -24,9 +24,15 @@ feature("each smart list has john.doe's tasks of the demo, with the counts of ev
     when() {
         const lists = {}
         for (const list of ["all", "today", "week", "overdue", "assigned", "created", "watching", "done"]) lists[list] = rows(list)
-        return { lists, ids: Object.fromEntries(Object.entries(lists).map(([key, out]) => [key, idsOf(out)])), counts: lists.all.counts }
+        const due = Object.fromEntries(["today", "overdue"].map((list) => [list, rows(list, { dueOnly: true })]))
+        return { due, lists, ids: Object.fromEntries(Object.entries(lists).map(([key, out]) => [key, idsOf(out)])), counts: lists.all.counts }
     },
-    then({ lists, ids, counts }) {
+    then({ due, lists, ids, counts }) {
+        // of what is due alone the two lists are the same, with their counts
+        idsOf(due.today) == ids.today
+        idsOf(due.overdue) == ids.overdue
+        due.overdue.counts.overdue == counts.overdue && due.overdue.counts.today == counts.today
+        due.overdue.counts.all == counts.overdue + ids.all.filter((id) => ids.today.includes(id)).length
         // all open: the project's tasks, the watched one and the one from Joe; nothing done
         ids.all.includes("BOSS_DEMO_TASK_PLAN")
         ids.all.includes("BOSS_DEMO_TASK_FROMJOE")
