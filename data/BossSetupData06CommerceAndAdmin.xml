@@ -476,4 +476,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0346" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_RUN"
             fromDate="0"/>
+    <!-- a renewal charged although a refund had cancelled its subscription (Mantle's SubscriptionChargedAfterCancel) opens the subscription -->
+    <moqui.security.user.NotificationTopic topic="SubscriptionChargedAfterCancel" digestDefault="Y"
+            linkTemplate="/qapps/Commerce/Customers/SubscriptionDetail?contractId=${contractId}"/>
 </entity-facade-xml>

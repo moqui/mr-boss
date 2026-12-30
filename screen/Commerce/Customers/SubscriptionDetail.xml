@@ -52,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="renewals" from="found?.renewals || []"/>
         <set field="accessRows" from="found?.access || []"/>
         <set field="retryRow" from="renewals.find(row => row.retryable) || null"/>
+        <set field="chargedRow" from="renewals.find(row => row.chargedAfterCancel) || null"/>
         <set field="contractView" from="sc ? Object.assign({}, sc, {
                 priceLine: sc.amountText + ' · ' + sc.planText + (sc.termsVersion ? ' · terms ' + sc.termsVersion : ''),
                 cancelLine: sc.cancelText ? sc.cancelText + (sc.cancelAtText ? ' · access until ' + sc.cancelAtText : '') : ''}) : null"/>
@@ -113,6 +114,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
                 <label type="p" style="text-caption m-muted" condition="sc.inFlight" text="A renewal payment is being processed: cancel and retry wait until it settles."/>
+                <label type="p" style="text-caption text-warning" condition="chargedRow"
+                        text="The renewal from ${chargedRow?.periodText} was charged ${chargedRow?.paidText} although a refund cancelled this subscription. Look at whether to refund it in Accounting."/>
+                <label type="p" style="text-caption m-muted" condition="chargedRow?.termGiven" text="The customer keeps the access that renewal paid for."/>
                 <container-row>
                     <row-col md="5">
                         <container-box>

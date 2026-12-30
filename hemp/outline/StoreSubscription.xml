@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Access"/>
         </element>
         <element id="eak6d" kind="table" label="Renewals">
-            <shows>each renewal with its order and payment, and why one failed</shows>
+            <shows>each renewal with its order and payment, and why one failed; above, one that was charged although a
+                refund cancelled the subscription, until it is refunded or its term ends</shows>
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp" pin="6314da1d"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Renewals"/>

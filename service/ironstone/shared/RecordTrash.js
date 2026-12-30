@@ -69,6 +69,12 @@ function kept(content, row, entityName) {
         (content.protectedContentIds || []).includes(String(row.workEffortContentId))
     )
 }
+// Whether the user removes a file that is not kept, and restores it from the trash: one they added, or any by the record's own rule
+// for its files where it has one (get#ContentType mayChangeFiles), else with mayChangeRecord (check#MayChangeRecord)
+const added = row => !!row?.userId && row.userId === ec.user.userId
+const removesFile = (content, row, mayChangeRecord = false) => added(row) || (content.mayChangeFiles ?? mayChangeRecord)
+// Whether they give it a new version or restore an earlier one: the same, but the record's own rule decides for one they added too
+const replacesFile = (content, row, mayChangeRecord = false) => content.mayChangeFiles ?? (added(row) || mayChangeRecord)
 function mayChange(content, row, entityName, recordId, record = null) {
     if (
         !content ||
@@ -77,7 +83,8 @@ function mayChange(content, row, entityName, recordId, record = null) {
         (row.contentTypeEnumId === "PctCheckImage" && !content.paymentCanReadCheck)
     )
         return false
-    if (row.userId && row.userId === ec.user.userId) return true
+    if (added(row)) return true
+    if (content.mayChangeFiles != null) return content.mayChangeFiles
     if (record && record.mayChangeRecord != null) return record.mayChangeRecord
     const answer = !!ec.service
         .sync()
@@ -130,4 +137,4 @@ function recoverable(trash, known = null) {
     return {drive: access.drive, content, row}
 }
 
-;({forCall, kept, mayChange, recoverable, query, rehash, working, extra})
+;({forCall, kept, removesFile, replacesFile, mayChange, recoverable, query, rehash, working, extra})

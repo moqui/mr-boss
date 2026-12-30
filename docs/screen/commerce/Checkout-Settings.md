@@ -81,3 +81,15 @@ cart never is. One reminder per visit to the cart, and none once it checks out.
 automatically (which needs the buyer's consent and a gateway that charges a kept card) or as a prepaid term bought
 again, with retry days after a failed renewal charge and a terms version. **Change** ends the offer and starts the
 next, so current subscriptions keep the terms they accepted; **End** stops new subscriptions while current ones renew.
+
+A renewal is not charged while the organization may not use the card's gateway (Admin, Connections), or when the
+customer has agreed to no card: it waits, and the customer is told that the subscription needs a card. When the gateway
+may be used again nothing is charged by itself. Admin says then how many renewals with a card kept at that gateway wait.
+Find them under **Customers**, **Subscriptions** with the **State** Renewal payment due, open each and use **Retry
+renewal**, which charges it once; one with no card agreed to waits for the customer to choose a card in Shop.
+
+A refund of the latest paid term ends the renewal. A renewal payment already sent by then stands if it is approved, with
+the access it pays for, and nothing renews after it. Who looks after the store's subscriptions is notified once, the subscription's page says so
+until the charge is refunded or its term ends, and the store's Subscription Renewal email tells the customer
+(`note` in the email's parameters, for a template of your own; empty for any other renewal). Decide whether to refund it in
+Accounting.

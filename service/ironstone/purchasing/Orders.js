@@ -505,7 +505,11 @@ function detail(p) {
             : "",
         late: working ? lateDate(orderId, part.customerPartyId) : null
     }
+    // whom Send may mail: the supplier's addresses and its contacts', and those it goes to when nothing is chosen
+    const documents = ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseOrderDocuments.js")
     const po = Object.assign(facts, {
+        sendOptions: actions.send ? documents.recipientOptions(part.vendorPartyId) : [],
+        sendDefaults: actions.send ? documents.recipientsOf(part.vendorPartyId) : [],
         orderId,
         orderName: order.orderName || "",
         statusId,

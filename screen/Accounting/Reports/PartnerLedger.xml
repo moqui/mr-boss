@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ledgerRows" from="Array.from(report?.reportRows || []).map(row =&gt; Object.assign({}, row,
                 {sourcePath: sourcePaths[row.sourceKind] || null,
                 sourceParameters: {organizationPartyId, recordId: row.sourceId},
-                partyParameters: Object.assign({}, reportOptions, {partyId: row.partyId})}))"/>
+                partyParameters: Object.assign({}, reportOptions, {partyId: row.partyId, amountUomId: row.amountUomId})}))"/>
         <set field="reportTitle" value="Partner ledger"/>
         <set field="reportScreen" value="PartnerLedger"/>
         <set field="reportAsOf" from="report?.asOf"/>

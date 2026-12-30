@@ -1147,7 +1147,8 @@ Connections owns the gateway configuration and Commerce owns only the store bind
 selection (Z4, R-COM-08). The rows are written by Mantle's
 `mantle.account.GatewayConnectionServices.store#PaymentGatewayOrganization` from Admin's ConnectionDetail
 (impl-admin P11): a binding is dated, never deleted, and one a store still names is ended from then on, so the
-store keeps its gateway for what was started and CheckoutSettings offers it no more. Readiness refuses any other binding. Payment methods expose
+store keeps its gateway for payments that were started and CheckoutSettings offers it no more. A subscription's renewal is
+a new payment: it is not charged through a gateway that is disabled or ended for the organization. Readiness refuses any other binding. Payment methods expose
 hosted/tokenized provider capabilities, including recurring/off-session support, without
 collecting raw card data; RecurringPolicy accepts an offer only when the store's gateway has the
 off-session capability of the first adapter Shop §8.1 names. Readiness refuses unsupported
