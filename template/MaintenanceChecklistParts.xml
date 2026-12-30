@@ -96,18 +96,18 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>
-            <parameter name="amendAction"/>
-            <parameter name="amendStepId"/>
-            <parameter name="amendStepName"/>
-            <parameter name="amendParentId"/>
-            <parameter name="amendResponseKindEnumId"/>
-            <parameter name="amendIsRequired"/>
-            <parameter name="amendEvidenceRequired"/>
-            <parameter name="amendCommentRequired"/>
-            <parameter name="amendWaiverAllowed"/>
-            <parameter name="amendMinimumValue"/>
-            <parameter name="amendMaximumValue"/>
-            <parameter name="amendDependsOnIds"/>
+            <parameter name="amendAction" from="amendAction || null"/>
+            <parameter name="amendStepId" from="amendStepId || null"/>
+            <parameter name="amendStepName" from="amendStepName || null"/>
+            <parameter name="amendParentId" from="amendParentId || null"/>
+            <parameter name="amendResponseKindEnumId" from="amendResponseKindEnumId || null"/>
+            <parameter name="amendIsRequired" from="amendIsRequired || null"/>
+            <parameter name="amendEvidenceRequired" from="amendEvidenceRequired || null"/>
+            <parameter name="amendCommentRequired" from="amendCommentRequired || null"/>
+            <parameter name="amendWaiverAllowed" from="amendWaiverAllowed || null"/>
+            <parameter name="amendMinimumValue" from="amendMinimumValue || null"/>
+            <parameter name="amendMaximumValue" from="amendMaximumValue || null"/>
+            <parameter name="amendDependsOnIds" from="amendDependsOnIds || null"/>
         </default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
@@ -122,7 +122,22 @@ along with this software (see the LICENSE.md file). If not, see
                 <message type="success">${amended.repeated ? 'The amendment was made already' : 'Execution amended' + (amended.invalidatedList?.length ? '; reopened: ' + amended.invalidatedList.map(row =&gt; row.name).join(', ') : '')}</message>
             </if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <!-- the change that was looked at is made: its preview ends -->
+        <default-response url=".">
+            <parameter name="workEffortId"/>
+            <parameter name="amendAction" from="null"/>
+            <parameter name="amendStepId" from="null"/>
+            <parameter name="amendStepName" from="null"/>
+            <parameter name="amendParentId" from="null"/>
+            <parameter name="amendResponseKindEnumId" from="null"/>
+            <parameter name="amendIsRequired" from="null"/>
+            <parameter name="amendEvidenceRequired" from="null"/>
+            <parameter name="amendCommentRequired" from="null"/>
+            <parameter name="amendWaiverAllowed" from="null"/>
+            <parameter name="amendMinimumValue" from="null"/>
+            <parameter name="amendMaximumValue" from="null"/>
+            <parameter name="amendDependsOnIds" from="null"/>
+        </default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <transition name="printChecklist" method="get" read-only="true">

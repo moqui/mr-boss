@@ -411,7 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <label text="No line matches." type="p" condition="!lines.length"/>
                 <!-- hemp: mr-boss:outline/CountEntry#erlg2 -->
-                <form-list name="CountEntryList" list="lines" transition="recordCounts" multi="true">
+                <form-list name="CountEntryList" list="lines" transition="recordCounts" multi="true" key-fields="physicalInventoryCountId">
                     <hidden-parameters parameter-map="{physicalInventoryId:physicalInventoryId}"/>
                     <field name="physicalInventoryCountId">
                         <default-field title="Line">
