@@ -218,7 +218,8 @@ feature(
             post(users.integrations, "Integrations/SystemMessages/recoverMessages", batch())
             out.untouched = message(ids.first).statusId
             out.refusedSends = http.count()
-            post(users.operations, "Integrations/SystemMessages/recoverMessages", batch())
+            const taken = asUser(users.operations, () => page("Integrations/SystemMessages/recoverMessages", batch(), "tui"))
+            out.answered = JSON.parse(taken.output).screenParameters || {}
             out.afterBatch = [ids.first, ids.plain, ids.second].map(id => message(id).statusId).join()
             // the same form sent twice answers the first results
             post(users.operations, "Integrations/SystemMessages/recoverMessages", batch())
@@ -272,6 +273,8 @@ feature(
             // the two registered ones went, as themselves; the unregistered one is named and left
             out.afterBatch == "SmsgSent,SmsgError,SmsgSent"
             out.sends == 2
+            // the batch is over once it is taken: the page drawn in place goes back to the list
+            out.answered.bulkIds === "" && out.answered.bulkAction === "" && out.answered.bulkReason === ""
             http.requests().every(request => request.body === payload)
             out.unknownAfterRetry == "SmsgSending"
             // settled: the report is beside the message, which is not marked sent
