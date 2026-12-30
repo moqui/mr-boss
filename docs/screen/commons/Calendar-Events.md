@@ -28,7 +28,7 @@ A click on an event shows its summary, with **Join** for a video call and the **
 and edit** opens the event. Dragging an event moves it and dragging its edge changes its length. When you organize
 an event with attendees you are asked whether to **Send an update to the attendees**; when it repeats, which events
 change. When a room or equipment of the event is booked by another event at the new time, you choose **Keep the old
-time** or **Change anyway**.
+time** or **Change anyway**. Equipment that you could no longer book moves with the event, and a message names it.
 
 ### An event
 

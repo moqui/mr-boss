@@ -1460,12 +1460,14 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="change" noun="Activity" allow-remote="false">
         <description>Changes the fields given of an activity check#Activity has passed: a task as its own services say who may
             (mantle.work.TaskServices.update#Task, and set#TaskStatus for its status); a meeting (an event) is changed by its owner and assignees, which check#Activity
-            is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, in a project that is open; but
+            is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, which checks a new time against the
+            meeting's rooms and equipment, in a project that is open; but
             one an application keeps is changed there (check#EventAccess managedBy).</description>
         <in-parameters>
             <parameter name="workEffort" type="Map" required="true"><description>As check#Activity answers it</description></parameter>
             <parameter name="fields" type="Map" required="true"/>
         </in-parameters>
+        <out-parameters><parameter name="warningList" type="List"><description>What update#WorkEffort warns of</description></parameter></out-parameters>
         <actions><script><![CDATA[
             const parameters = Object.assign({}, fields, {workEffortId: workEffort.workEffortId})
             if (workEffort.workEffortTypeEnumId !== 'WetEvent') {
@@ -1475,7 +1477,8 @@ along with this software (see the LICENSE.md file). If not, see
             const {managedBy} = ec.service.sync().name('mantle.work.EventServices.check#EventAccess').parameters({workEffortId: workEffort.workEffortId, permission: 'check'}).call() || {}
             if (managedBy) { ec.message.addError(ec.resource.expand('${name} is changed on ${managedBy}', '', {name: workEffort.workEffortName || workEffort.workEffortId, managedBy})); return }
             ec.service.sync().name('mantle.work.WorkEffortServices.check#WorkEffortOpen').parameters({workEffortId: workEffort.workEffortId}).call()
-            if (!ec.message.hasError()) ec.service.sync().name('mantle.work.WorkEffortServices.update#WorkEffort').parameters(parameters).disableAuthz().call()
+            if (ec.message.hasError()) return
+            warningList = ec.service.sync().name('mantle.work.WorkEffortServices.update#WorkEffort').parameters(parameters).disableAuthz().call()?.warningList
         ]]></script></actions>
     </service>
 
@@ -1560,13 +1563,13 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                 } else if (dueDate != null) updateFields.estimatedCompletionDate = dueDate
             ]]></script>
-            <service-call name="ironstone.shared.ChatterServices.change#Activity" in-map="{workEffort:checked.workEffort, fields:updateFields}"/>
+            <service-call name="ironstone.shared.ChatterServices.change#Activity" out-map="changed" in-map="{workEffort:checked.workEffort, fields:updateFields}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="assignToPartyId">
                 <service-call name="mantle.work.WorkEffortServices.replace#WorkEffortParty" in-map="{workEffortId:workEffortId,
                         roleTypeId:'Assignee', newPartyId:assignToPartyId, statusId:'WeptAssigned'}"/>
             </if>
-            <set field="message" from="ec.resource.expand('Activity updated: ${name}', '', {name:workEffortName})"/>
+            <set field="message" from="[ec.resource.expand('Activity updated: ${name}', '', {name:workEffortName})].concat(Array.from(changed?.warningList || [])).join(' · ')"/>
         </actions>
     </service>
 

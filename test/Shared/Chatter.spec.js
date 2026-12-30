@@ -454,6 +454,27 @@ feature("Mark done with feedback: the activity is done, the feedback a Comment o
     },
 })
 
+feature("a planned meeting whose equipment can no longer be booked is moved, and the panel says so", {
+    when() {
+        const planned = post("scheduleActivity", { activityType: "meeting", workEffortName: "Walk through the rooms", dueDate: "2026-12-03 10:00", recordUrl: requestUrl })
+        const workEffortId = planned.json.workEffortId, assetId = "BOSS_TEST_CHATTER_KIT"
+        sys(() => {
+            if (!one("mantle.product.asset.Asset", { assetId })) call("create#mantle.product.asset.Asset", { assetId, assetTypeEnumId: "AstTpEquipment",
+                assetName: "Chatter projector", ownerPartyId: "ORG_ZIZI_RETAIL", bookable: "N" })
+            call("create#mantle.work.effort.WorkEffortAssetAssign", { workEffortId, assetId, fromDate: 0, statusId: "WeaaAssigned" })
+        })
+        const edit = (dueDate) => post("updateActivity", { workEffortId, workEffortName: "Walk through the rooms", dueDate })
+        const same = edit("2026-12-03 10:00"), moved = edit("2026-12-03 14:00")
+        const cancelled = post("cancelActivity", { workEffortId })
+        return { planned, same, moved, cancelled }
+    },
+    then({ planned, same, moved, cancelled }) {
+        planned.errors == "" && same.errors == "" && moved.errors == "" && cancelled.errors == ""
+        message(same) == "Activity updated: Walk through the rooms"
+        message(moved) == "Activity updated: Walk through the rooms · No longer available to book: Chatter projector. The event keeps the booking."
+    },
+})
+
 feature("Edit and Cancel a planned activity", {
     when() {
         const edited = post("updateActivity", { workEffortId: nextId, workEffortName: "Email Bob the booking link and the rules",

@@ -429,6 +429,39 @@ feature("another organization's or a forged record is refused like a missing one
             problems.push("the resource administrator may not set the holidays of line A's calendar")
         if (calendarRow(users.resource, "BOSS_ZIRET_HOURS")?.canChange === true)
             problems.push("the resource administrator may set the holidays of Retail's working-hours calendar")
+        // WORKING_HOURS_EDIT is for the user's own organizations: a Manufacturing administrator with it sees every organization's
+        // calendars, and is offered the holidays of those that the save takes (store#CalendarHolidays, with nothing to change)
+        const userGroupId = "BOSS_MFG_SPEC_HOURS"
+        const member = {userGroupId, userId: "BOSS_MFG_ADMIN"}
+        const calendarId = system(() => {
+            store("moqui.security.UserGroup", {userGroupId, description: "Spec working hours"})
+            store("moqui.security.UserGroupPermission", {userGroupId, userPermissionId: "WORKING_HOURS_EDIT", fromDate: 0})
+            store("moqui.security.UserGroupMember", {...member, fromDate: 0})
+            return store("mantle.work.calendar.Calendar", {
+                calendarName: "Spec services calendar",
+                calendarKindEnumId: "CalkResource",
+                ownerPartyId: "ORG_ZIZI_SERVICES"
+            }).calendarId
+        })
+        try {
+            const offered = asUser(
+                users.admin,
+                () =>
+                    invoke(workCenters + "get#WorkCalendars", {}).calendarList.map(row => ({
+                        calendarId: row.calendarId,
+                        canChange: row.canChange,
+                        saved: refusal("mantle.work.CalendarServices.store#CalendarHolidays", {calendarId: row.calendarId}) === ""
+                    })),
+                false
+            )
+            for (const row of offered)
+                if (row.canChange !== row.saved) problems.push(`calendar ${row.calendarId}: offered ${row.canChange}, taken ${row.saved}`)
+            const changes = id => offered.find(row => row.calendarId === id)?.canChange
+            if (changes("BOSS_ZIRET_HOURS") !== true) problems.push("the administrator may not set the holidays of Retail's hours")
+            if (changes(calendarId) !== false) problems.push(`the administrator on another organization's: ${changes(calendarId)}`)
+        } finally {
+            system(() => ec.entity.find("moqui.security.UserGroupMember").condition(member).deleteAll())
+        }
         return {problems}
     },
     then({problems}) {

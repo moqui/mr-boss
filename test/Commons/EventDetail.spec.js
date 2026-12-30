@@ -406,6 +406,31 @@ feature("an event does not book another organization's equipment or manufacturin
     },
 })
 
+// SEC-BOS-270: a move keeps equipment that can no longer be booked, and the page says so once, by its name
+feature("an event whose equipment can no longer be booked moves, by a drag and in its When, with one warning each; a save of its other fields has none", {
+    when() {
+        const bookable = (value) => sys(() => call("update#mantle.product.asset.Asset", { assetId: "BOSS_DEMO_PROJECTOR", bookable: value }))
+        const id = quickEvent("BOSS_TEST kept projector", day(9) + " 10:00", day(9) + " 11:00")
+        const booked = detailPost("bookResource", { workEffortId: id, assetId: "BOSS_DEMO_PROJECTOR" })
+        const save = (startTime, endTime) => post("Calendar/EventDetail/saveOverview", { workEffortId: id, workEffortName: "BOSS_TEST kept projector", allDay: "N",
+            startDate: day(9), startTime, endDate: day(9), endTime, location: "Room 9" }, true)
+        bookable("N")
+        try {
+            const dragged = post("Calendar/moveEvent", { workEffortId: id, start: day(9) + " 12:00", end: day(9) + " 13:00" })
+            return { id, booked, dragged, same: save("12:00", "13:00"), moved: save("14:00", "15:00"),
+                rows: current("mantle.work.effort.WorkEffortAssetAssign", { workEffortId: id, assetId: "BOSS_DEMO_PROJECTOR" }) }
+        } finally { bookable("Y") }
+    },
+    then({ id, booked, dragged, same, moved, rows }) {
+        [booked.errors, dragged.errors, same.errors, moved.errors] == ["", "", "", ""]
+        dragged.messages.split("No longer available to book: ").length == 2
+        !same.messages.includes("No longer available to book")
+        moved.messages.split("No longer available to book: ").length == 2
+        userText(one("mantle.work.effort.WorkEffort", { workEffortId: id }).estimatedStartDate) == day(9) + " 14:00"
+        rows.length == 1 && rows[0].statusId == "WeaaAssigned"
+    },
+})
+
 feature("a new time that clashes with another booking of its room is refused; with allowConflicts it is kept and the booking stays", {
     when() {
         // the planning has the Maple room on D+2 from 13:00

@@ -52,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const clashes = Array.from(saveOut.conflictList || [])
                 if (clashes.length) ec.message.addMessage(ec.resource.expand('Booked then too: ${list}', '', {list: Array.from(new Set(clashes.map((clash) =>
                         clash.resourceName + ' (' + clash.workEffortName + ')'))).join(', ')}), 'warning')
+                for (const text of Array.from(saveOut.warningList || [])) ec.message.addMessage(text, 'warning')
             ]]></script></if>
         </actions>
         <!-- The service chooses the saved target and its updated occurrence context together. -->

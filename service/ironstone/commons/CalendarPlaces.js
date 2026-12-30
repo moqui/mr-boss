@@ -13,7 +13,7 @@ const appPaths = ec.resource.script('component://mr-boss/service/ironstone/share
 const at = (id, instanceStart) => ({workEffortId: id, instanceStart: instanceStart || null})
 const eventUrl = (id, instanceStart) => appPaths.path('event', at(id, instanceStart))
 
-// The time of an event (a drag): {targetWorkEffortId, message, conflictList, ...} of mantle.work.EventServices.update#EventOccurrence,
+// The time of an event (a drag): {targetWorkEffortId, message, conflictList, warningList, ...} of mantle.work.EventServices.update#EventOccurrence,
 // for whoever may change the event.
 function move(p) {
     const id = p.workEffortId || '', scope = p.scope || 'all'
@@ -23,6 +23,8 @@ function move(p) {
         start: p.start || null, end: p.end || null, allDay: p.allDay || null, notify: p.notify || 'N',
         eventUrl: appPaths.stored('event', at(id, scope !== 'all' ? p.instanceStart : null)), allowConflicts: p.allowConflicts === true || p.allowConflicts === 'Y' || p.allowConflicts === 'true'})
 }
+// what a move warns of (equipment the user could not book any more), as a page's messages
+const warnings = (out) => list(out.warningList).map((message) => ({type: 'warning', message}))
 // A new event (the quick event): {workEffortId, url, message, warningList}. allOrNone is create#QuickEvent's.
 const create = (p) => call(CALENDAR + 'create#QuickEvent', {workEffortName: p.workEffortName || '', start: p.start || '', end: p.end || null, allDay: p.allDay || 'N',
     calendarId: p.calendarId || null, facilityId: p.facilityId || null, attendeePartyIds: p.attendeePartyIds || null, repeat: p.repeat || null,
@@ -170,4 +172,4 @@ const here = () => {
     return at.startsWith(SCREENS) ? places[at.slice(SCREENS.length)] || null : null
 }
 
-;({commons, project, marketing, workCenters, team, interviews, here, freeTimes, notInvited, untilDay, eventUrl, projectAccess})
+;({commons, project, marketing, workCenters, team, interviews, here, warnings, freeTimes, notInvited, untilDay, eventUrl, projectAccess})

@@ -297,7 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
             this, following or all); a new calendar puts the event (its series) in that calendar in place of the user's other
             ones (add#CalendarEvent, remove#CalendarEvent). With notify Y the attendees get the update. A new time that clashes
             with another booking of the event's room or equipment is refused unless allowConflicts (the booking stays, and
-            conflictList names the clashes).</description>
+            conflictList names the clashes). A new time says in warningList which of its equipment the user could not book any more.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="instanceStart"/>
@@ -321,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="targetInstanceStart"><description>The selected occurrence after the change, or empty when showing a new target's own time.</description></parameter>
             <parameter name="message"/>
             <parameter name="conflictList" type="List"/>
+            <parameter name="warningList" type="List"/>
         </out-parameters>
         <actions>
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}" out-map="access"/>
@@ -352,6 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                 targetWorkEffortId = changed.targetWorkEffortId
                 targetInstanceStart = String(changed.targetWorkEffortId) === selectedWorkEffortId && selectedInstanceStart ? (start || selectedInstanceStart) : null
                 conflictList = Array.from(changed.conflictList || [])
+                warningList = Array.from(changed.warningList || [])
                 const fields = {workEffortId: targetWorkEffortId}
                 if (infoUrl != null) fields.infoUrl = String(infoUrl).trim() || null
                 if (visibilityEnumId != null) fields.visibilityEnumId = visibilityEnumId || null

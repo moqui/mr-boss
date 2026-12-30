@@ -369,12 +369,13 @@ function describedLines(description, shown) {
 }
 const createTells = (made, few, cut) => ['title', 'start', 'end', 'zone', ...(made.people.length <= (few || 15) && made.people.every((person) => toldWhole(person.name, 40)) ? ['people'] : []), 'room',
     ...(toldWhole(made.where, 255) ? ['where'] : []), ...(!cut && toldLines(made.description) ? ['description'] : []), 'calendar', 'repeat', 'reminderMinutes']
+const warningsOf = (out) => (list(out.warningList).length ? {warnings: list(out.warningList).map((text) => plain(text, 300))} : {})
 function create(p) {
     const made = planNew(p)
     const out = held(() => made.place.create({workEffortName: made.title, ...wallSpan(made.span), calendarId: made.calendar?.calendarId || null, facilityId: made.room?.value || null,
         attendeePartyIds: made.people.map((person) => person.partyId), repeat: made.repeat, reminderMinutes: made.reminder, location: made.where, description: made.description, allOrNone: true}))
     return {eventId: out.workEffortId, when: inZone(made.span), ...(made.repeat ? {instanceStart: wallSpan(made.span).start} : {}), invited: made.people.filter((person) => list(out.invitedPartyIdList).includes(person.partyId)).map((person) => person.name), said: plain(out.message, 300),
-        ...(list(out.warningList).length ? {warnings: list(out.warningList).map((text) => plain(text, 300))} : {}), screen: screenOf(places.eventUrl(out.workEffortId)), hint: SHOWN}
+        ...warningsOf(out), screen: screenOf(places.eventUrl(out.workEffortId)), hint: SHOWN}
 }
 
 // ===== event_move =====
@@ -441,7 +442,8 @@ function planSeries(p, {place, event, scope, apart}) {
     if (p.tell === true && !event.isOrganizer && people.length) throw refused('Only the organizer tells the people of an event: leave tell out')
     return {place, event, was, span, scope, recurring, keyMs, people, apart, tell: event.isOrganizer && people.length > 0 && p.tell !== false}
 }
-// the rooms and equipment of the event at its new time: an outage is refused, a clash too unless the user keeps it
+// the rooms and equipment of the event at its new time: an outage is refused, a clash too unless the user keeps it, and equipment that
+// the user could not book any more is told
 function bookingWords({event, span}, allowClash) {
     const out = call(EVENTS + 'check#ResourceBookings', {workEffortId: event.workEffortId, startDate: new Date(spanStart(span)), endDate: new Date(spanEnd(span)), checkOnly: true, allowConflicts: !!allowClash})
     const clashes = list(out.conflictList), hard = clashes.find((one) => one.hard)
@@ -449,7 +451,7 @@ function bookingWords({event, span}, allowClash) {
     const names = [...new Set(clashes.map((one) => quoted(one.resourceName, 60)))]
     if (names.length && !allowClash) throw refused(`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked then: choose another time, or give allowClash when the user wants to keep the booking over the other`)
     const asked = list(out.bookingList).filter((one) => /Requested$/.test(String(one.statusId || ''))).map((one) => quoted(one.resourceName, 60))
-    return [...(names.length ? [`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked by another event then too, and kept for both.`] : []), ...(asked.length ? [`${joined(asked)} ${asked.length === 1 ? 'is' : 'are'} asked for again: the approvers get a notice.`] : [])]
+    return [...(names.length ? [`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked by another event then too, and kept for both.`] : []), ...(asked.length ? [`${joined(asked)} ${asked.length === 1 ? 'is' : 'are'} asked for again: the approvers get a notice.`] : []), ...list(out.warningList).map((text) => plain(text, 300))]
 }
 // How each one of a series moves, by the clock its rule goes by, and the user's own for those to come where it is another. The
 // days of an all-day series are the user's, as they see them.
@@ -496,7 +498,7 @@ function moveEvent(p) {
     const out = held(() => made.place.move({workEffortId: event.workEffortId, instanceStart: recurring && !event.isInstance ? event.instanceStart : null, scope, ...wallSpan(span), notify: made.tell ? 'Y' : 'N', allowConflicts: !!p.allowClash}))
     const clashes = [...new Set(list(out.conflictList).map((clash) => plain(clash.resourceName, 80)))]
     return {eventId: out.targetWorkEffortId, when: inZone(span), ...(recurring ? {moved: SCOPES[scope], ...(scope !== 'this' ? {instanceStart: wallSpan(span).start} : {})} : {}), told: list(out.toldPartyIdList).length, ...(list(out.skippedList).length ? {notTold: list(out.skippedList).map((one) => ({name: made.people.find((person) => person.partyId === one.partyId)?.name || idOf(one.partyId), why: plain(one.reason, 200)}))} : {}), ...(clashes.length ? {bookedTwice: clashes} : {}),
-        screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}
+        ...warningsOf(out), screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}
 }
 
 // ===== event_respond =====

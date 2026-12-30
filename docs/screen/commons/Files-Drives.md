@@ -143,4 +143,6 @@ A record's **Files** panel (on a task, a request, an order, a contact) lists its
 from Files** (copies are added; the files stay where they are), preview, download, see and restore versions, upload a
 new version, and **Open in Files**. A click on a file shows it as Files does, an archive's names too, or says why it cannot; one of
 another kind is downloaded. The same files are in Records, by kind of record, read only there. Who may add and
-remove a record's files is the record's own rule.
+remove a record's files is the record's own rule: who sees an asset or a maintenance record may add a file
+to it and remove the ones they added, and replacing a file or removing another's needs the permission to change the record: to
+adjust stock for a stock asset, to edit maintenance resources for equipment and its maintenance.
