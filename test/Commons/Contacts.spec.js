@@ -22,8 +22,11 @@ function render(path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
 }
-function post(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(commons).render(path, parameters || {}, "post")
+// mode "tui" answers a transition with the page's address (screenParameters), as the page drawn in place gets it
+function post(path, parameters, mode) {
+    const test = ec.screen.makeTest().rootScreen(commons)
+    if (mode) test.renderMode(mode)
+    const str = test.render(path, parameters || {}, "post")
     const output = String(str.output || "")
     let json = null
     try { json = JSON.parse(output) } catch (err) { json = null }
@@ -797,7 +800,7 @@ feature("a photo for a contact: an image is its face image, shown as the avatar,
 feature("delete: john.doe's personal contact goes; his own party and another user's contact stay", {
     when() {
         const self = post("Contacts/List/bulkDelete", { selectedPartyIds: "EX_JOHN_DOE" })
-        const deleted = post("Contacts/List/bulkDelete", { selectedPartyIds: `${TOM},${SAM}` })
+        const deleted = post("Contacts/List/bulkDelete", { selectedPartyIds: `${TOM},${SAM}`, partyId: TOM }, "tui")
         const mine = rowsOf(list({ scope: "mine" }).output)
         return { self, deleted, mine, tom: one("mantle.party.Party", { partyId: TOM }), sam: one("mantle.party.Party", { partyId: SAM }),
             john: one("mantle.party.Party", { partyId: "EX_JOHN_DOE" }), tomBooks: current("mantle.party.contact.ContactBookParty", { partyId: TOM }).length }
@@ -806,6 +809,8 @@ feature("delete: john.doe's personal contact goes; his own party and another use
         self.errors == ""
         john.disabled != "Y"
         deleted.errors == ""
+        // the list drawn in place does not go on asking for the contact that was open
+        deleted.json.screenParameters.partyId === ""
         // nothing refers to Tom: removed
         tom == null
         tomBooks == 0

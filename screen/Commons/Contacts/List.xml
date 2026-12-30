@@ -138,7 +138,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (partyId && !(out?.failedPartyIdList || []).includes(partyId) && ids.includes(partyId)) partyId = null
             }
         ]]></script></actions>
-        <default-response url="."/>
+        <!-- named also when it has none, so a contact that was deleted is no longer asked for -->
+        <default-response url="."><parameter name="partyId" from="partyId || null"/></default-response>
     </transition>
 
     <actions>
