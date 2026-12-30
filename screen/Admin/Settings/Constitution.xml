@@ -74,8 +74,11 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <if condition="!ec.message.hasError() &amp;&amp; edited?.newId &amp;&amp; operation === 'addRule'"><set field="ruleId" from="edited.newId"/></if>
             <if condition="!ec.message.hasError()"><message type="success">Constitution saved; agent runs that start from now use it</message></if>
+            <!-- what a rule's or a language's row posts is its own: the rule and the language the page has open stay -->
+            <if condition="['moveRule', 'removeRule', 'setRuleText', 'setRuleOptions'].includes(operation)"><set field="ruleId" from="null"/></if>
+            <if condition="operation === 'removeLocale'"><set field="locale" from="null"/></if>
         </actions>
-        <default-response url="."><parameter name="scope"/><parameter name="locale"/><parameter name="ruleId"/></default-response>
+        <default-response url="."><parameter name="scope"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- an own copy of the document the scope uses now: the instance's of the shipped one, an organization's of the instance's -->
@@ -238,7 +241,8 @@ along with this software (see the LICENSE.md file). If not, see
                 fallback: own(rule.title) && own(rule.description) && own(rule.instructions) ? '' : 'Falls back',
                 referenceCount: (rule.references || []).length, noteCount: Object.keys(rule.applications || {}).length,
                 first: index === 0, last: index === rules.length - 1}))
-            if (canEdit && !ruleId && ruleRows.length) ruleId = ruleRows[0].ruleId
+            // none chosen, or the chosen one was removed: the first
+            if (canEdit && ruleRows.length && !ruleRows.some(row => row.ruleId === ruleId)) ruleId = ruleRows[0].ruleId
             const rule = (doc.rules || []).find(candidate => candidate.id === ruleId)
             selectedRuleTitle = rule ? shown(rule.title) : ''
             const trustedOf = referenceId => ((cons.ruleList || []).find(row => row.ruleId === ruleId)?.referenceList || [])

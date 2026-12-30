@@ -79,7 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 let kept = {}
                 try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
-                ec.context.putAll(kept)
+                // a row posts its own status, type, project and record too: they are not what the list is limited to
+                ec.context.putAll(Object.assign({statusId: null, purposeEnumId: null, rootWorkEffortId: null, recordId: null}, kept))
             ]]></script>
         </actions>
         <default-response url=".">
@@ -117,7 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 let kept = {}
                 try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
-                ec.context.putAll(kept)
+                // a row posts its own status, type, project and record too: they are not what the list is limited to
+                ec.context.putAll(Object.assign({statusId: null, purposeEnumId: null, rootWorkEffortId: null, recordId: null}, kept))
             ]]></script>
         </actions>
         <default-response url=".">
