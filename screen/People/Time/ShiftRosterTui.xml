@@ -46,15 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{action:'apply', shiftAssignmentId:(shiftAssignmentId || null), partyRelationshipId:(shiftPartyRelationshipId || null),
                         startText:(shiftStart || null), endText:(shiftEnd || null), breakMinutes:(shiftBreak || null), facilityId:(shiftFacilityId || ''),
                         reason:(shiftReason || null), expectedRevision:(expectedRevision || null), operationKey:(operationKey || null)}"/>
-            <if condition="!ec.message.hasError()">
-                <message type="success">Shift saved</message>
-                <set field="shiftAssignmentId" from="null"/>
-                <set field="shiftPartyRelationshipId" from="null"/>
-                <set field="shiftStart" from="null"/>
-                <set field="shiftEnd" from="null"/>
-            </if>
+            <if condition="!ec.message.hasError()"><message type="success">Shift saved</message></if>
         </actions>
-        <default-response url="."/>
+        <!-- the shift is saved, or gone: its preview is over -->
+        <default-response url=".">
+            <parameter name="shiftAssignmentId" from="null"/><parameter name="shiftPartyRelationshipId" from="null"/>
+            <parameter name="shiftStart" from="null"/><parameter name="shiftEnd" from="null"/><parameter name="shiftBreak" from="null"/>
+            <parameter name="shiftFacilityId" from="null"/><parameter name="shiftReason" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ShiftRoster#ee7s1 -->
@@ -64,7 +63,12 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{action:'remove', shiftAssignmentId:(removeShiftId || null), reason:(removeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Shift removed</message></if>
         </actions>
-        <default-response url="."/>
+        <!-- the shift is saved, or gone: its preview is over -->
+        <default-response url=".">
+            <parameter name="shiftAssignmentId" from="null"/><parameter name="shiftPartyRelationshipId" from="null"/>
+            <parameter name="shiftStart" from="null"/><parameter name="shiftEnd" from="null"/><parameter name="shiftBreak" from="null"/>
+            <parameter name="shiftFacilityId" from="null"/><parameter name="shiftReason" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->

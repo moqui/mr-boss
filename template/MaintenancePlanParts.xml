@@ -121,6 +121,8 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                 ]]></script>
             </else></if>
+            <!-- the equipment read does not limit the due list: readings are recorded one after another -->
+            <set field="assetId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

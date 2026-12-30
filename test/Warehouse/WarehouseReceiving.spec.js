@@ -145,7 +145,7 @@ feature("Receive posts a line with a rejected unit; a double submit answers the 
             quantityRejected: 1,
             rejectionReasonEnumId: "ArjDamaged"
         }
-        const first = asUser("warehouse.receive", () => post("Receiving/Receive/receiveLine", line))
+        const first = asUser("warehouse.receive", () => page("Receiving/Receive/receiveLine", line, "tui"))
         const again = asUser("warehouse.receive", () => post("Receiving/Receive/receiveLine", line))
         const serials = asUser("warehouse.receive", () =>
             post("Receiving/Receive/receiveLine", {
@@ -169,7 +169,13 @@ feature("Receive posts a line with a rejected unit; a double submit answers the 
         }
     },
     then({first, again, serials, reader, receipts, task}) {
-        first == ""
+        first.errors == []
+        // the lots or serials generated for the line are not offered once more by the page drawn in place
+        const answer = JSON.parse(first.output).screenParameters
+        answer.productId == productId
+        answer.generateKind === ""
+        answer.generateCount === ""
+        answer.generateFirst === ""
         again == ""
         serials.includes("SERIAL_COUNT_MISMATCH")
         reader.includes("PERMISSION_DENIED")

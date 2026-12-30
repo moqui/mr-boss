@@ -152,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
             const rpSeq = proposal?.seq || null, rpDate = proposal?.itemDate || null, rpAmount = proposal?.amount || null,
                 rpTax = proposal?.taxAmount || null, rpMerchant = proposal?.merchantName || null, rpDescription = proposal?.description || null
             const proposed = seq => rpSeq && rpSeq === seq
+            proposedSeq = rpSeq
             typeOptions = Array.from(options?.expenseTypes || []).map(row => ({key: row.itemTypeEnumId, text: row.description}))
             projectOptions = Array.from(options?.projects || []).map(row => ({key: row.workEffortId, text: row.projectName}))
             if (claim?.workEffortId && !projectOptions.some(row => row.key === claim.workEffortId))
@@ -325,28 +326,31 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="AddLineDialog" button-text="Add expense" icon="sym_o_add" width="640" title="Add an expense"
                                 condition="canEdit">
-                            <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-                            <form-single name="AddLine" transition="saveLine" map="addValues">
-                                <field name="invoiceId"><default-field><hidden/></default-field></field>
-                                <field name="itemTypeEnumId">
-                                    <default-field title="Type"><drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
-                                </field>
-                                <field name="itemDate"><default-field title="Day"><date-time type="date"/></default-field></field>
-                                <field name="description"><default-field title="Description"><text-line size="40"/></default-field></field>
-                                <field name="merchantName"><default-field title="Merchant"><text-line size="30"/></default-field></field>
-                                <field name="amount"><default-field title="Amount (${claim.currencyUomId || ''})"><text-line size="12" input-type="number"/></default-field></field>
-                                <field name="taxAmount"><default-field title="Tax included" tooltip="Optional, as the receipt shows it"><text-line size="12" input-type="number"/></default-field></field>
-                                <field name="receiptFile"><default-field title="Receipt" tooltip="A photo, a PDF or a text file"><file accept="image/*,application/pdf,text/plain"/></default-field></field>
-                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
-                                <field-layout>
-                                    <field-row><field-ref name="itemTypeEnumId"/><field-ref name="itemDate"/></field-row>
-                                    <field-row><field-ref name="description"/><field-ref name="merchantName"/></field-row>
-                                    <field-row><field-ref name="amount"/><field-ref name="taxAmount"/></field-row>
-                                    <field-ref name="receiptFile"/>
-                                    <field-ref name="invoiceId"/>
-                                    <field-ref name="submitButton"/>
-                                </field-layout>
-                            </form-single>
+                            <!-- what was read from a receipt is given once, in the form's fields: another save drawn in place offers it to be copied (m-shown-once) -->
+                            <container id="ReceiptProposal" style="${proposedSeq === 'new' ? 'm-shown-once' : ''}">
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
+                                <form-single name="AddLine" transition="saveLine" map="addValues">
+                                    <field name="invoiceId"><default-field><hidden/></default-field></field>
+                                    <field name="itemTypeEnumId">
+                                        <default-field title="Type"><drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
+                                    </field>
+                                    <field name="itemDate"><default-field title="Day"><date-time type="date"/></default-field></field>
+                                    <field name="description"><default-field title="Description"><text-line size="40"/></default-field></field>
+                                    <field name="merchantName"><default-field title="Merchant"><text-line size="30"/></default-field></field>
+                                    <field name="amount"><default-field title="Amount (${claim.currencyUomId || ''})"><text-line size="12" input-type="number"/></default-field></field>
+                                    <field name="taxAmount"><default-field title="Tax included" tooltip="Optional, as the receipt shows it"><text-line size="12" input-type="number"/></default-field></field>
+                                    <field name="receiptFile"><default-field title="Receipt" tooltip="A photo, a PDF or a text file"><file accept="image/*,application/pdf,text/plain"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                    <field-layout>
+                                        <field-row><field-ref name="itemTypeEnumId"/><field-ref name="itemDate"/></field-row>
+                                        <field-row><field-ref name="description"/><field-ref name="merchantName"/></field-row>
+                                        <field-row><field-ref name="amount"/><field-ref name="taxAmount"/></field-row>
+                                        <field-ref name="receiptFile"/>
+                                        <field-ref name="invoiceId"/>
+                                        <field-ref name="submitButton"/>
+                                    </field-layout>
+                                </form-single>
+                            </container>
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
@@ -375,20 +379,22 @@ along with this software (see the LICENSE.md file). If not, see
                                         <conditional-field condition="canEdit" title="">
                                             <container-dialog id="EditLine_${invoiceItemSeqId}" button-text="Edit" icon="sym_o_edit" width="640"
                                                     title="Edit the expense">
-                                                <form-single name="EditLine_${invoiceItemSeqId}" transition="saveLine">
-                                                    <field name="invoiceId" from="claim.invoiceId"><default-field><hidden/></default-field></field>
-                                                    <field name="invoiceItemSeqId" from="invoiceItemSeqId"><default-field><hidden/></default-field></field>
-                                                    <field name="itemTypeEnumId" from="eItemTypeEnumId">
-                                                        <default-field title="Type"><drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
-                                                    </field>
-                                                    <field name="itemDate" from="eItemDate"><default-field title="Day"><date-time type="date"/></default-field></field>
-                                                    <field name="description" from="eDescription"><default-field title="Description"><text-line size="40"/></default-field></field>
-                                                    <field name="merchantName" from="eMerchant"><default-field title="Merchant"><text-line size="30"/></default-field></field>
-                                                    <field name="amount" from="eAmount"><default-field title="Amount"><text-line size="12" input-type="number"/></default-field></field>
-                                                    <field name="taxAmount" from="eTax"><default-field title="Tax included"><text-line size="12" input-type="number"/></default-field></field>
-                                                    <field name="receiptFile"><default-field title="Receipt" tooltip="A new file replaces the line's receipt"><file accept="image/*,application/pdf,text/plain"/></default-field></field>
-                                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
-                                                </form-single>
+                                                <container id="ReceiptProposal_${invoiceItemSeqId}" style="${proposedSeq === invoiceItemSeqId ? 'm-shown-once' : ''}">
+                                                    <form-single name="EditLine_${invoiceItemSeqId}" transition="saveLine">
+                                                        <field name="invoiceId" from="claim.invoiceId"><default-field><hidden/></default-field></field>
+                                                        <field name="invoiceItemSeqId" from="invoiceItemSeqId"><default-field><hidden/></default-field></field>
+                                                        <field name="itemTypeEnumId" from="eItemTypeEnumId">
+                                                            <default-field title="Type"><drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
+                                                        </field>
+                                                        <field name="itemDate" from="eItemDate"><default-field title="Day"><date-time type="date"/></default-field></field>
+                                                        <field name="description" from="eDescription"><default-field title="Description"><text-line size="40"/></default-field></field>
+                                                        <field name="merchantName" from="eMerchant"><default-field title="Merchant"><text-line size="30"/></default-field></field>
+                                                        <field name="amount" from="eAmount"><default-field title="Amount"><text-line size="12" input-type="number"/></default-field></field>
+                                                        <field name="taxAmount" from="eTax"><default-field title="Tax included"><text-line size="12" input-type="number"/></default-field></field>
+                                                        <field name="receiptFile"><default-field title="Receipt" tooltip="A new file replaces the line's receipt"><file accept="image/*,application/pdf,text/plain"/></default-field></field>
+                                                        <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                    </form-single>
+                                                </container>
                                             </container-dialog>
                                             <container-dialog id="ReadReceipt_${invoiceItemSeqId}" button-text="Read receipt" icon="sym_o_document_scanner"
                                                     width="560" title="Read the receipt">

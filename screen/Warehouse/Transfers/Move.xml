@@ -45,7 +45,13 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="containerId" from="scanType === 'container' ? scanCode : null"/>
             <set field="productId" from="scanType === 'product' ? scanCode : null"/>
         </actions>
-        <default-response url="."/>
+        <!-- each is named, so that what another scan chose is over -->
+        <default-response url=".">
+            <parameter name="assetId" from="assetId || null"/>
+            <parameter name="locationSeqId" from="locationSeqId || null"/>
+            <parameter name="containerId" from="containerId || null"/>
+            <parameter name="productId" from="productId || null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MoveStock#e0o1a -->
@@ -74,7 +80,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="facilityId" from="result.facilityId"/>
             <set field="assetId" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="assetId" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>

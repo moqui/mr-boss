@@ -23,7 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureInteraction" in-map="context"/>
         </actions>
-        <default-response url="."/>
+        <!-- the feature and the product of the page, not those of the rule -->
+        <default-response url=".">
+            <parameter name="productFeatureId" from="pageProductFeatureId || null"/>
+            <parameter name="productId" from="pageProductId || null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Features#e5rsy -->
@@ -34,6 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <actions>
+        <!-- what the page is of, which the forms of a rule send beside the rule's own: the answer is the page they were on -->
+        <set field="pageProductFeatureId" from="productFeatureId || null"/>
+        <set field="pageProductId" from="productId || null"/>
         <service-call name="ironstone.products.CatalogServices.get#CatalogAccess" out-map="access"/>
         <service-call name="ironstone.products.FeatureServices.get#FeatureOptions" out-map="context"/>
         <service-call name="ironstone.products.FeatureServices.find#FeatureInteractions" in-map="context" out-map="context"/>
@@ -89,6 +96,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog condition="canEdit" id="EditInteraction" button-text="Edit ${productFeatureId} → ${toProductFeatureId}" title="Edit feature rule" width="640">
                                 <!-- hemp: mr-boss:outline/Features#ed4y6 -->
                                 <form-single name="EditInteraction" transition="saveInteraction">
+                                    <field name="pageProductFeatureId"><default-field><hidden/></default-field></field>
+                                    <field name="pageProductId"><default-field><hidden/></default-field></field>
                                     <field name="productFeatureId">
                                         <default-field>
                                             <hidden/>
@@ -143,6 +152,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewInteraction" button-text="Add rule" title="One rule per feature pair" width="640" disable-condition="!(canEdit)" disable-message="Needs catalog editing access, which an administrator can grant.">
                             <!-- hemp: mr-boss:outline/Features#ed4y6 -->
                             <form-single name="Interaction" transition="saveInteraction">
+                                <field name="pageProductFeatureId"><default-field><hidden/></default-field></field>
+                                <field name="pageProductId"><default-field><hidden/></default-field></field>
                                 <field name="productFeatureId">
                                     <default-field title="Feature">
                                         <drop-down allow-empty="true">

@@ -31,13 +31,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
     <transition name="savePolicy" method="post">
         <actions>
-            <set field="multi" from="(value) =&gt; Array.isArray(value) ? value.join(',') : (value ?? '')"/>
+            <!-- the checks of one kind as one text: one that is ticked is posted as a text, several as a list -->
+            <set field="reasonIds" from="Array.isArray(allowedReasonEnumIds) ? allowedReasonEnumIds.join(',') : (allowedReasonEnumIds ?? '')"/>
+            <set field="responseIds" from="Array.isArray(allowedResponseEnumIds) ? allowedResponseEnumIds.join(',') : (allowedResponseEnumIds ?? '')"/>
             <service-call name="mantle.order.ReturnPolicyServices.save#Policy"
                     in-map="{returnPolicyId:(returnPolicyId || null), organizationPartyId:organizationPartyId, policyName:policyName,
                         productStoreId:(productStoreId ?? ''), partyClassificationId:(partyClassificationId ?? ''),
                         productCategoryId:(productCategoryId ?? ''), windowDays:(windowDays ?? ''), windowFromEnumId:(windowFromEnumId ?? ''),
                         authorizationDays:(authorizationDays ?? ''), selfServiceEnabled:(selfServiceEnabled || 'N'),
-                        allowedReasonEnumIds:multi(allowedReasonEnumIds), allowedResponseEnumIds:multi(allowedResponseEnumIds),
+                        allowedReasonEnumIds:reasonIds, allowedResponseEnumIds:responseIds,
                         proofRequired:(proofRequired || 'N'), destinationFacilityId:(destinationFacilityId ?? ''),
                         receiptlessEligible:(receiptlessEligible || 'N'), advanceReplacement:(advanceReplacement || 'N'),
                         instantCredit:(instantCredit || 'N'), restockFeePercent:(restockFeePercent ?? ''), restockFeeCap:(restockFeeCap ?? ''),

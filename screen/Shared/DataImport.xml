@@ -326,7 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="2. Map columns and values"/>
                             <box-body>
                                 <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
-                                <form-list name="ImportColumnMapping" list="mappingRows" transition="mapping" paginate="false">
+                                <form-list name="ImportColumnMapping" list="mappingRows" transition="mapping" paginate="false" key-fields="sourceColumn">
                                     <field name="operationKey">
                                         <default-field title="">
                                             <hidden/>
@@ -599,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="Options of the whole import" type="h6"/>
                                         <!-- hemp: mr-boss:outline/ImportData#esrne -->
-                                        <form-list name="ImportOptions" list="optionRows" transition="mapping" paginate="false">
+                                        <form-list name="ImportOptions" list="optionRows" transition="mapping" paginate="false" key-fields="optionName">
                                             <field name="operationKey">
                                                 <default-field title="">
                                                     <hidden/>

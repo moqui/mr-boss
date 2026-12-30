@@ -63,7 +63,9 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- back to the scope, with no quantity, so the page shows no preview -->
             <set field="quantity" from="null"/>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="quantity" from="null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StockAdjustment#eg135 -->
@@ -80,6 +82,9 @@ along with this software (see the LICENSE.md file). If not, see
                     ' of ' + result.assetId + (result.scrappedAssetId !== result.assetId ? ' (moved to ' + result.locationSeqId +
                     ' as ' + result.scrappedAssetId + ')' : '') + '; physical inventory ' + result.physicalInventoryId"/>
             <message type="success">${scrappedText}</message>
+            <!-- the reason and comments are the scrap's, not those of a count of the page -->
+            <set field="varianceReasonEnumId" from="null"/>
+            <set field="comments" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

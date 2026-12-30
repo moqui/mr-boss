@@ -50,11 +50,12 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="assetId" from="scanType === 'asset' ? scanCode : null"/>
             <set field="lineIndex" from="0"/>
         </actions>
+        <!-- each is named, so that what another scan chose is over -->
         <default-response url=".">
             <parameter name="physicalInventoryId"/>
-            <parameter name="locationSeqId"/>
-            <parameter name="productId"/>
-            <parameter name="assetId"/>
+            <parameter name="locationSeqId" from="locationSeqId || null"/>
+            <parameter name="productId" from="productId || null"/>
+            <parameter name="assetId" from="assetId || null"/>
             <parameter name="lineIndex"/>
         </default-response>
         <error-response url="."/>
@@ -410,7 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <label text="No line matches." type="p" condition="!lines.length"/>
                 <!-- hemp: mr-boss:outline/CountEntry#erlg2 -->
-                <form-list name="CountEntryList" list="lines" transition="recordCounts" multi="true">
+                <form-list name="CountEntryList" list="lines" transition="recordCounts" multi="true" key-fields="physicalInventoryCountId">
                     <hidden-parameters parameter-map="{physicalInventoryId:physicalInventoryId}"/>
                     <field name="physicalInventoryCountId">
                         <default-field title="Line">

@@ -219,6 +219,9 @@ along with this software (see the LICENSE.md file). If not, see
                         lotId:lotId || null, quantity:quantity, comments:comments || null}"/>
             <message type="success">Stock found recorded on line ${recorded.physicalInventoryCountId}; a reviewer checks
                 it</message>
+            <!-- what was found does not limit the lines of the page: they stay those it was asked for -->
+            <set field="productId" from="null"/>
+            <set field="locationSeqId" from="null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

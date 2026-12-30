@@ -55,7 +55,13 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             ]]></script>
         </actions>
-        <default-response url="."><parameter name="leavePolicyId"/></default-response>
+        <!-- the batch is posted: its preview and what it was of are over -->
+        <default-response url=".">
+            <parameter name="leavePolicyId"/><parameter name="preview" from="null"/><parameter name="partyRelationshipId" from="null"/>
+            <parameter name="departmentPartyId" from="null"/><parameter name="amount" from="null"/><parameter name="periodFromDate" from="null"/>
+            <parameter name="periodThruDate" from="null"/><parameter name="expiryDate" from="null"/><parameter name="adjustment" from="null"/>
+            <parameter name="reason" from="null"/>
+        </default-response>
         <error-response url=".">
             <parameter name="leavePolicyId"/><parameter name="partyRelationshipId"/><parameter name="departmentPartyId"/>
             <parameter name="amount"/><parameter name="periodFromDate"/><parameter name="periodThruDate"/><parameter name="expiryDate"/>

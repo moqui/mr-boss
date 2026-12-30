@@ -112,3 +112,20 @@ feature("the terminal twin as HR: the person and day table with the published sh
         rendered.output.includes("Shifts of these days") && rendered.output.includes("Published")
     }
 })
+
+feature("a shift saved in the terminal twin is no longer previewed: the answer names each of its values with nothing in it", {
+    when() {
+        const day = new Date(Date.parse(state.monday + "T12:00:00Z") + 86400000).toISOString().slice(0, 10)
+        return {
+            saved: asUser(users.hr, () => page("Time/ShiftRosterTui/saveShift", {
+                fromDay: state.monday, shiftPartyRelationshipId: ids.employmentId, shiftStart: day + " 09:00", shiftEnd: day + " 12:00",
+                shiftBreak: "15", shiftReason: "Spec", operationKey: state.key + "-twin"
+            }, "tui"))
+        }
+    },
+    then({saved}) {
+        saved.errors == []
+        const given = JSON.parse(saved.output).screenParameters
+        ;["shiftPartyRelationshipId", "shiftStart", "shiftEnd", "shiftBreak", "shiftReason"].every(name => given[name] === "")
+    }
+})

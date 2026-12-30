@@ -43,13 +43,18 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- done: the page opens without the kit and with a new operation key, so it does not preview the kit again (nothing of
                 it may be left, MFG-UI-004) and the next reversal is not taken for this one -->
             <if condition="!ec.message.hasError()">
-                <set field="assetId" from="''"/>
-                <set field="quantity" from="''"/>
-                <set field="reason" from="''"/>
-                <set field="operationKey" from="''"/>
+                <set field="assetId" from="null"/>
+                <set field="quantity" from="null"/>
+                <set field="reason" from="null"/>
+                <set field="operationKey" from="null"/>
             </if>
         </actions>
-        <default-response url="."/>
+        <default-response url=".">
+            <parameter name="assetId" from="assetId || null"/>
+            <parameter name="quantity" from="quantity || null"/>
+            <parameter name="reason" from="reason || null"/>
+            <parameter name="operationKey" from="operationKey || null"/>
+        </default-response>
         <error-response url="."/>
     </transition>
     <actions>

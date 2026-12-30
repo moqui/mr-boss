@@ -66,6 +66,11 @@ function asset(assetId, product, locationSeqId, quantity, extra = {}) {
 function post(path, parameters) {
     return page(path, parameters, "qvt").errors.join(" | ")
 }
+
+// what a save answers for the page's address, where it is drawn in place: a parameter named with "" goes from it
+function answered(path, parameters) {
+    return JSON.parse(page(path, parameters, "tui").output).screenParameters
+}
 const qoh = assetId => n(one("mantle.product.asset.Asset", {assetId}).quantityOnHandTotal)
 function net(acctgTransIds, glAccountId) {
     return acctgTransIds
@@ -236,7 +241,7 @@ feature("a scrapped expired lot moves to the morgue, posts once to the demo's sc
         // Lots' one qvt render (its status chips are a render-mode qvt template): the adjuster's, of the expired lot
         const lots = asUser("warehouse.adjust", () => page("Inventory/Lots", {lotId: "BOSS_WH_LOT_B"}, "qvt"))
         const first = asUser("warehouse.adjust", () => post("Inventory/Adjustments/scrapAsset", parameters))
-        const retry = asUser("warehouse.adjust", () => post("Inventory/Adjustments/scrapAsset", parameters))
+        const retry = asUser("warehouse.adjust", () => answered("Inventory/Adjustments/scrapAsset", parameters))
         const inventory = rows("mantle.product.asset.PhysicalInventory", {comments: "Expired lot"})[0]
         const trans = inventory
             ? rows("mantle.ledger.transaction.AcctgTrans", {physicalInventoryId: inventory.physicalInventoryId})
@@ -265,7 +270,8 @@ feature("a scrapped expired lot moves to the morgue, posts once to the demo's sc
         lots.output.includes('id="CorrectLot_manufacturedDate"')
         !lots.output.includes("needs stock adjustment access")
         first == ""
-        retry == ""
+        // the page stays that of its asset, with nothing of the scrap in its address
+        retry.assetId == "BOSS_WH_P6_OLD" && !("varianceReasonEnumId" in retry) && !("comments" in retry)
         qoh("BOSS_WH_P6_OLD") == 0
         one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P6_OLD"}).locationSeqId == "0991"
         inventory.isScrap == "Y"
@@ -328,7 +334,7 @@ feature("unpacking 2 cases into 24 units carries the lot and the unit cost and n
         )
         const parameters = {assetId: "BOSS_WH_P6_CASES", quantity: 2, operationKey: key(), toLocationSeqId: "01020302"}
         const first = asUser("warehouse.move", () => post("Transfers/Repack/repackStock", parameters))
-        const retry = asUser("warehouse.move", () => post("Transfers/Repack/repackStock", parameters))
+        const retry = asUser("warehouse.move", () => answered("Transfers/Repack/repackStock", parameters))
         const receipts = rows("mantle.product.receipt.AssetReceipt", {productId}).filter(row => row.sourceAssetIssuanceId)
         const issuance = receipts[0]
             ? one("mantle.product.issuance.AssetIssuance", {assetIssuanceId: receipts[0].sourceAssetIssuanceId})
@@ -347,7 +353,8 @@ feature("unpacking 2 cases into 24 units carries the lot and the unit cost and n
         preview.output.includes("Unpack 2")
         preview.output.includes("into 24")
         first == ""
-        retry == ""
+        // what was repacked is not chosen any more
+        retry.assetId === "" && retry.quantity === ""
         receipts.length == 1
         issuance.assetId == "BOSS_WH_P6_CASES" && n(issuance.quantity) == 2
         qoh("BOSS_WH_P6_CASES") == 1

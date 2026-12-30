@@ -170,7 +170,7 @@ feature("a mover puts away to the suggestion and the hold is released; another b
         return asUser("warehouse.move", () => {
             const operationKey = key()
             const first = post("Receiving/Putaway/putawayStock", {assetId: "BOSS_WH_P9_A", operationKey})
-            const again = post("Receiving/Putaway/putawayStock", {assetId: "BOSS_WH_P9_A", operationKey})
+            const again = JSON.parse(page("Receiving/Putaway/putawayStock", {assetId: "BOSS_WH_P9_A", operationKey}, "tui").output)
             const noReason = post("Receiving/Putaway/putawayStock", {
                 assetId: "BOSS_WH_P9_B",
                 operationKey: key(),
@@ -194,7 +194,8 @@ feature("a mover puts away to the suggestion and the hold is released; another b
     },
     then({first, again, noReason, withReason, moved, chosen}) {
         first == ""
-        again == ""
+        // the stock put away is not chosen any more, also where the page is drawn in place
+        again.screenParameters.assetId === ""
         moved.locationSeqId == "01010402"
         moved.statusId == "AstAvailable"
         noReason.includes("REASON_REQUIRED")

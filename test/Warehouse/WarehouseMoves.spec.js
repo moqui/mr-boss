@@ -71,6 +71,11 @@ function asset(assetId, locationSeqId, quantity, statusId = "AstAvailable", extr
 function post(path, parameters) {
     return page(path, parameters, "qvt").errors.join(" | ")
 }
+
+// what a save answers for the page's address, where it is drawn in place: a parameter named with "" goes from it
+function answered(path, parameters) {
+    return JSON.parse(page(path, parameters, "tui").output).screenParameters
+}
 const stockAt = locationSeqId => rows("mantle.product.asset.Asset", {productId, locationSeqId})
 
 spec({
@@ -134,21 +139,28 @@ feature("a mover moves part of an asset, and a retry of the same operation moves
     when() {
         const parameters = {assetId: "BOSS_WH_P5_A", quantity: 4, toLocationSeqId: "01020102", operationKey: key()}
         const first = asUser("warehouse.move", () => post("Transfers/Move/moveStock", parameters))
-        const retry = asUser("warehouse.move", () => post("Transfers/Move/moveStock", parameters))
+        const retry = asUser("warehouse.move", () => answered("Transfers/Move/moveStock", parameters))
+        const scanned = asUser("warehouse.move", () =>
+            answered("Transfers/Move/selectScan", {facilityId: "ZIRET_WH", scanCode: "01020102", scanCode_type: "location"})
+        )
         const reader = asUser("warehouse.read", () =>
             post("Transfers/Move/moveStock", Object.assign({}, parameters, {operationKey: key()}))
         )
         return {
             first,
             retry,
+            scanned,
             reader,
             moved: stockAt("01020102"),
             left: one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P5_A"})
         }
     },
-    then({first, retry, reader, moved, left}) {
+    then({first, retry, scanned, reader, moved, left}) {
         first == ""
-        retry == ""
+        // the asset moved is not chosen any more, nor is what was scanned before a location
+        retry.assetId === ""
+        scanned.locationSeqId == "01020102"
+        ;["assetId", "containerId", "productId"].every(name => scanned[name] === "")
         reader.includes("PERMISSION_DENIED")
         sum(moved) == 4
         n(left.quantityOnHandTotal) == 6

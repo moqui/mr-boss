@@ -73,7 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; decided">
                 <message type="success">${decided.repeated ? 'Already done' : decided.statusText}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <!-- the session is the page's, not the place just decided: places are decided one after another -->
+        <default-response url="."><parameter name="workEffortId"/><parameter name="personTrainingId" from="null"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- attended (with the hours) or absent, by the trainer or a development editor once the session started -->
@@ -85,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${attended === 'Y' ? 'Marked attended' : 'Marked absent'}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="personTrainingId" from="null"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- an assessment: the form's answers are the request's values, checked again in Mantle; a pass completes the place once -->
@@ -98,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; completed">
                 <message type="success">${completed.resultEnumId === 'TrrPassed' ? 'Passed: the training is completed' : 'Failed: the result is kept, and another attempt may follow'}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="personTrainingId" from="null"/><parameter name="assessId" from="null"/></default-response>
         <error-response url="."><parameter name="workEffortId"/><parameter name="assessId" from="personTrainingId"/></error-response>
     </transition>
     <!-- the stored PDF of a completed place's certificate, as issued (get#TrainingCertificate checks the reader) -->

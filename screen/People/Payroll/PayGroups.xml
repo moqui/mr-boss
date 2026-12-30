@@ -61,7 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">${prepared.createdCount} period${prepared.createdCount === 1 ? '' : 's'} prepared</message></if>
         </actions>
-        <default-response url="."><parameter name="payrollGroupId"/></default-response>
+        <!-- the periods are made: their preview is over -->
+        <default-response url="."><parameter name="payrollGroupId"/><parameter name="previewCount" from="null"/></default-response>
         <error-response url="."><parameter name="payrollGroupId"/></error-response>
     </transition>
     <actions>

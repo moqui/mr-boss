@@ -50,7 +50,11 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Consent recorded</message></if>
         </actions>
-        <default-response url="."/>
+        <!-- the purpose and status of the address are what the list is limited to, not the consent's: the form sends them beside -->
+        <default-response url=".">
+            <parameter name="purposeEnumId" from="pagePurposeEnumId"/>
+            <parameter name="statusId" from="pageStatusId"/>
+        </default-response>
     </transition>
     <!-- the selected rows (selectedPartyIds, a comma list) unsubscribed from a list -->
     <!-- hemp: mr-boss:outline/ConsentRecord#e1ivi -->
@@ -86,6 +90,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <!-- what the page is limited to, which its forms send beside a new record's own values: the answer is the page they were on -->
+        <set field="pagePurposeEnumId" from="purposeEnumId || null"/>
+        <set field="pageStatusId" from="statusId || null"/>
         <service-call name="ironstone.comms.ConsentServices.check#ConsentAdmin" out-map="adminOut"/>
         <set field="isConsentAdmin" from="!!adminOut.isConsentAdmin"/>
         <!-- impl-marketing P3: a Marketing consent editor records consent for one of their organizations -->
@@ -140,6 +147,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" text="A grant or withdrawal with what shows it: the form and its wording, the email or call it came in, the file it was imported from." style="m-muted"/>
                     <!-- hemp: mr-boss:outline/ConsentRecord#ec5o4 -->
                     <form-single name="RecordConsentForm" transition="recordConsent" focus-field="partyId">
+                        <field name="pagePurposeEnumId" from="pagePurposeEnumId"><default-field><hidden/></default-field></field>
+                        <field name="pageStatusId" from="pageStatusId"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field title="Contact">
                             <drop-down><dynamic-options transition="contactSearch" server-search="true" min-length="2" parameter-map="{directoryOnly:'Y'}"/></drop-down></default-field></field>
                         <field name="purposeEnumId"><default-field title="Purpose">

@@ -32,7 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="communicationEventIds" from="(Array.isArray(communicationEventIds) ? communicationEventIds
                     : String(communicationEventIds || '').split(',')).filter((id) =&gt; id)"/>
         </actions>
-        <default-response url="."><parameter name="requestId"/><parameter name="communicationEventIds"/></default-response>
+        <!-- named with nothing when none is chosen: the page then offers its own choice again, not the one before -->
+        <default-response url="."><parameter name="requestId"/>
+            <parameter name="communicationEventIds" from="communicationEventIds.length ? communicationEventIds : null"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/ArticleReview#e1l0o -->
     <transition name="createArticle" method="post">

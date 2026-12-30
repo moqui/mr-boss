@@ -289,7 +289,7 @@ feature("Allocations' find by dates is [from, thru): a range whose last day is t
     },
 })
 
-feature("NewProject's Team step adds a member and asks for their allocation", {
+feature("NewProject's Team step adds a member and asks for their allocation; a bulk decision names the one it may not make", {
     when() {
         const started = sys(() => call("ironstone.projects.ProjectServices.create#NewProject", { workEffortName: "Resource draft", workEffortId: "RDR",
             estimatedStartDate: "2027-05-03 09:00:00", estimatedCompletionDate: "2027-05-28 17:00:00" }))
@@ -297,10 +297,12 @@ feature("NewProject's Team step adds a member and asks for their allocation", {
         const added = post("Projects/NewProject/Team/addMember", { workEffortId: made.draft, partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst",
             hoursPerWeek: "12", allocFromDate: "2027-05-03", allocThruDate: "2027-05-28" })
         const step = render("apps/Projects/Projects/NewProject/Team", { workEffortId: made.draft })
-        const rows = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("rootWorkEffortId", made.draft).list()))
-        return { added, step, rows }
+        const asked = () => sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("rootWorkEffortId", made.draft).list()))
+        const rows = asked()
+        const bulk = post("Resources/Allocations/bulkAction", { bulk: "approve", selectedIds: rows[0].workEffortAllocationId, list: "requested" })
+        return { added, step, rows, bulk, after: asked()[0].statusId }
     },
-    then({ added, step, rows }) {
+    then({ added, step, rows, bulk, after }) {
         added.errors == ""
         rows.length == 1
         rows[0].partyId == "ORG_ZIZI_BD"
@@ -308,5 +310,9 @@ feature("NewProject's Team step adds a member and asks for their allocation", {
         rows[0].statusId == "WealRequested"
         Number(String(rows[0].hoursPerWeek)) == 12
         step.output.includes("Allocations · 1")
+        // it is refused on its own, the page comes back
+        bulk.errors == ""
+        bulk.status == 302
+        after == "WealRequested"
     },
 })
