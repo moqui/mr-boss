@@ -159,7 +159,8 @@ feature("bulk category applies a fixed ID selection independently and reports a 
         error == ""
         successCount == 1
         failedCount == 1
-        results.find(row => row.status === "error").productId == "BOSS_PRD_OTHER"
+        const other = results.find(row => row.status === "error")
+        other.productId == "BOSS_PRD_OTHER" && other.error == "Catalog record BOSS_PRD_OTHER is not available for this action"
     }
 })
 feature("bulk Apply keeps the Through date, and End existing row ends the current row and adds none to a product without it", {
@@ -184,7 +185,8 @@ feature("bulk Apply keeps the Through date, and End existing row ends the curren
         applied.successCount == 1
         Number(bounded[0].thruDate) == thru
         ended.successCount == 1
-        ended.results.find(row => row.status === "error").productId == "PRD_P2_BULK_B"
+        const without = ended.results.find(row => row.status === "error")
+        without.productId == "PRD_P2_BULK_B" && without.error == "Product PRD_P2_BULK_B has no category BOSS_PRD_CAT in effect"
         after.length == 1
         Number(after[0].thruDate) <= Date.now()
         added.length == 0

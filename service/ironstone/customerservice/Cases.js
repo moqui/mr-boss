@@ -6,6 +6,7 @@
 const recordTags = ec.resource.script("component://mr-mantle/service/mantle/record/RecordTags.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, rows, denied, ms} = lib
 // an employee's private contacts are for the person and HR (they are neither shown here nor find the person)
 const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
@@ -925,7 +926,7 @@ function applyBatch(p) {
             results.push({
                 requestId,
                 outcome: outcomeOf[code] || "Failed",
-                message: String(error.message || error).split("\n")[0]
+                message: notChanged.why("Cases bulk " + operation + ": " + requestId, error)
             })
         } finally {
             ec.message.clearErrors()

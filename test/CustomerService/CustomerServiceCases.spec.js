@@ -140,6 +140,8 @@ feature(
             first.doneCount == 2
             again.alreadyApplied == true
             outsider.results[0].outcome == "AssigneeUnavailable"
+            // in words, without the code that the outcome is made of
+            outsider.results[0].message.length > 0 && !/Error|[A-Z]_[A-Z]+:|server's log/.test(outsider.results[0].message)
             assignee == "BOSS_CS_AGENT"
         }
     }

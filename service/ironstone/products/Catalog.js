@@ -15,6 +15,8 @@ function run(op, parameters) {
     }
     const lib = ec.resource.script("component://mr-boss/service/ironstone/products/ProductsLib.js"),
         {find, one, rows: list, map, ms} = lib
+    const {refused} = ec.resource.script("component://framework/service/org/moqui/Refusals.js")
+    const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
     const {changedText, changedValue} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
     function withDates(row) {
         const data = map(row)
@@ -37,7 +39,7 @@ function run(op, parameters) {
     const access = (p = {}) => call(C + "get#SharedContext", Object.assign({}, p, {appRoot: requestedRoot}))
     function record(id, need = "read", entity = P + "Product") {
         const out = call(C + "get#CatalogRecord", {recordId: id, need, recordEntityName: entity, checkOnly: true})
-        if (!out.record) throw new Error("Catalog record " + id + " is not available for this action")
+        if (!out.record) throw refused("Catalog record " + id + " is not available for this action")
         return out.record
     }
     function visible(id, entity = P + "Product") {
@@ -276,8 +278,8 @@ function run(op, parameters) {
             ec.message.pushErrors()
             try {
                 if (!["category", "feature"].includes(p.kind))
-                    throw new Error(ec.l10n.localize("Choose a category or feature bulk action"))
-                if (!service) throw new Error(ec.l10n.localize("Choose Apply or End existing row"))
+                    throw refused(ec.l10n.localize("Choose a category or feature bulk action"))
+                if (!service) throw refused(ec.l10n.localize("Choose Apply or End existing row"))
                 record(id, "catalogEdit")
                 const data = fields(p, "kind,productCategoryId,productFeatureId,thruDate")
                 if (service === "ensure") Object.assign(data, fields(p, "applTypeEnumId"))
@@ -285,8 +287,7 @@ function run(op, parameters) {
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                 results.push({productId: id, status: "success"})
             } catch (err) {
-                ec.logger.error(`Bulk catalog product ${id}: ${err}`)
-                results.push({productId: id, status: "error", error: String(err.message || err)})
+                results.push({productId: id, status: "error", error: notChanged.why(`Products bulk ${p.operation || "store"}: ${id}`, err)})
             } finally {
                 ec.message.clearErrors()
                 ec.message.popErrors()
