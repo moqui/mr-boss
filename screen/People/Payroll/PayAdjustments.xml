@@ -19,7 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     source, state and approval. Adjustments (find by employer, state, To decide, name); Adjustment (New adjustment, the one
     primary, a payroll editor's: store#Adjustment); a waiting adjustment's Edit and any live one's Withdraw (with a reason), a
     finalized one's Correct (a linked difference); ApproveAdjustment (Approve and Refuse on a row, Approve selected on To decide:
-    decide#Adjustment, a payroll approver's who neither made nor changed it). Under Payroll, payroll's area (BOSS_PPL_PAYROLL);
+    decide#Adjustment, a payroll approver's who neither made nor changed it; each at the revision that the page showed, so that one
+    changed since is refused). Under Payroll, payroll's area (BOSS_PPL_PAYROLL);
     amounts only to a payroll reader (PAYROLL_VIEW), which Mantle checks with every read and change. Approving changes no money.
     The amounts are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
 <!-- hemp: mr-boss:outline/PayrollInputs -->
@@ -61,37 +62,37 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
-    <!-- an adjustment approved (with a recent sign-in) or refused (with a reason) by its approver -->
+    <!-- an adjustment approved (with a recent sign-in) or refused (with a reason) by its approver, at the revision they saw (recordRevision) -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="decideAdjustment" method="post">
         <actions>
+            <if condition="!recordRevision"><then>
+                <return error="true" message="This adjustment changed since it was read; open it again"/></then></if>
             <service-call name="mantle.humanres.PayrollInputServices.decide#Adjustment"
-                    in-map="{payrollInputId:payrollInputId, decision:decision, reason:(reason || null)}"/>
+                    in-map="{payrollInputId:payrollInputId, decision:decision, reason:(reason || null), recordRevision:recordRevision}"/>
             <if condition="!ec.message.hasError()"><message type="success">${decision === 'refuse' ? 'Adjustment refused' : 'Adjustment approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="show"/></default-response>
         <error-response url="."><parameter name="show"/></error-response>
     </transition>
-    <!-- the selected adjustments approved, each on its own -->
+    <!-- the selected adjustments (selectedIds: leadInputId@revision, as each was listed) approved, each on its own: one changed since is not -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="approveSelected" method="post">
         <actions>
             <script><![CDATA[
-                const inputIds = Array.from(new Set(String(selectedIds || '').split(',').map(id => id.trim()).filter(id => id)))
+                // the inputs of a series are one adjustment
+                const selected = Array.from(new Set(String(selectedIds || '').split(',').map(key => key.trim()).filter(key => key)))
                 let approved = 0
                 const refused = []
-                const decided = new Set()
                 // asked once for them all, not told for each (each asks too)
-                if (inputIds.length) UserSecurityChecks.assertRecentAuth()
-                for (const inputId of inputIds) {
-                    const input = ec.entity.find('mantle.humanres.payroll.PayrollInput').condition('payrollInputId', inputId).disableAuthz().one()
-                    const leadId = input?.seriesInputId || inputId
-                    if (decided.has(leadId)) continue
-                    decided.add(leadId)
+                if (selected.length) UserSecurityChecks.assertRecentAuth()
+                for (const key of selected) {
+                    const [inputId, recordRevision] = key.split('@')
+                    if (!recordRevision) { refused.push(ec.l10n.localize('This adjustment changed since it was read; open it again')); continue }
                     ec.message.pushErrors()
                     try {
                         ec.service.sync().name('mantle.humanres.PayrollInputServices.decide#Adjustment')
-                            .parameters({payrollInputId: leadId, decision: 'approve'}).requireNewTransaction(true).call()
+                            .parameters({payrollInputId: inputId, decision: 'approve', recordRevision}).requireNewTransaction(true).call()
                         if (ec.message.hasError()) refused.push(ec.message.getErrorsString())
                         else approved++
                     } catch (error) {
@@ -119,7 +120,8 @@ along with this software (see the LICENSE.md file). If not, see
             canEdit = !!found?.canEdit
             showing = show || ''
             stateColors = {PinProposed: 'primary', PinApproved: 'positive', PinRefused: 'negative', PinVoided: 'grey-8', PinFinalized: 'teal-8'}
-            adjustmentRows = Array.from(found?.adjustments || [])
+            // what is ticked names the revision listed, so that an adjustment changed since is refused, not approved
+            adjustmentRows = Array.from(found?.adjustments || []).map(row => Object.assign({}, row, {selectionKey: row.leadInputId + '@' + row.revision}))
             adjustmentRowsCount = found?.adjustmentsCount || 0
             adjustmentRowsPageIndex = found?.adjustmentsPageIndex || 0
             adjustmentRowsPageSize = found?.adjustmentsPageSize || 20
@@ -254,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                 <form-list name="AdjustmentList" list="adjustmentRows" skip-form="true" paginate="true">
-                                    <row-selection id-field="payrollInputId" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
+                                    <row-selection id-field="selectionKey" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
                                         <action><!-- hemp: mr-boss:outline/PayrollInputs#eegwp --><form-single name="ApproveSelected" transition="approveSelected" recent-auth="true">
                                             <field name="show" from="'decide'"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
@@ -277,14 +279,15 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="actions">
                                         <default-field title="">
                                             <link url="decideAdjustment" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt"
-                                                    parameter-map="{payrollInputId:leadInputId, decision:'approve', show:showing}" condition="canDecide"
+                                                    parameter-map="{payrollInputId:leadInputId, decision:'approve', show:showing, recordRevision:revision}" condition="canDecide"
                                                     recent-auth="true"/>
                                             <container-dialog id="RefuseAdjustment_${payrollInputId}" button-text="Refuse" icon="sym_o_block" width="480"
                                                     title="Refuse the adjustment of ${personName}" condition="canDecide">
                                                 <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                                 <form-single name="RefuseAdjustment" transition="decideAdjustment"
-                                                        map="{payrollInputId:leadInputId, decision:'refuse', show:showing}">
+                                                        map="{payrollInputId:leadInputId, decision:'refuse', show:showing, recordRevision:revision}">
                                                     <field name="payrollInputId"><default-field><hidden/></default-field></field>
+                                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden/></default-field></field>
                                                     <field name="show"><default-field><hidden/></default-field></field>
                                                     <field name="reason"><default-field title="Reason"><text-line size="50"/></default-field></field>
