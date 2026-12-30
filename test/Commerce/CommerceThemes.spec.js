@@ -116,6 +116,8 @@ feature("the editors' terminal twins: the theme's sections with a move, and a se
         editor.output.includes("Sections of home")
         editor.output.includes("hero")
         editor.output.includes("Move down")
+        // what is typed in a setting goes back into that setting's row when another is saved, which raises the draft's revision
+        editor.output.includes('"keyFields":["themeId","settingId"]')
         before == "hero,products"
         moved.errors == []
         after == "products,hero"

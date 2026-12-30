@@ -44,3 +44,32 @@ feature("a form that nobody could share is found", {
         hidden.length == 1 && hidden[0].includes("names no record")
     }
 })
+
+// Rows with an operation key, which is another each time the page is drawn, are known again only by the fields that their list names:
+// without them what was typed in one is not put back after a save in another, but only offered to be copied.
+const INPUTS = ["text-line", "text-area", "drop-down", "date-time", "check", "radio", "text-find"]
+const eachScreen = (location, body) => {
+    for (const reference of ec.resource.getLocationReference(location).getDirectoryEntries()) {
+        if (reference.isDirectory()) eachScreen(reference.location, body)
+        else if (reference.location.endsWith(".xml") && /<form-list[\s\S]*"operationKey"/.test(reference.getText())) body(reference.location)
+    }
+}
+
+feature("a list whose rows are filled in and post an operation key names the fields that its rows are known by", {
+    when() {
+        const found = {keyed: [], keyless: []}
+        for (const root of ["screen", "template"]) eachScreen("component://mr-boss/" + root, location => {
+            for (const list of MNode.parse(location).descendants("form-list")) {
+                const fields = Array.from(list.descendants("field"))
+                const filled = fields.some(field => Array.from(field.descendants("default-field")).some(at => INPUTS.some(name => at.first(name))))
+                if (list.attribute("skip-form") === "true" || !filled || !fields.some(field => field.attribute("name") === "operationKey")) continue
+                found[list.attribute("key-fields") ? "keyed" : "keyless"].push(location + " " + list.attribute("name"))
+            }
+        })
+        return found
+    },
+    then({keyed, keyless}) {
+        keyless.join("\n") == ""
+        keyed.length >= 5
+    }
+})
