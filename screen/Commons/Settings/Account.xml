@@ -168,6 +168,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
     <transition name="sendOtp" method="post">
         <service-call name="org.moqui.impl.UserServices.send#ExternalAuthcCode" in-map="{factorId:factorId}"/>
+        <!-- in the browser nothing is loaded, so the passwords typed beside it stay -->
+        <conditional-response type="none"><condition><expression>stayOpen == 'Y'</expression></condition></conditional-response>
         <default-response url="."/>
     </transition>
 
@@ -353,8 +355,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="SecondFactorSection" condition="secondFactorRequired"><widgets>
                         <label type="p" text="Changing the password needs an authentication code from: ${factorTypeDescriptions ? factorTypeDescriptions.join(', ') : ''}" style="m-muted"/>
                         <section-iterate name="SecondFactorSend" list="sendableFactors" entry="userAuthcFactor"><widgets>
-                            <link url="sendOtp" link-type="hidden-form-link" text="Send a code to ${userAuthcFactor.factorOption}"
-                                    parameter-map="{factorId:userAuthcFactor.factorId}"/>
+                            <form-single name="SendCode_${userAuthcFactor.factorId}" transition="sendOtp" background-submit="true" background-message="Code sent">
+                                <field name="factorId" from="userAuthcFactor.factorId"><default-field><hidden/></default-field></field>
+                                <field name="stayOpen" from="sri.getRenderMode() === 'qvt' ? 'Y' : ''"><default-field><hidden/></default-field></field>
+                                <field name="submitButton"><default-field title="Send a code to ${userAuthcFactor.factorOption}"><submit/></default-field></field>
+                            </form-single>
                         </widgets></section-iterate>
                     </widgets></section>
                 </box-body></container-box>
