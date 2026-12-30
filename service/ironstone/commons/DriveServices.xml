@@ -793,7 +793,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // somebody of a household that a child's own trusts, who is no guest yet, is asked first (Mantle's TrustedGuests.js)
             message = userId && ec.resource.script('component://mr-mantle/service/mantle/party/TrustedGuests.js').ask({userId, thingKey: ['drive', driveId, encodeURIComponent(path)].filter(Boolean).join(':'),
-                mayEdit: parameters.permissionEnumId === 'RspEdit', thruDate: parameters.expireDate}) || null
+                permissionEnumId: parameters.permissionEnumId, thruDate: parameters.expireDate}) || null
             if (message) return
             // below the manage level a group only of the sharer's own, never every BOSS user or external users (SEC-BOS-106);
             // share#Resource holds the framework's half of it (its own groups, ALL_USERS, EXTERNAL_USER)

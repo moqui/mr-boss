@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             const isGroup = String(shareUserId).startsWith('group:')
             // somebody whom a child may ask in as a guest is asked first (Mantle's TrustedGuests.js)
             const asked = isGroup ? null : ec.resource.script('component://mr-mantle/service/mantle/party/TrustedGuests.js')
-                .ask({userId: shareUserId, thingKey: 'calendar:' + calendarId, mayEdit: ['CalpEdit', 'CalpManage'].includes(permissionEnumId)})
+                .ask({userId: shareUserId, thingKey: 'calendar:' + calendarId, permissionEnumId: permissionEnumId || 'CalpView'})
             if (asked) { ec.message.addMessage(asked, 'success'); return }
             ec.service.sync().name('mantle.work.CalendarServices.share#Calendar').parameters({calendarId: calendarId,
                 userId: isGroup ? null : shareUserId, userGroupId: isGroup ? String(shareUserId).slice(6) : null,
