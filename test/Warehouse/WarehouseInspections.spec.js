@@ -179,7 +179,7 @@ feature("a change to a published characteristic on InspectionTemplates starts a 
     when() {
         return asUser("warehouse.quality", () => {
             const created = post("Inspection/InspectionTemplates/storeTemplate", {
-                templateName: "P8 spec template",
+                newTemplateName: "P8 spec template",
                 organizationPartyId: "ORG_ZIZI_RETAIL",
                 inspectionContextEnumId: "QicOutgoing",
                 productId,

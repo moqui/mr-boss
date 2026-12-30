@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.party.MessageServices.store#Suppression" out-map="stored"
                     in-map="{action:(action || 'add'), suppressionId:(suppressionId || null), destination:(destination || null),
-                        organizationPartyId:(organizationPartyId || null), reasonEnumId:(reasonEnumId || null), evidenceText:(evidenceText || null)}"/>
+                        organizationPartyId:(newOrganizationPartyId || null), reasonEnumId:(newReasonEnumId || null), evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${stored.ended ? 'Suppression ended' : stored.created ? 'Suppression added' : 'Already suppressed'}</message></if>
         </actions>
         <default-response url="."/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="suppressionListPageRangeHigh" from="found?.suppressionListPageRangeHigh"/>
         <set field="organizationOptions" from="found?.organizationOptions || []"/>
         <set field="filtered" from="!!(text || reasonEnumId || organizationPartyId || (state &amp;&amp; state !== 'active'))"/>
-        <set field="addValues" from="{organizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null, reasonEnumId: 'MsrStaff'}"/>
+        <set field="addValues" from="{newOrganizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null, newReasonEnumId: 'MsrStaff'}"/>
     </actions>
     <widgets>
         <label text="You do not read suppressions." type="p" style="m-muted" condition="!readable"/>
@@ -69,12 +69,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/Suppressions#ewbm8 -->
                             <form-single name="AddSuppression" transition="storeSuppression" map="addValues">
                                 <field name="destination"><default-field title="Email address"><text-line size="40"/></default-field></field>
-                                <field name="organizationPartyId">
+                                <!-- not organizationPartyId and reasonEnumId: those are the find's, which a save leaves as it is -->
+                                <field name="newOrganizationPartyId">
                                     <default-field title="For" tooltip="Empty: every organization (a reviewer's or administrator's)">
                                         <drop-down allow-empty="true"><list-options list="organizationOptions" key="${value}" text="${label}"/></drop-down>
                                     </default-field>
                                 </field>
-                                <field name="reasonEnumId">
+                                <field name="newReasonEnumId">
                                     <default-field title="Reason">
                                         <drop-down>
                                             <option key="MsrStaff" text="Staff block"/>

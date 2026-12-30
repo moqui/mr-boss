@@ -291,14 +291,14 @@ along with this software (see the LICENSE.md file). If not, see
                     upperLimit:upperLimit ?? '', targetValue:targetValue ?? '', mandatory:mandatory || 'Y',
                     sequenceNum:sequenceNum || null, remove:removeItem === 'Y'}] : []"/>
             <service-call name="mantle.product.QualityServices.store#InspectionTemplate" out-map="stored"
-                    in-map="{inspectionTemplateId:inspectionTemplateId || null, templateName:templateName || null,
+                    in-map="{inspectionTemplateId:inspectionTemplateId || null, templateName:newTemplateName || null,
                         description:description || null, inspectionContextEnumId:inspectionContextEnumId || null,
                         productId:productId || null, productCategoryId:productCategoryId || null,
                         facilityId:templateFacilityId || null, samplePolicyEnumId:samplePolicyEnumId || null,
                         sampleSize:sampleSize || null, samplePercent:samplePercent || null, itemList:itemChange,
                         action:templateAction || null, changeReason:changeReason || null,
                         organizationPartyId:organizationPartyId || null,
-                        productionApplicability:appRoot === 'Manufacturing' &amp;&amp; templateName ? 'Y' : null,
+                        productionApplicability:appRoot === 'Manufacturing' &amp;&amp; newTemplateName ? 'Y' : null,
                         productionStageEnumId:productionStageEnumId || null, sampleBasisEnumId:sampleBasisEnumId || null,
                         productBomId:productBomId || null, operationWorkEffortId:templateOperationId || null}"/>
             <set field="inspectionTemplateId" from="stored.inspectionTemplateId"/>

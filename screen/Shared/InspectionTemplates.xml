@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="revisionRows" from="detail?.revisionRows || []"/>
         <set field="changeRows" from="detail?.changeRows || []"/>
         <set field="headerDefaults" from="{inspectionTemplateId:template.inspectionTemplateId,
-                templateName:template.templateName, description:template.description,
+                newTemplateName:template.templateName, description:template.description,
                 inspectionContextEnumId:template.inspectionContextEnumId, productId:template.productId,
                 productCategoryId:template.productCategoryId, templateFacilityId:template.facilityId,
                 samplePolicyEnumId:template.samplePolicyEnumId, sampleSize:template.sampleSize,
@@ -119,7 +119,8 @@ along with this software (see the LICENSE.md file). If not, see
                             disable-message="Needs inspection template editing access, which an administrator can grant.">
                         <!-- hemp: mr-boss:outline/InspectionTemplates#ezh11 -->
                         <form-single name="NewTemplate" transition="storeTemplate" map="newTemplateDefaults">
-                            <field name="templateName">
+                            <!-- not templateName: that is what the list is searched for, which a save leaves as it is -->
+                            <field name="newTemplateName">
                                 <default-field title="Name" required="true">
                                     <text-line/>
                                 </default-field>
@@ -194,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field-layout>
-                                <field-ref name="templateName"/>
+                                <field-ref name="newTemplateName"/>
                                 <field-row>
                                     <field-ref name="organizationPartyId"/>
                                     <field-ref name="inspectionContextEnumId"/>
@@ -412,7 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="templateName">
+                                    <field name="newTemplateName">
                                         <default-field title="Name" required="true">
                                             <text-line/>
                                         </default-field>
@@ -541,7 +542,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field-layout>
                                         <field-row>
-                                            <field-ref name="templateName"/>
+                                            <field-ref name="newTemplateName"/>
                                             <field-ref name="inspectionContextEnumId"/>
                                         </field-row>
                                         <field-row>

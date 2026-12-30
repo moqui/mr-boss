@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
     <transition name="storeRate" method="post">
         <actions>
-            <service-call name="mantle.other.TaxServices.store#Rate" in-map="context" out-map="stored"/>
+            <service-call name="mantle.other.TaxServices.store#Rate" out-map="stored"
+                    in-map="Object.assign({}, context, {taxAuthorityId:newTaxAuthorityId})"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -54,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{organizationPartyId:organizationPartyId, taxAuthorityId:taxAuthorityId, state:state,
                     pageIndex:pageIndex, pageSize:pageSize}"
                 out-map="context"/>
-        <set field="newRate" from="{organizationPartyId:organizationPartyId, taxAuthorityId:taxAuthorityId, taxShipping:'N'}"/>
+        <set field="newRate" from="{organizationPartyId:organizationPartyId, newTaxAuthorityId:taxAuthorityId, taxShipping:'N'}"/>
         <if condition="simulate === 'Y'">
             <service-call name="mantle.other.TaxServices.simulate#SalesTax"
                     in-map="{organizationPartyId:organizationPartyId, customerPartyId:customerPartyId,
@@ -166,14 +167,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 <hidden/>
                             </default-field>
                         </field>
-                        <field name="taxAuthorityId">
+                        <!-- not taxAuthorityId: that is the authority the list is limited to, which a save leaves as it is -->
+                        <field name="newTaxAuthorityId">
                             <default-field title="Authority">
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="choices"
                                             server-search="true"
                                             min-length="0"
                                             parameter-map="{choice:'taxAuthorities',
-                                                organizationPartyId:organizationPartyId, selected:taxAuthorityId}"/>
+                                                organizationPartyId:organizationPartyId, selected:newTaxAuthorityId}"/>
                                 </drop-down>
                             </default-field>
                         </field>
@@ -239,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field-layout>
                             <field-row>
-                                <field-ref name="taxAuthorityId"/>
+                                <field-ref name="newTaxAuthorityId"/>
                                 <field-ref name="taxPercentage"/>
                             </field-row>
                             <field-row>
