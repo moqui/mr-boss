@@ -74,9 +74,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/BudgetRecord#evy58 -->
     <transition name="approveBudget" method="post">
         <actions>
-            <service-call name="mantle.other.BudgetServices.change#BudgetState"
-                    in-map="{budgetId:budgetId, action:'approve', changeReason:changeReason}" out-map="approved"/>
-            <message type="success">Budget ${budgetId} approved</message>
+            <!-- at the revision that the page showed; of one changed since the page is drawn again with what it is now -->
+            <set field="approved" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('mantle.other.BudgetServices.change#BudgetState')
+                    .parameters({budgetId:budgetId, action:'approve', changeReason:changeReason, recordRevision:(recordRevision || null)}))"/>
+            <if condition="approved">
+                <message type="success">Budget ${budgetId} approved</message>
+            </if>
         </actions>
         <default-response url=".">
             <parameter name="budgetId"/>
@@ -217,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     disable-message="${ec.l10n.localize(budget.approveRefusal)}"
                                     confirmation="Approve budget ${budgetId}, ${budget.title}, for ${budget.totalText}? Its
                                         amounts then change only by a revision."
-                                    parameter-map="budgetParameters"/>
+                                    parameter-map="Object.assign({recordRevision:budget.recordRevision}, budgetParameters)"/>
                             <container-dialog id="AddAccount"
                                     button-text="Add account"
                                     title="Add an account to budget ${budgetId}"

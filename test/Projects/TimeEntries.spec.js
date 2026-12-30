@@ -11,7 +11,8 @@
 // The project is cancelled after, and the organization's time settings put back.
 // Run: ./moq test mr-boss --spec TimeEntries
 const webroot = "component://webroot/screen/webroot.xml"
-const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {linkTo} = links
 const PROJECT = "TEW"
 // a moment of a day of January 2027 in the session's time zone
 const at = (day, hour, minute) =>
@@ -186,7 +187,7 @@ spec({
                 .one()
             if (sheet) {
                 try {
-                    call("mantle.work.TimesheetServices.approve#Timesheet", {timesheetId: sheet.timesheetId})
+                    call("mantle.work.TimesheetServices.approve#Timesheet", {timesheetId: sheet.timesheetId, recordRevision: call("mantle.work.TimesheetServices.get#TimesheetAccess", {timesheetId: sheet.timesheetId}).recordRevision})
                 } catch (err) {
                     ec.message.clearErrors()
                 }
@@ -799,3 +800,49 @@ feature(
         }
     }
 )
+
+feature("weeks are approved at the revision that the approver's list showed: one changed since is refused, alone and among those selected", {
+    when() {
+        const TS = "mantle.work.TimesheetServices."
+        const log = (who, day) =>
+            as(who, () =>
+                sys(() =>
+                    call("mantle.work.TimeServices.store#TimeEntry", {
+                        partyId: ec.user.userAccount.partyId,
+                        workEffortId: "TEW-1",
+                        fromDate: at(day, 9),
+                        hours: 2
+                    })
+                )
+            ).timeEntryId
+        const submit = (who, timesheetId) => as(who, () => sys(() => call(TS + "submit#Timesheet", {timesheetId})))
+        const [joes, bobs] = [log("joe.developer", 25), log("bob.developer", 25)].map(id => entry(id).timesheetId)
+        submit("joe.developer", joes)
+        submit("bob.developer", bobs)
+        const listed = id =>
+            sys(() => call("ironstone.projects.TimeServices.find#TimesheetRows", {list: "toApprove"})).rowList.find(row => row.timesheetId === id)
+        const status = id => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition("timesheetId", id).one()).statusId
+        const before = [listed(joes), listed(bobs)]
+        const decide = (action, row, reason) =>
+            links.told("apps/Projects/Time/TimesheetDetail/decide", {timesheetId: row.timesheetId, action, reason, recordRevision: row.recordRevision})
+        decide("return", before[0], "Tuesday is missing")
+        log("joe.developer", 26)
+        submit("joe.developer", joes)
+        const told = [decide("approve", before[0])]
+        const alone = status(joes)
+        const bulk = {bulk: "approve", list: "toApprove", selectedIds: before.map(row => row.selectionKey).join(",")}
+        told.push(links.told("apps/Projects/Time/Timesheets/bulkAction", bulk))
+        const together = [status(joes), status(bobs)]
+        // looked at again, it is approved as it is now
+        decide("approve", listed(joes))
+        return {hours: before[0].hours, told, alone, together, last: status(joes)}
+    },
+    then({hours, told, alone, together, last}) {
+        told[0] == ["This week changed since it was read; open it again"]
+        told[1] == ["1 weeks approved. Changed since they were listed, look at them again: Joe Developer"]
+        hours == 2
+        alone == "TmshCompleted"
+        together == ["TmshCompleted", "TmshApproved"]
+        last == "TmshApproved"
+    }
+})

@@ -21,7 +21,7 @@ feature("staffing and people answers belong to the dialog that requested them; p
             moqui.request = (url, options) => {
                 const name = url.split('/').pop(), params = Object.assign({}, options && options.params); calls.push({url, name, params});
                 if (name === 'plan') return Promise.resolve({json: {planner: {fromDate: '2026-11-09', thruDate: '2026-11-15', today: '2026-11-09',
-                    canRequest: true, isApprover: true, personList: [], placeholderList: [], projectList: [], weekList: [],
+                    canRequest: true, isApprover: true, personList: [], placeholderList: window.placeholders || [], projectList: [], weekList: [],
                     roleOptions: [{value: 'Programmer', label: 'Developer'}],
                     options: {projectOptions: [], skillOptions: [{value: 'JS', label: 'JavaScript'}], requestProjectOptions: [{value: 'P', label: 'Project P'}]}}}});
                 return new Promise((resolve, reject) => pending.push({name, params, resolve, reject}));
@@ -126,6 +126,27 @@ feature("staffing and people answers belong to the dialog that requested them; p
         )
         setFields({allocSkillTypeEnumId: "JS"})
         assert.equal(submitted(), 1, "a skill alone is enough")
+        // An approver who moved the allocation approves it as it is after the move, not refused for their own change
+        const own = page.evaluate(async () => {
+            const s = vm.$refs.screen
+            const row = {key: "M", alloc: {...allocation("M"), recordRevision: "R1"}}
+            s.form.open = false
+            s.drag = {row, edge: "move", started: true}
+            s.preview = {key: "M", edge: "move", delta: 7}
+            s.onUp()
+            s.openView(row.alloc)
+            const waits = s.saving
+            window.placeholders = [{...row.alloc, recordRevision: "R2"}]
+            pending.find(one => one.name === "moveAllocation").resolve({json: {}})
+            await settle()
+            await settle()
+            s.decide(s.viewer.alloc, "approve")
+            const decision = pending.find(one => one.name === "decideAllocation" && one.params.workEffortAllocationId === "M")
+            decision.resolve({json: {changed: true}})
+            await settle()
+            return {waits, saving: s.saving, revision: decision.params.recordRevision, open: s.viewer.open}
+        })
+        assert.deepEqual(own, {waits: true, saving: false, revision: "R2", open: false})
         const before = page.evaluate(async () => {
             const s = vm.$refs.screen
             s.form.open = false
@@ -137,7 +158,7 @@ feature("staffing and people answers belong to the dialog that requested them; p
         })
         page.evaluate(async () => {
             pending
-                .find(one => one.name === "decideAllocation")
+                .find(one => one.name === "decideAllocation" && one.params.workEffortAllocationId === "A")
                 .resolve({json: {decided: true, messageInfos: [{message: "Approved"}]}})
             await settle()
             return true

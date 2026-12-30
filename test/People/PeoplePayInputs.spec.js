@@ -9,6 +9,7 @@
 // adjusting payroll's, HR refused with the same parameters, Services' group missing to Retail's payroll, the screens) is
 // PeoplePayrollAccess's. The usable-when walk is the acceptance PeoplePayInputsUsable. Run: ./moq test mr-boss --spec PeoplePayInputs
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const {ids, users, asUser, system, invoke, page, deviceRequest} = lib
 const S = "mantle.humanres.PayrollInputServices."
 const choices = "ironstone.people.ContextServices.get#Choices"
@@ -256,7 +257,7 @@ feature("an adjustment is approved at the revision that the approver's list show
             return input.statusId + " " + input.amount.toString()
         }
         const decides = (path, parameters) =>
-            asUser(users.payApprover, () => page("Payroll/PayAdjustments/" + path, {show: "decide", ...parameters}))
+            asUser(users.payApprover, () => links.told("apps/People/Payroll/PayAdjustments/" + path, {show: "decide", ...parameters}))
         const [changed, other] = ["150", "80"].map(
             amount =>
                 asPayroll(S + "store#Adjustment", {
@@ -276,19 +277,21 @@ feature("an adjustment is approved at the revision that the approver's list show
                 decision: "approve",
                 recordRevision: row.revision
             })
-        const alone = approve(before[0]).errors.join(" ")
+        // told, no error: the page is drawn again with what it is now
+        const alone = approve(before[0])
         const afterAlone = now(changed)
-        decides("approveSelected", {selectedIds: before.map(row => row.leadInputId + "@" + row.revision).join(",")})
+        const selected = decides("approveSelected", {selectedIds: before.map(row => row.leadInputId + "@" + row.revision).join(",")})
         const together = [now(changed), now(other)]
         // looked at again, it is approved as it is now
-        const again = approve(listed(changed)).errors
-        return {alone, afterAlone, together, again, last: now(changed)}
+        const again = approve(listed(changed))
+        return {alone, afterAlone, selected, together, again, last: now(changed)}
     },
-    then({alone, afterAlone, together, again, last}) {
-        alone.includes("REVISION_CHANGED")
+    then({alone, afterAlone, selected, together, again, last}) {
+        alone == ["This adjustment changed since it was read; open it again"]
+        selected == ["1 adjustment approved; not approved: Ines Varga: This adjustment changed since it was read; open it again"]
         afterAlone == "PinProposed 900"
         together == ["PinProposed 900", "PinApproved 80"]
-        again == []
+        again == ["Adjustment approved"]
         last == "PinApproved 900"
     }
 })

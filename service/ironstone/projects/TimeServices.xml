@@ -432,10 +432,11 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="decide" noun="Week">
         <description>A week's flow from MyTime and TimesheetDetail: submit (the user's own week of weekDate, or timesheetId),
             approve, return (reason required) or reopen (reason) of timesheetId, through mantle.work.TimesheetServices, which checks
-            who may.</description>
+            who may. An approval and a return name the revision that the page showed (recordRevision, of the week's access).</description>
         <in-parameters>
             <parameter name="action" required="true"/>
             <parameter name="timesheetId"/>
+            <parameter name="recordRevision"/>
             <parameter name="weekDate"/>
             <parameter name="reason"/>
         </in-parameters>
@@ -445,8 +446,10 @@ along with this software (see the LICENSE.md file). If not, see
             let out = {}
             if (action === 'submit') out = ec.service.sync().name(TS + '.submit#Timesheet').parameters(timesheetId ? {timesheetId: timesheetId}
                     : {partyId: ec.user.userAccount?.partyId, date: weekDate || null}).call() || {}
-            else if (action === 'approve') out = ec.service.sync().name(TS + '.approve#Timesheet').parameters({timesheetId: timesheetId || ''}).call() || {}
-            else if (action === 'return') out = ec.service.sync().name(TS + '.return#Timesheet').parameters({timesheetId: timesheetId || '', reason: reason || ''}).call() || {}
+            else if (action === 'approve') out = ec.service.sync().name(TS + '.approve#Timesheet').parameters({timesheetId: timesheetId || '',
+                    recordRevision: recordRevision || null}).call() || {}
+            else if (action === 'return') out = ec.service.sync().name(TS + '.return#Timesheet').parameters({timesheetId: timesheetId || '',
+                    recordRevision: recordRevision || null, reason: reason || ''}).call() || {}
             else if (action === 'reopen') out = ec.service.sync().name(TS + '.reopen#Timesheet').parameters({timesheetId: timesheetId || '', reason: reason || null}).call() || {}
             else { ec.message.addError(ec.l10n.localize('Unknown action')); return }
             if (ec.message.hasError()) return
@@ -508,14 +511,16 @@ along with this software (see the LICENSE.md file). If not, see
                 submittedText: row.submittedDate ? ec.l10n.format(String(row.submittedDate), 'MMM d, h:mm a') : '',
                 detailUrl: row.timesheetId ? timeBase + '/TimesheetDetail?timesheetId=' + encodeURIComponent(row.timesheetId) : null,
                 weekUrl: timeBase + '/MyTime?partyId=' + encodeURIComponent(row.partyId) + '&weekDate=' + encodeURIComponent(row.weekStart),
-                rowKey: row.timesheetId || ('P:' + row.partyId), isMe: row.partyId === me}))
+                // what is ticked names the revision listed
+                selectionKey: row.timesheetId ? row.timesheetId + (row.recordRevision ? '@' + row.recordRevision : '') : 'P:' + row.partyId, isMe: row.partyId === me}))
         ]]></script></actions>
     </service>
 
     <service verb="bulk" noun="Timesheets">
         <description>Timesheets' bulk decisions on the selected rows, each on its own (a refused one is counted, the rest go on):
             approve, return (reason required), or remind (the people of the rows, TimesheetServices.send#MissingTimeReminders, the
-            week of weekDate or of each row). selectedIds: a comma list of timesheet ids, or P:partyId for a missing week.</description>
+            week of weekDate or of each row). selectedIds: a comma list of timesheet ids, each with the revision listed
+            (timesheetId@revision: one changed since is not decided, and named), or P:partyId for a missing week.</description>
         <in-parameters>
             <parameter name="action" required="true"/>
             <parameter name="selectedIds"/>
@@ -526,7 +531,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             doneCount = 0; failedCount = 0
-            const ids = String(selectedIds || '').split(',').map((id) => id.trim()).filter((id) => id)
+            const decisions = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js')
+            const picked = decisions.selected(selectedIds)
+            const ids = picked.map((row) => row.id)
             if (!ids.length) { ec.message.addError(L('Select the timesheets first')); return }
             if (action === 'return' && !String(reason || '').trim()) { ec.message.addError(L('Say why the weeks are returned')); return }
             if (action === 'remind') {
@@ -551,21 +558,24 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const service = {approve: 'approve#Timesheet', return: 'return#Timesheet'}[action]
             if (!service) { ec.message.addError(L('Unknown action')); return }
-            for (const id of ids) {
+            const changed = []
+            for (const {id, recordRevision} of picked) {
                 if (id.startsWith('P:')) { failedCount++; continue }
-                ec.message.pushErrors()
-                try {
-                    ec.service.sync().name('mantle.work.TimesheetServices.' + service).parameters(action === 'return' ? {timesheetId: id, reason: reason} : {timesheetId: id})
-                            .requireNewTransaction(true).call()
-                    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    doneCount++
-                } catch (err) {
-                    failedCount++
-                    ec.logger.warn(`Timesheets: ${action} of ${id} was not done: ${err && err.message ? err.message : err}`)
-                } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                const decided = decisions.decideOne(ec.service.sync().name('mantle.work.TimesheetServices.' + service)
+                        .parameters(Object.assign({timesheetId: id, recordRevision: recordRevision}, action === 'return' ? {reason: reason} : {})))
+                if (decided.out) { doneCount++; continue }
+                failedCount++
+                if (decided.changed) changed.push(id)
+                ec.logger.warn(`Timesheets: ${action} of ${id} was not done: ${decided.words}`)
             }
+            const others = failedCount - changed.length
             message = ec.resource.expand(action === 'approve' ? '${count} weeks approved' : '${count} weeks returned', '', {count: doneCount})
-                    + (failedCount ? ', ' + ec.resource.expand('${count} not (not submitted, or not yours to decide)', '', {count: failedCount}) : '')
+                    + (others ? ', ' + ec.resource.expand('${count} not (not submitted, or not yours to decide)', '', {count: others}) : '')
+            if (changed.length) {
+                const people = Array.from(ec.entity.find('mantle.work.time.Timesheet').condition('timesheetId', 'in', changed).disableAuthz().list())
+                        .map((sheet) => sheet.partyId)
+                message += '. ' + ec.resource.expand('Changed since they were listed, look at them again: ${names}', '', {names: decisions.names(people).join(', ')})
+            }
         ]]></script></actions>
     </service>
 

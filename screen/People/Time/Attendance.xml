@@ -57,38 +57,34 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
     <transition name="decideCorrection" method="post">
         <actions>
-            <service-call name="mantle.humanres.AttendanceServices.decide#Correction" out-map="decided"
-                    in-map="{attendanceCorrectionId:attendanceCorrectionId, decision:(decision || 'approve'), reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decided.statusText}</message></if>
+            <!-- at the revision that the page showed; of one changed since the page is drawn again with what waits now -->
+            <set field="decided" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('mantle.humanres.AttendanceServices.decide#Correction')
+                    .parameters({attendanceCorrectionId:attendanceCorrectionId, decision:(decision || 'approve'), reason:(reason || null),
+                        recordRevision:(recordRevision || null)}))"/>
+            <if condition="decided"><message type="success">${decided.statusText}</message></if>
         </actions>
         <default-response url="."><parameter name="attendanceDayId"/></default-response>
         <error-response url="."/>
     </transition>
-    <!-- AttendanceDecision: approve the corrections of the selected days, each on its own; a refusal is named and the rest go on -->
+    <!-- AttendanceDecision: approve the corrections listed of the selected days (selectedIds: attendanceCorrectionId@revision), each on its
+        own; a refusal is named and the rest go on -->
     <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
     <transition name="approveSelected" method="post">
         <actions>
             <script><![CDATA[
-                const dayIds = Array.from(new Set(String(selectedIds || '').split(',').map(id => id.trim()).filter(id => id)))
+                const decisions = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js')
                 let approved = 0
                 const refused = []
-                for (const dayId of dayIds) {
-                    const waiting = Array.from(ec.entity.find('mantle.humanres.attendance.AttendanceCorrection')
-                        .condition({attendanceDayId: dayId, statusId: 'AcsRequested'}).disableAuthz().limit(1).list())[0]
-                    if (!waiting) continue
-                    ec.message.pushErrors()
-                    try {
-                        ec.service.sync().name('mantle.humanres.AttendanceServices.decide#Correction')
-                            .parameters({attendanceCorrectionId: waiting.attendanceCorrectionId, decision: 'approve'})
-                            .requireNewTransaction(true).call()
-                        if (ec.message.hasError()) refused.push(ec.message.getErrorsString())
-                        else approved++
-                    } catch (error) {
-                        refused.push(String(error.message || error))
-                    } finally {
-                        ec.message.clearErrors()
-                        ec.message.popErrors()
-                    }
+                for (const {id, recordRevision} of decisions.selected(selectedIds)) {
+                    const decided = decisions.decideOne(ec.service.sync().name('mantle.humanres.AttendanceServices.decide#Correction')
+                        .parameters({attendanceCorrectionId: id, decision: 'approve', recordRevision}))
+                    if (decided.out) { approved++; continue }
+                    // whose it is and of which day, of one that the user may read
+                    const correction = decided.code === 'REVISION_CHANGED' ? ec.entity.find('mantle.humanres.attendance.AttendanceCorrection')
+                        .condition({attendanceCorrectionId: id}).disableAuthz().one() : null
+                    refused.push((correction ? decisions.names([correction.partyId]) + ' ' + ec.l10n.format(correction.attendanceDay, 'yyyy-MM-dd') + ': ' : '')
+                        + decided.words)
                 }
                 const template = refused.length
                     ? (approved === 1 ? '${count} correction approved; not approved: ${names}' : '${count} corrections approved; not approved: ${names}')
@@ -160,7 +156,9 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script>ec.message.clearErrors()</script>
         <script><![CDATA[
-            days = Array.from(found?.days || [])
+            // what is ticked names the correction listed and its revision
+            days = Array.from(found?.days || []).map(row => Object.assign({}, row, {selectionKey: row.attendanceCorrectionId
+                ? row.attendanceCorrectionId + '@' + row.recordRevision : ''}))
             daysCount = found?.daysCount || 0
             daysPageIndex = found?.daysPageIndex || 0
             daysPageSize = found?.daysPageSize || 20
@@ -180,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
             punches = Array.from(opened?.punches || [])
             corrections = Array.from(opened?.corrections || [])
             waitingCorrectionId = opened?.waitingCorrectionId || null
+            waitingRevision = opened?.recordRevision || null
             findValues = {show: showing, exceptionsOnly: exceptionsOnly || null}
             // a missed day of the user's own: their current employments (several need a visible choice)
             ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || ec.user.timestampMillis(row.thruDate) > Date.now())
@@ -276,8 +275,10 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
                                 <form-single name="ApproveCorrection" transition="decideCorrection"
-                                        map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'approve'}">
+                                        map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'approve',
+                                            recordRevision:waitingRevision}">
                                     <field name="attendanceCorrectionId"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="attendanceDayId"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit icon="sym_o_check"/></default-field></field>
@@ -286,8 +287,10 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="520" title="Refuse the correction of ${day.personName} on ${day.attendanceDate}">
                                     <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
                                     <form-single name="RefuseCorrection" transition="decideCorrection"
-                                            map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'refuse'}">
+                                            map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'refuse',
+                                            recordRevision:waitingRevision}">
                                         <field name="attendanceCorrectionId"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="attendanceDayId"><default-field><hidden/></default-field></field>
                                         <field name="decision"><default-field><hidden/></default-field></field>
                                         <field name="reason"><default-field title="Reason"><text-area rows="2"/></default-field></field>
@@ -402,7 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <!-- hemp: mr-boss:outline/AttendanceDays#eaf0o -->
                                 <form-list name="AttendanceDays" list="days" skip-form="true" paginate="true" show-csv-button="true">
-                                    <row-selection id-field="attendanceDayId" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
+                                    <row-selection id-field="selectionKey" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
                                         <action><!-- hemp: mr-boss:outline/AttendanceDays#ejt11 --><form-single name="ApproveSelected" transition="approveSelected">
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
                                                     confirmation="Approve the corrections of the selected days?"/></default-field></field>

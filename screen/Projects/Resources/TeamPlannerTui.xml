@@ -48,9 +48,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
     <transition name="decideAllocation" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
-                action: action || '', reason: reason || null}).call() || {}
-            if (!ec.message.hasError() && out.message) ec.message.addMessage(out.message, 'success')
+            // the choice names the revision that the planner showed (workEffortAllocationId@revision)
+            const decisions = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js')
+            const chosen = decisions.selected(workEffortAllocationId)[0]
+            const out = decisions.decide(ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation')
+                .parameters({workEffortAllocationId: chosen?.id || '', recordRevision: chosen?.recordRevision || null,
+                    action: action || '', reason: reason || null}))
+            if (out?.message) ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <default-response url="../TeamPlanner"><parameter name="fromDate"/><parameter name="weeks"/><parameter name="rootWorkEffortId"/>
             <parameter name="roleTypeId"/><parameter name="skillTypeEnumId"/><parameter name="teamPartyId"/></default-response>
@@ -97,7 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
             + ' – ' + day(alloc.thruDay) + ' · ' + amount(alloc) + (alloc.statusId === 'WealRequested' ? ' · ' + L('Requested') : '')})
         changeOptions = changeable.map(optionOf)
         isApprover = !!planner.isApprover
-        decideOptions = isApprover ? changeable.filter(([alloc]) => ['WealRequested', 'WealAllocated'].includes(alloc.statusId)).map(optionOf) : []
+        decideOptions = isApprover ? changeable.filter(([alloc]) => ['WealRequested', 'WealAllocated'].includes(alloc.statusId))
+            .map((one) => Object.assign(optionOf(one), one[0].recordRevision ? {key: one[0].workEffortAllocationId + '@' + one[0].recordRevision} : {})) : []
         findValue = {fromDate: fromDate || null, weeks: weeks || null, rootWorkEffortId: rootWorkEffortId || null, roleTypeId: roleTypeId || null,
             skillTypeEnumId: skillTypeEnumId || null, teamPartyId: teamPartyId || null}
     ]]></script></actions>

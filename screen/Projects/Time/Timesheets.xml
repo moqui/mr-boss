@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
     <transition name="timesheetDetail" method="get"><default-response url="../TimesheetDetail"/></transition>
-    <!-- the bulk decisions: selectedIds (a comma list of timesheets, or P:partyId of a missing week), the action and a reason -->
+    <!-- the bulk decisions: selectedIds (a comma list of timesheetId@revision, or P:partyId of a missing week), the action and a reason -->
     <!-- hemp: mr-boss:outline/Timesheets#eacpm mr-boss:outline/Timesheets#ek06q -->
     <transition name="bulkAction" method="post">
         <actions>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                     style="text-warning q-pa-sm q-mb-none" condition="timesheetsCapped"/>
             <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
             <form-list name="TimesheetList" list="timesheetRows" skip-form="true" paginate="true" header-dialog="true" select-columns="true" show-csv-button="true">
-                <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
+                <row-selection id-field="selectionKey" parameter="selectedIds" list-mode="true">
                     <action><!-- hemp: mr-boss:outline/Timesheets#eacpm --><form-single name="BulkApprove" transition="bulkAction">
                         <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>
                         <field name="list"><default-field><hidden/></default-field></field>

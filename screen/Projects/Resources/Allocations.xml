@@ -43,9 +43,12 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
     <transition name="decide" method="post">
         <actions>
-            <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action,
-                    reason:(reason || null), partyId:(staffPartyId || null)}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
+            <!-- at the revision that the list showed; of one changed since the list is drawn again with what it is now -->
+            <set field="decideOut" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('ironstone.projects.ResourceServices.decide#Allocation')
+                    .parameters({workEffortAllocationId:workEffortAllocationId, action:action, reason:(reason || null), partyId:(staffPartyId || null),
+                        recordRevision:(recordRevision || null)}))"/>
+            <if condition="decideOut"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="list"/><parameter name="rootWorkEffortId"/><parameter name="partyId"/></default-response>
         <error-response url="."/>
@@ -131,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                     style="text-warning q-pa-sm q-mb-none" condition="allocationsCapped"/>
             <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->
             <form-list name="AllocationList" list="allocationRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
-                <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
+                <row-selection id-field="selectionKey" parameter="selectedIds" list-mode="true">
                     <action><!-- hemp: mr-boss:outline/TeamPlanner#ed0lb --><form-single name="BulkApprove" transition="bulkAction">
                         <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>
                         <field name="list"><default-field><hidden/></default-field></field>
@@ -172,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="comments"><default-field title="Note"><display/></default-field></field>
                 <field name="actions" align="right"><default-field title="">
                     <container style="row items-center justify-end q-gutter-xs">
-                        <link url="decide" link-type="hidden-form-link" text="Approve" icon="sym_o_task_alt" parameter-map="{workEffortAllocationId:workEffortAllocationId, action:'approve', list:list}"
+                        <link url="decide" link-type="hidden-form-link" text="Approve" icon="sym_o_task_alt" parameter-map="{workEffortAllocationId:workEffortAllocationId, action:'approve', list:list, recordRevision:recordRevision}"
                                 condition="canApprove"/>
                         <dynamic-dialog id="StaffDialog" button-text="Staff" icon="sym_o_person_search" transition="Staff" width="680" title="Staff ${whoText}"
                                 parameter-map="{workEffortAllocationId:workEffortAllocationId}" condition="isPlaceholder &amp;&amp; isOpen"/>

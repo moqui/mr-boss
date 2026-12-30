@@ -172,14 +172,14 @@ along with this software (see the LICENSE.md file). If not, see
             <template v-if="viewer.alloc && viewer.alloc.canChange">
                 <q-btn flat no-caps color="negative" :label="t('Cancel allocation')" @click="decide(viewer.alloc, 'cancel')"></q-btn>
                 <q-btn v-if="viewer.alloc.statusId === 'WealRequested' && planner && planner.isApprover" flat no-caps color="negative" :label="t('Reject')"
-                        @click="openReject(viewer.alloc)"></q-btn>
+                        :disable="saving" @click="openReject(viewer.alloc)"></q-btn>
             </template>
             <q-space></q-space>
             <q-btn v-if="viewer.alloc && viewer.alloc.canChange && !viewer.alloc.partyId" unelevated no-caps class="m-btn-tonal" icon="sym_o_person_search" :label="t('Staff')"
-                    @click="openStaff(viewer.alloc)"></q-btn>
+                    :disable="saving" @click="openStaff(viewer.alloc)"></q-btn>
             <q-btn v-if="viewer.alloc && viewer.alloc.canChange" unelevated no-caps class="m-btn-tonal" icon="sym_o_edit" :label="t('Edit')" @click="openEdit(viewer.alloc)"></q-btn>
             <q-btn v-if="viewer.alloc && viewer.alloc.statusId === 'WealRequested' && planner && planner.isApprover" unelevated no-caps color="primary" icon="sym_o_task_alt"
-                    :label="t('Approve')" @click="decide(viewer.alloc, 'approve')"></q-btn>
+                    :label="t('Approve')" :disable="saving" @click="decide(viewer.alloc, 'approve')"></q-btn>
         </div>
     </m-dialog>
 
@@ -284,12 +284,16 @@ module.exports = {
                 teamPartyId: params.teamPartyId || null },
             closed: {}, drag: null, preview: null, peopleOptions: [],
             viewer: { open: false, alloc: null },
+            // the user's own changes on their way, and whether the planner is to be read with one of them
+            ownSaves: 0, ownChanged: false,
             form: { open: false, key: 0, isNew: true, initial: {}, projectName: '', who: '' },
             staff: { open: false, alloc: null, loading: false, candidates: [], canStaff: false },
             rejecter: { open: false, alloc: null, reason: '' }
         };
     },
     computed: {
+        // a decision waits for the user's own change: it is of the allocation as it is after that
+        saving() { return this.ownSaves > 0 || (this.ownChanged && this.loading); },
         phone() { return this.$q.screen.lt.sm; },
         dark() { return this.$q.dark.isActive; },
         locale() { return String((moqui.config && moqui.config.locale) || 'en-US').replace('_', '-'); },
@@ -526,6 +530,8 @@ module.exports = {
                 this.notAvailable = !!json.notAvailable;
                 this.planner = json.planner || null;
                 this.projectDetailPath = json.projectDetailPath || null;
+                // an open dialog keeps the allocation it was opened for, but for what the user changed themselves
+                if (this.ownChanged && !this.ownSaves) { this.ownChanged = false; this.viewer.alloc = this.current(this.viewer.alloc); }
             }, (err) => { if (seq !== this.seq || !this.inScope(scope, version)) return; this.loading = false; moqui.handleAjaxError(err); });
         },
         post(name, params) {
@@ -573,13 +579,19 @@ module.exports = {
                 unit: alloc.allocationPercent != null ? 'pct' : 'h', comments: alloc.comments || '' };
             this.form = { open: true, key: this.form.key + 1, isNew: false, initial, projectName: alloc.projectName, who: this.viewTitle(alloc) };
         },
+        current(alloc) {
+            if (!alloc || !this.planner) return alloc;
+            return (this.planner.personList || []).concat(this.planner.placeholderList || []).flatMap((one) => one.allocationList || [one])
+                .find((one) => one.workEffortAllocationId === alloc.workEffortAllocationId) || alloc;
+        },
         openView(alloc) { if (alloc && !alloc.hidden) this.viewer = { open: true, alloc }; },
         cellClick(person, cell) { if (this.canRequestFor(person)) this.openNew(person, cell.weekStart); },
-        afterChange(dialog) { dialog.open = false; this.load(); },
+        afterChange(dialog) { dialog.open = false; this.ownChanged = true; this.load(); },
+        // each names the allocation's revision as its dialog showed it: one changed since is refused, and the planner read again
         decide(alloc, action) {
             const viewer = this.viewer;
-            this.post('decideAllocation', { workEffortAllocationId: alloc.workEffortAllocationId, action }).then(this.forScope((json) => {
-                if (!json.decided) return;
+            this.post('decideAllocation', { workEffortAllocationId: alloc.workEffortAllocationId, action, recordRevision: alloc.recordRevision || '' }).then(this.forScope((json) => {
+                if (!json.decided && !json.changed) return;
                 if (this.viewer === viewer) viewer.open = false;
                 this.load();
             }), () => {});
@@ -587,9 +599,10 @@ module.exports = {
         openReject(alloc) { this.viewer.open = false; this.rejecter = { open: true, alloc, reason: '' }; },
         reject() {
             const rejecter = this.rejecter, reason = rejecter.reason;
-            this.post('decideAllocation', { workEffortAllocationId: rejecter.alloc.workEffortAllocationId, action: 'reject', reason }).then(this.forScope((json) => {
-                if (!json.decided) return;
-                if (this.rejecter === rejecter && rejecter.reason === reason) rejecter.open = false;
+            this.post('decideAllocation', { workEffortAllocationId: rejecter.alloc.workEffortAllocationId, action: 'reject', reason,
+                recordRevision: rejecter.alloc.recordRevision || '' }).then(this.forScope((json) => {
+                if (!json.decided && !json.changed) return;
+                if (this.rejecter === rejecter && (json.changed || rejecter.reason === reason)) rejecter.open = false;
                 this.load();
             }), () => {});
         },
@@ -611,8 +624,9 @@ module.exports = {
         },
         staffWith(one) {
             const staff = this.staff;
-            this.post('decideAllocation', { workEffortAllocationId: staff.alloc.workEffortAllocationId, action: 'staff', partyId: one.partyId }).then(this.forScope((json) => {
-                if (!json.decided) return;
+            this.post('decideAllocation', { workEffortAllocationId: staff.alloc.workEffortAllocationId, action: 'staff', partyId: one.partyId,
+                recordRevision: staff.alloc.recordRevision || '' }).then(this.forScope((json) => {
+                if (!json.decided && !json.changed) return;
                 if (this.staff === staff) staff.open = false;
                 this.load();
             }), () => {});
@@ -661,7 +675,9 @@ module.exports = {
                 if (thru < alloc.fromDay) return;
                 params.allocThruDate = thru;
             }
-            this.post('moveAllocation', params).then(this.forScope(() => this.load()), this.forScope(() => this.load()));
+            this.ownSaves++;
+            const moved = this.forScope(() => { this.ownChanged = true; this.load(); });
+            this.post('moveAllocation', params).finally(() => { this.ownSaves--; }).then(moved, moved);
         }
     },
     created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['plan']); },

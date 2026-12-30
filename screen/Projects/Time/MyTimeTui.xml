@@ -82,9 +82,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/MyTime#ea67u mr-boss:outline/MyTime#eqtk7 -->
     <transition name="decide" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
-                weekDate: weekDate || null, reason: reason || null}).call() || {}
-            if (!ec.message.hasError() && out.message) ec.message.addMessage(out.message, 'success')
+            const out = ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(
+                ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
+                    weekDate: weekDate || null, reason: reason || null, recordRevision: recordRevision || null}))
+            if (out?.message) ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <default-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></default-response>
         <error-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></error-response>
@@ -114,7 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
         canEdit = !!access.canEdit
         canSubmit = !!access.canSubmit; canApprove = !!access.canApprove; canReturn = !!access.canReturn; canReopen = !!access.canReopen
         timerEntryId = week.timer ? week.timer.timeEntryId : null
-        decideValue = {partyId: personParam, weekDate: week.weekStart, timesheetId: week.timesheet.timesheetId || null}
+        decideValue = {partyId: personParam, weekDate: week.weekStart, timesheetId: week.timesheet.timesheetId || null,
+            recordRevision: access.recordRevision || null}
         const today = Array.from(week.dayList).find((day) => day.isToday) || week.dayList[0]
         logValue = {partyId: personParam, weekDate: week.weekStart, day: today ? today.day : null, billable: 'Y'}
         timerValue = {weekDate: week.weekStart}
@@ -191,13 +193,15 @@ along with this software (see the LICENSE.md file). If not, see
                         confirmation="Submit this week's time for approval? It is locked until it is returned or reopened."
                         parameter-map="{action:'submit', partyId:decideValue.partyId, weekDate:decideValue.weekDate, timesheetId:decideValue.timesheetId}"/>
                 <link url="decide" link-type="hidden-form-link" text="Approve" icon="sym_o_task_alt" condition="canApprove"
-                        parameter-map="{action:'approve', partyId:decideValue.partyId, weekDate:decideValue.weekDate, timesheetId:decideValue.timesheetId}"/>
+                        parameter-map="{action:'approve', partyId:decideValue.partyId, weekDate:decideValue.weekDate, timesheetId:decideValue.timesheetId,
+                            recordRevision:decideValue.recordRevision}"/>
                 <container-dialog id="MyTimeTuiReturnDialog" button-text="Return" icon="sym_o_undo" width="520" title="Return the week" condition="canReturn">
                     <!-- hemp: mr-boss:outline/MyTime#eqtk7 -->
                     <form-single name="MyTimeTuiReturn" transition="decide" map="decideValue">
                         <field name="action" from="'return'"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field><hidden/></default-field></field>
                         <field name="weekDate"><default-field><hidden/></default-field></field>
+                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                         <field name="timesheetId"><default-field><hidden/></default-field></field>
                         <field name="reason"><default-field title="Why (the person sees it)"><text-area rows="3" cols="50"/></default-field></field>
                         <field name="submitButton"><default-field title="Return"><submit/></default-field></field>
