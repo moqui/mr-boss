@@ -76,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="pageSize" type="Integer" default="25"/>
             <parameter name="pageNoLimit" type="Boolean" default="false"><description>Every row on one page (the Tasks
                 calendar's dates, with dueFrom and dueThru)</description></parameter>
+            <parameter name="dueOnly" type="Boolean" default="false"><description>For who asks again and again for today and
+                overdue alone: only the open tasks due before tomorrow are read, so the counts of the other lists are of these
+                too. A home has no such lists and is read whole</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="list"/>
@@ -115,13 +118,23 @@ along with this software (see the LICENSE.md file). If not, see
             // Owner of (projects/HiddenItems.js)
             const hiddenItems = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
             const hiddenIds = hiddenItems.ids()
+            const openOf = (row) => !['WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId)
+            const dueOf = (row) => toMillis(row.estimatedCompletionDate) ?? toMillis(row.estimatedStartDate)
             const entries = new Map()
             const entryOf = (id) => {
                 let entry = entries.get(id)
                 if (!entry) { entry = {roles: new Set(), snoozedThru: null, follower: false, row: null}; entries.set(id, entry) }
                 return entry
             }
-            for (const wep of ec.entity.find('mantle.work.effort.WorkEffortAndParty').condition('partyId', partyId)
+            // with dueOnly those that are due, by the database: the tests of openOf and dueOf below
+            const dueNow = dueOnly && lists.includes('overdue') ? cf.makeCondition([
+                cf.makeCondition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled'], true),
+                cf.makeCondition([
+                    cf.makeCondition('estimatedCompletionDate', '<', new Date(tomorrowStart)),
+                    cf.makeCondition([cf.makeCondition('estimatedCompletionDate', 'is-null', null),
+                        cf.makeCondition('estimatedStartDate', '<', new Date(tomorrowStart))], 'and')], 'or')], 'and') : null
+            const slice = (find) => dueNow ? find.condition(dueNow) : find
+            for (const wep of slice(ec.entity.find('mantle.work.effort.WorkEffortAndParty')).condition('partyId', partyId)
                     .condition('workEffortTypeEnumId', 'WetTask').condition(cf.makeConditionDate('fromDate', 'thruDate', null))
                     .condition(cf.makeCondition('partyStatusId', 'not-in', ['WeptDeclined', 'WeptUnassigned'], true)).list()) {
                 if (hiddenIds.has(wep.workEffortId)) continue
@@ -131,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (snoozedThru != null && (entry.snoozedThru == null || snoozedThru > entry.snoozedThru)) entry.snoozedThru = snoozedThru
                 if (!entry.row) entry.row = wep
             }
-            for (const owned of ec.entity.find('mantle.work.effort.WorkEffort').condition('ownerPartyId', partyId)
+            for (const owned of slice(ec.entity.find('mantle.work.effort.WorkEffort')).condition('ownerPartyId', partyId)
                     .condition('workEffortTypeEnumId', 'WetTask').list()) {
                 if (hiddenIds.has(owned.workEffortId)) continue
                 const entry = entryOf(owned.workEffortId)
@@ -145,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // a task followed and not otherwise the user's: only while the user may see it
                 const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', id).one()
                 if (task == null || task.workEffortTypeEnumId !== 'WetTask') continue
+                if (dueNow && !(openOf(task) && dueOf(task) != null && dueOf(task) < tomorrowStart)) continue
                 const info = ec.service.sync().name('mantle.party.CommunicationServices.get#RecordLinkInfo').parameters({
                     recordEntityName: 'mantle.work.effort.WorkEffort', recordId: id, checkOnly: true}).call()
                 if (info?.recordVisible !== true) continue
@@ -155,9 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             // in a household's request the household's own too, and nothing else
             const home = taskLists.homeSlice(entries, entryOf)
-            const openOf = (row) => !['WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId)
             const doneOf = (row) => ['WeComplete', 'WeClosed'].includes(row.statusId)
-            const dueOf = (row) => toMillis(row.estimatedCompletionDate) ?? toMillis(row.estimatedStartDate)
             // each smart list: its status part (open or done) and the rest
             const rest = {
                 all: () => true,

@@ -62,22 +62,25 @@ along with this software (see the LICENSE.md file). If not, see
                 marketingRegistrations: marketing.capabilities.registrationRead ? sharedLinks['Events/Registrations'] : null,
                 marketingContent: sharedLinks['Content/ContentDetail'], marketingReports: marketing.capabilities.reports ? sharedLinks['Reports/Catalog'] : null}"/>
         <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
-        <set field="stateText" from="{available: 'Available', notAvailable: 'Not available', failed: 'Could not be read'}"/>
+        <!-- the services answer their titles and states in English, and they are said here in the user's language -->
+        <set field="stateText" from="{available: ec.l10n.localize('Available'), notAvailable: ec.l10n.localize('Not available'), failed: ec.l10n.localize('Could not be read')}"/>
         <set field="cardRows" from="Array.from(homeFound?.cards || []).map(card =&gt; Object.assign({}, card, {
+                title: ec.l10n.localize(card.title),
                 shown: card.state === 'available' ? String(card.value ?? '') : stateText[card.state] || card.state,
                 cardUrl: card.linkPath ? places[card.linkPath] || null : null,
                 cardParameters: card.parameters ? Object.assign({organizationPartyId: scope.organizationPartyId}, card.parameters) : {}}))"/>
         <set field="upcomingRows" from="Array.from(upcomingFound?.rows || []).map(row =&gt; Object.assign({}, row, {
+                kind: ec.l10n.localize(row.kind || ''), state: ec.l10n.localize(row.state || ''),
                 registeredText: row.capacity == null ? '' : ec.resource.expand('${registeredCount} of ${capacity}', '', row),
                 rowUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordId ? '?' + (row.recordParameter || 'marketingCampaignId') + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
         <set field="upcomingSources" from="Array.from(upcomingFound?.sources || []).map(source =&gt; Object.assign({}, source, {
-                shown: stateText[source.state] || source.state}))"/>
+                title: ec.l10n.localize(source.title), shown: stateText[source.state] || source.state}))"/>
         <set field="attentionRows" from="Array.from(attentionFound?.rows || []).map(row =&gt; Object.assign({}, row, {
                 actionUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordParameter &amp;&amp; row.recordId ? '?' + row.recordParameter + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
         <set field="attentionSources" from="Array.from(attentionFound?.sources || []).filter(source =&gt; source.state !== 'available')
-                .map(source =&gt; Object.assign({}, source, {shown: stateText[source.state] || source.state}))"/>
+                .map(source =&gt; Object.assign({}, source, {title: ec.l10n.localize(source.title), shown: stateText[source.state] || source.state}))"/>
         <set field="failedText" from="Array.from(new Set([].concat(Array.from(homeFound?.failedSources || []),
-                Array.from(upcomingFound?.failedSources || []), Array.from(attentionFound?.failedSources || [])))).join(', ')"/>
+                Array.from(upcomingFound?.failedSources || []), Array.from(attentionFound?.failedSources || [])))).map(title =&gt; ec.l10n.localize(title)).join(', ')"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">

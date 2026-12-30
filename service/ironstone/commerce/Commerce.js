@@ -847,7 +847,7 @@ const todaySources = {
     placements: can =>
         can.placementResolve && can.orderView && can.orders
             ? {
-                  count: lib.probe("mantle.order.StoreOperationsServices.get#StoreWorkSummary", {}).counts?.stuckPlacements,
+                  count: lib.probe("mantle.order.StoreOperationsServices.get#StoreWorkSummary", {only: ["stuckPlacements"]}).counts?.stuckPlacements,
                   title: "Shop checkouts waiting for staff",
                   url: "/qapps/Commerce/Orders/Orders?attention=stuck"
               }

@@ -120,7 +120,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 disable-message="${canManage ? 'This group is for accounts of people from outside, which only an instance administrator (a member of ADMIN) finds and adds.' : 'Needs access management access, which an administrator can grant.'}">
                             <label type="p" text="The member gets this group's permissions and app gates from the date given. Ending a membership keeps it on record."/>
                             <section-include name="GroupConditions" location="component://tools/screen/System/Access/GroupDetail.xml"/>
-                            <label type="p" condition="forOutside" text="Type a part of the customer's name, username or address to find the account. Who works here or is in a group that is not for customers is not found, nor who registered and has not entered the code from the mail yet. When a member comes to work here, end the membership."/>
+                            <label type="p" condition="forOutside" text="Type a part of the customer's name, username or address to find the account. When a member comes to work here, end the membership."/>
+                            <label type="p" condition="forOutside" text="Who works here or is in a group that is not for customers is not found, nor who registered and has not entered the code from the mail yet."/>
                             <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                             <form-single name="AddMember" extends="component://tools/screen/System/Access/GroupDetail.xml#AddMember" transition="addMember"
                                     map="{userGroupId:userGroupId}" recent-auth="true">

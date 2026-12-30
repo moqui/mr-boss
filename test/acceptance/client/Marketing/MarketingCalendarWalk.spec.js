@@ -109,9 +109,9 @@ feature("the calendar shows the campaign's window, its scheduled send and its ev
         page.waitForURL(/\/qapps\/Marketing\/Calendar/)
         page.goto(monthOf(nearDay(msOf(state.sendDate)))).status == 200
         waitForText(ids.sendName)
-        state.sendDay = shownDay("Send: " + ids.sendName)
+        state.sendDay = shownDay("Campaign send: " + ids.sendName)
         page.text().includes("Campaign: " + ids.campaignName)
-        page.text().includes("Send: " + ids.sendName)
+        page.text().includes("Campaign send: " + ids.sendName)
         page.goto(monthOf(nearDay(msOf(state.webinarStart)))).status == 200
         waitForText(ids.webinarName)
         state.webinarDay = shownDay(ids.webinarName)
@@ -138,14 +138,14 @@ feature("dragging the event moves it; dragging the send moves nothing, and the s
         // the send stays where its approval put it
         page.goto(monthOf(state.sendDay))
         waitForText(ids.sendName)
-        drag("Send: " + ids.sendName, addDays(state.sendDay, 2)).found == true
+        drag("Campaign send: " + ids.sendName, addDays(state.sendDay, 2)).found == true
         sleep(500)
         msOf(field("mantle.marketing.campaign.CampaignSend", ids.send, "scheduledDate")) == msOf(state.sendDate)
         // follow-up 9: the send is unlinked for the events manager (no SendDetail, which refuses them): a click stays on the calendar,
         // and Home's Upcoming shows it as text
         page.goto(monthOf(state.sendDay))
         waitForText(ids.sendName)
-        page.getByText("Send: " + ids.sendName)
+        page.getByText("Campaign send: " + ids.sendName)
             .first()
             .click()
         sleep(500)
@@ -182,7 +182,7 @@ feature("a phone with an app password lists the Campaign calendar's items read o
         listed.text.includes("marketing-send-" + ids.send + ".ics")
         // the object's text unfolded and unescaped (RFC 5545 escapes a comma in a SUMMARY)
         const ics = sendObject.text.replace(/\r\n[ \t]/g, "").replace(/\\([,;\\])/g, "$1")
-        sendObject.status == 200 && ics.includes("Send: " + ids.sendName)
+        sendObject.status == 200 && ics.includes("Campaign send: " + ids.sendName)
         put.status == 403
     }
 })
