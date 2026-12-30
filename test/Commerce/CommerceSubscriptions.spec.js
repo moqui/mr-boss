@@ -187,7 +187,8 @@ feature("Paid access shows its handler names read only; SubscriptionDetail and t
         r.detailRender.status == 200
         r.detailRender.errors == []
         r.detailRender.output.includes("A renewal payment is being processed")
-        r.detailRender.output.includes("was charged $9.50 after a refund cancelled this subscription")
+        r.detailRender.output.includes("was charged $9.50 although a refund cancelled this subscription")
+        r.detailRender.output.includes("The customer keeps the access that renewal paid for.")
         !r.detailRender.output.includes("Retry renewal")
     }
 })
