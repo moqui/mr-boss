@@ -316,3 +316,35 @@ feature("NewProject's Team step adds a member and asks for their allocation; a b
         after == "WealRequested"
     },
 })
+
+feature("allocations are approved at the revision that the approver's list showed: one changed since is refused, alone and among those selected", {
+    when() {
+        const RS = "mantle.work.ResourceServices."
+        // joe, a manager of the project, asks for two and changes one that john.doe has listed
+        const asJoe = (service, parameters) => as("joe.developer", () => sys(() => call(RS + service, parameters)))
+        const ask = (hoursPerWeek) => asJoe("create#Allocation", { workEffortId: made.draft, partyId: "ORG_ZIZI_BD", fromDate: "2027-05-10",
+            thruDate: "2027-05-14", hoursPerWeek }).workEffortAllocationId
+        sys(() => call("create#mantle.work.effort.WorkEffortParty", { workEffortId: made.draft, partyId: "ORG_ZIZI_JD", roleTypeId: "ProjectManager",
+            fromDate: "2026-10-01 00:00:00", statusId: "WeptAssigned" }))
+        const [changed, other] = [ask(4), ask(5)]
+        const listed = (id) => sys(() => call("ironstone.projects.ResourceServices.find#AllocationRows", { list: "requested", rootWorkEffortId: made.draft }))
+            .rowList.find((row) => row.workEffortAllocationId === id)
+        const status = (id) => sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one()).statusId
+        const approve = (row) => post("Resources/Allocations/decide", { workEffortAllocationId: row.workEffortAllocationId, action: "approve",
+            recordRevision: row.recordRevision, list: "requested" })
+        const before = [listed(changed), listed(other)]
+        asJoe("update#Allocation", { workEffortAllocationId: changed, hoursPerWeek: 30 })
+        approve(before[0])
+        const alone = status(changed)
+        post("Resources/Allocations/bulkAction", { bulk: "approve", list: "requested", selectedIds: before.map((row) => row.selectionKey).join(",") })
+        const together = [status(changed), status(other)]
+        // looked at again, it is approved as it is now
+        approve(listed(changed))
+        return { alone, together, last: status(changed) }
+    },
+    then({ alone, together, last }) {
+        alone == "WealRequested"
+        together == ["WealRequested", "WealAllocated"]
+        last == "WealAllocated"
+    },
+})

@@ -311,7 +311,8 @@ feature("My time in the terminal: joe logs time, starts and stops the timer, del
         const submitted = as("joe.developer", () => post("Time/MyTimeTui/decide", { action: "submit", weekDate: WEEK }))
         const afterSubmit = week()
         const approverTwin = tui("Time/MyTimeTui", { partyId: "ORG_ZIZI_JD", weekDate: WEEK })
-        const returned = post("Time/MyTimeTui/decide", { action: "return", partyId: "ORG_ZIZI_JD", weekDate: WEEK, timesheetId: afterSubmit.timesheet.timesheetId,
+        const returned = post("Time/MyTimeTui/decide", { action: "return", recordRevision: sys(() => call("mantle.work.TimesheetServices.get#TimesheetAccess", { timesheetId: afterSubmit.timesheet.timesheetId }).recordRevision),
+            partyId: "ORG_ZIZI_JD", weekDate: WEEK, timesheetId: afterSubmit.timesheet.timesheetId,
             reason: "Split the terminal entry by day" })
         const afterReturn = week()
         return { twin, logged, second, afterLog, deleted, started, running, runningTwin, stopped, afterStop, submitted, afterSubmit, approverTwin, returned, afterReturn }
@@ -423,7 +424,9 @@ feature("the Team planner in the terminal: john.doe moves a requested allocation
         const fromBefore = millisOf(sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one()).fromDate)
         const moved = post("Resources/TeamPlannerTui/moveAllocation", { rootWorkEffortId: PROJECT, workEffortAllocationId: id, shiftDays: "7" })
         const row = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
-        const approved = post("Resources/TeamPlannerTui/decideAllocation", { rootWorkEffortId: PROJECT, workEffortAllocationId: id, action: "approve" })
+        const approved = post("Resources/TeamPlannerTui/decideAllocation", { rootWorkEffortId: PROJECT, action: "approve",
+            // the choice names the revision that the terminal shows
+            workEffortAllocationId: id + "@" + sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkApprovals.js").allocationRevision(row)) })
         const decided = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
         sys(() => call("update#mantle.approval.ApprovalPolicy", { approvalPolicyId: rule, thruDate: ec.user.nowTimestamp }))
         return { id, twin, moved, shiftedDays: Math.round((millisOf(row.fromDate) - fromBefore) / 86400000), approved, status: decided.statusId }

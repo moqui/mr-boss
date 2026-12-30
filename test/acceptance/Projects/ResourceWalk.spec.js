@@ -102,7 +102,8 @@ feature("the staffing dialog ranks Joe Developer first: he knows Rust and has th
     when() {
         const dialog = render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: made.placeholder })
         const candidates = sys(() => call("ironstone.projects.ResourceServices.get#StaffCandidates", { workEffortAllocationId: made.placeholder }).candidateList)
-        const staffed = post("Resources/Allocations/Staff/staff", { workEffortAllocationId: made.placeholder, staffPartyId: "ORG_ZIZI_JD" })
+        const staffed = post("Resources/Allocations/Staff/staff", { workEffortAllocationId: made.placeholder, staffPartyId: "ORG_ZIZI_JD",
+            recordRevision: sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkApprovals.js").allocationRevision(allocations()[0])) })
         return { dialog, candidates, staffed, rows: allocations() }
     },
     then({ dialog, candidates, staffed, rows }) {

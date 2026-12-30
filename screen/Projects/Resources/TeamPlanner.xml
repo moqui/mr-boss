@@ -73,9 +73,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
     <transition name="decideAllocation" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
-                action: action || '', reason: reason || null, partyId: partyId || null}).call() || {}
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {decided: true, messageInfos: [{type: 'success', message: out.message}]})
+            // at the revision that the planner showed; of one changed since the planner is told, and reads again
+            ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').answer(
+                ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
+                    action: action || '', reason: reason || null, partyId: partyId || null, recordRevision: recordRevision || null}),
+                () => ({decided: true}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

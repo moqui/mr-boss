@@ -55,8 +55,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
     <transition name="decideAllocation" method="post">
         <actions>
-            <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
+            <set field="decideOut" from="ec.resource.script('component://mr-mantle/service/mantle/approval/PageDecisions.js').decide(ec.service.sync()
+                    .name('ironstone.projects.ResourceServices.decide#Allocation')
+                    .parameters({workEffortAllocationId:workEffortAllocationId, action:action, recordRevision:(recordRevision || null)}))"/>
+            <if condition="decideOut"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
@@ -273,7 +275,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                 <field name="actions" align="right"><default-field title="">
                     <container style="row no-wrap items-center justify-end q-gutter-xs">
-                        <link url="decideAllocation" link-type="hidden-form-link" text="Approve" parameter-map="{workEffortId:workEffortId, workEffortAllocationId:workEffortAllocationId, action:'approve'}"
+                        <link url="decideAllocation" link-type="hidden-form-link" text="Approve" parameter-map="{workEffortId:workEffortId, workEffortAllocationId:workEffortAllocationId, action:'approve',
+                                recordRevision:recordRevision}"
                                 condition="canApprove"/>
                         <link url="../../../Resources/Allocations" text="Staff" link-type="anchor" parameter-map="{list:'unstaffed', rootWorkEffortId:rootWorkEffortId}"
                                 condition="isPlaceholder &amp;&amp; canChange"/>
