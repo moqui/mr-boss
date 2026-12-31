@@ -489,6 +489,7 @@ const undeclared = {
     "administration of the instance": ["DatabaseJob", "DatabaseLoadWrap", "EdgeContentRefused", "EdgeMemberTakeover", "EdgePairingPaused", "EntityExportIncomplete", "ExportEntityDataSnapshot", "GeoDataImport", "GeoDataRefresh", "ImportEntityDataSnapshot", "InstanceLinkAddress", "InstanceRotationFailed", "InstanceRotationWaiting", "InstanceUnsealApproval", "InstanceUnsealRefused", "KeyRotation", "MapOverlayTiles", "MapPackageBuild", "MeshAdminFailures", "MeshAdminUnlock", "OvertureImport", "ServiceJobError", "WebServletError"],
     "a household's, of mr-home's Household": ["HouseholdJoined", "HouseholdAccessChanged", "HouseholdInvitation"],
     "a household's, of mr-home's Media, Today and Home Lab": ["MediaSourceProblem", "MediaFolderStopped", "MediaLibraryManager", "MediaShared", "MediaOfferStopped"],
+    "a household's, of mr-home's Today": ["WorkHelpAsked", "WorkHelpAnswered"],
     "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
