@@ -193,16 +193,20 @@ feature("an equivalent colleague is added and the rule activated; the Services r
 
 feature("a breach in a Retail queue tells the two of them separately with the value, and each reads their own state", {
     when() {
-        // a Retail case's clock breached ten minutes ago, indexed as Customer Service's feed indexes it
+        // a Retail case's clock breached ten minutes ago, indexed as Customer Service's feed indexes it; not a case of a
+        // restricted queue, whose clocks only its team is told of
         system(() => {
+            const closed = Array.from(
+                ec.resource.script("component://mr-mantle/service/mantle/request/QueueAccess.js").restrictedQueues(),
+                queue => queue.requestCategoryId
+            )
             const row = Array.from(
                 ec.entity
                     .find("mantle.request.support.CaseSlaEpisode")
                     .condition("organizationPartyId", ids.organizationId)
                     .orderBy("caseSlaEpisodeId")
-                    .limit(1)
                     .list()
-            )[0]
+            ).find(({requestId}) => !closed.includes(one("mantle.request.Request", {requestId})?.requestCategoryId))
             if (!row) return
             clock = String(row.caseSlaEpisodeId)
             clockBefore = {breachedDate: row.breachedDate}

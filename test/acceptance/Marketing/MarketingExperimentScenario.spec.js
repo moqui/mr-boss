@@ -32,11 +32,27 @@ const settle = () => ec.factory.waitWorkerPoolEmpty(50)
 const live = id => all(RECIPIENT, {campaignSendId: id}).filter(r => r.statusId !== "CrsReplaced")
 const mailsTo = address => Array.from(capture.getMessages()).filter(m => Array.from(m.toList || []).includes(address))
 const scenario = {}
+let quiet = null
 
 spec({
     setupSpec() {
         login("john.doe")
         capture.enable()
+        // the Retail profile's demo quiet hours (21:00 to 07:00 Chicago time) would hold the sends at those hours of a run; they
+        // are taken off for the scenario and put back after it (as MarketingAutomationScenario does)
+        system(() => {
+            const profile = ec.entity
+                .find("mantle.party.MessageSendingProfile")
+                .condition("messageSendingProfileId", ids.retailProfileId)
+                .disableAuthz()
+                .one()
+            quiet = profile ? {quietFrom: profile.quietFrom, quietThru: profile.quietThru} : null
+            if (profile && (profile.quietFrom || profile.quietThru)) {
+                profile.set("quietFrom", null)
+                profile.set("quietThru", null)
+                profile.update()
+            }
+        })
         // twenty subscribers of Retail's garden newsletter, each with a granted list consent
         system(() => {
             for (let n = 0; n < count; n++) {
@@ -77,6 +93,20 @@ spec({
     cleanupSpec() {
         settle()
         capture.reset()
+        system(() => {
+            const profile =
+                quiet &&
+                ec.entity
+                    .find("mantle.party.MessageSendingProfile")
+                    .condition("messageSendingProfileId", ids.retailProfileId)
+                    .disableAuthz()
+                    .one()
+            if (profile) {
+                profile.set("quietFrom", quiet.quietFrom)
+                profile.set("quietThru", quiet.quietThru)
+                profile.update()
+            }
+        })
         login("john.doe")
     }
 })
