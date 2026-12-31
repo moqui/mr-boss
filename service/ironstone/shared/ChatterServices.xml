@@ -224,7 +224,9 @@ along with this software (see the LICENSE.md file). If not, see
             info.recordId = recordId
             visible = true
             const entityName = info.recordEntityName
-            const value = ec.entity.find(entityName).condition(info.recordKeyField, recordId).one()
+            // a chore too that names a guest, whose filters find none (Mantle's ChoreAccess.js, which has answered above)
+            const value = entityName === 'mantle.work.chore.Chore' ? ec.resource.script('component://mr-mantle/service/mantle/work/ChoreAccess.js').seenChore(recordId)
+                    : ec.entity.find(entityName).condition(info.recordKeyField, recordId).one()
             record = value ? value.getMap() : {}
             if (entityName === 'mantle.work.effort.WorkEffort' && ['WepRouting','WepRoutingTask'].includes(record.purposeEnumId)) record = Object.fromEntries(['workEffortId','workEffortName','description','ownerPartyId','purposeEnumId','workEffortTypeEnumId'].map(k=>[k,record[k]]))
             const L = (text) => ec.l10n.localize(text)
@@ -288,13 +290,13 @@ along with this software (see the LICENSE.md file). If not, see
                 title = '!' + record.mergeRequestNum + ' ' + (record.title || '')
                 typeLabel = L('Merge request')
             } else {
-                const nameFields = ['bomName', 'requestName', 'workEffortName', 'orderName', 'productName', 'categoryName', 'facilityName', 'assetName',
+                const nameFields = ['bomName', 'requestName', 'workEffortName', 'orderName', 'productName', 'categoryName', 'facilityName', 'assetName', 'choreName',
                     'subject', 'shipmentId', 'description']
                 const field = nameFields.find((name) => record[name])
                 title = field ? String(record[field]) : ''
                 const types = {'mantle.request.Request': 'Request', 'mantle.order.OrderHeader': 'Order', 'mantle.account.invoice.Invoice': 'Invoice',
                     'mantle.account.payment.Payment': 'Payment', 'mantle.shipment.Shipment': 'Shipment', 'mantle.product.Product': 'Product',
-                    'mantle.product.bom.ProductBom': 'Bill of materials', 'mantle.facility.Facility': 'Facility', 'mantle.product.asset.Asset': 'Asset',
+                    'mantle.product.bom.ProductBom': 'Bill of materials', 'mantle.facility.Facility': 'Facility', 'mantle.product.asset.Asset': 'Asset', 'mantle.work.chore.Chore': 'Chore',
                     'mantle.party.communication.CommunicationEvent': 'Message', 'mantle.party.agreement.Agreement': 'Agreement'}
                 let type = types[entityName] || null
                 // a goal is People's (impl-people P20; its readers alone see it), never a task
