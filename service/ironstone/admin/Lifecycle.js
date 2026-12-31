@@ -19,6 +19,7 @@ const identityLib = ec.resource.script("component://mr-mantle/service/mantle/par
 const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, rows, denied} = lib
 const access = lib.access
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
 const S = "mantle.party.IdentityServices."
 const contracts = {
     lookup: [["userId"], ["resourceList"]],
@@ -447,6 +448,8 @@ function openAssignments(partyId) {
             find("mantle.work.effort.WorkEffort")
                 .condition("workEffortId", "in", Array.from(new Set(assigned)))
                 .condition("workEffortTypeEnumId", "WetTask")
+                // not their household's tasks and chores
+                .condition(households.conditionOf(households.here()))
                 .list()
         ))
             if (openTask(task) && !managed.has(task.workEffortId))
