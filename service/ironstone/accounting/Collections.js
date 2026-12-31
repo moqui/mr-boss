@@ -182,7 +182,7 @@ function schedules(parameters) {
     const org = scope.organizationPartyId
     const hiddenIds = hiddenScheduleIds(scope, [org])
     const query = () => {
-        let found = policy.find("mantle.account.invoice.InvoiceSchedule", {organizationPartyId: org})
+        let found = policy.lib.checkedFind("mantle.account.invoice.InvoiceSchedule", {organizationPartyId: org})
         if (parameters.statusId) found = found.condition("statusId", parameters.statusId)
         if (hiddenIds.length) found = found.condition("invoiceScheduleId", "not-in", hiddenIds)
         return found
