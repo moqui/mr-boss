@@ -158,6 +158,8 @@ feature("a refused deep link shows Not available and names nothing of the record
     }
 })
 
+// one phone column, on purpose: texts that need the width of the phone (the terms of a change, what waits for a new owner)
+const ONE_COLUMN = ["Employments", "EmploymentChangeRows"]
 feature("every People list with more than two shown fields has two phone columns: the name, and the state or amount", {
     when() {
         const files = []
@@ -179,7 +181,7 @@ feature("every People list with more than two shown fields has two phone columns
                     .filter(field => !/^[^>]*>\s*<(default-field|conditional-field)[^>]*>\s*<hidden/.test(field))
                 const mobile = /<columns type="mobile">([\s\S]*?)<\/columns>/.exec(body)
                 const columns = mobile ? (mobile[1].match(/<column>[\s\S]*?<field-ref/g) || []).length : 0
-                if (shown.length > 2 && columns != 2)
+                if (shown.length > 2 && columns != (ONE_COLUMN.includes(name) ? 1 : 2))
                     missing.push(
                         `${location.replace("component://mr-boss/screen/", "")} ${name} (${shown.length} fields, ${columns} phone columns)`
                     )

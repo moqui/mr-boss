@@ -13,6 +13,13 @@ const caseIds = result => Array.from(result.cases || []).map(row => row.requestI
 spec({
     cleanupSpec() {
         ec.message.clearErrors()
+        // the specs of a run share a database, and others read the cases that the batch below assigns as the demo data has them
+        asUser(users.manager, () => {
+            const assign = (requestId, assigneePartyId) =>
+                invoke(cases + "apply#CaseBatch", {requestIds: [requestId], operation: "assign", assigneePartyId})
+            assign(ids.filtersCaseId, null)
+            assign(ids.pickCaseId, "BOSS_CS_AGENT_WH")
+        })
         login("john.doe")
         ec.artifactExecution.enableAuthz()
     }

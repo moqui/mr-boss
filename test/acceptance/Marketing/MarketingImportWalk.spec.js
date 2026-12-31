@@ -82,6 +82,12 @@ spec({
                 contactMechTypeEnumId: "CmtEmailAddress",
                 ownerPartyId: ids.organizationId
             })
+            // it asks for no confirmation, so who had accepted at a source list is accepted here; else they would be asked again
+            call("create#mantle.marketing.contact.ContactListPolicy", {
+                contactListId: mergeTargetId,
+                confirmationRequired: "N",
+                fromDate: 0
+            })
             // a data operator of Retail who also reads audiences
             const userId = prefix + "_DATA"
             call("create#mantle.party.Party", {partyId: userId, partyTypeEnumId: "PtyPerson"})

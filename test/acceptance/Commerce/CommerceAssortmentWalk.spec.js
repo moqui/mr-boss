@@ -203,7 +203,7 @@ feature("moving a category two stores show names both; a cycle is refused", {
         preview.affectedStores.some(row => row.productStoreId === ids.storeId)
         preview.affectedStores.some(row => row.productStoreId === sharedStoreId)
         String(unconfirmed.errors).includes("Walk outlet store")
-        String(cycle.errors).includes("CATEGORY_CYCLE")
+        cycle.reasonCodes.includes("CATEGORY_CYCLE") && String(cycle.errors).includes("cannot move under itself")
     }
 })
 

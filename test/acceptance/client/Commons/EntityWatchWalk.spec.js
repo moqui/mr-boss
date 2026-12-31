@@ -146,7 +146,7 @@ feature("a work item that one of a project's team adds is told on the other's ba
         joe.locator("#boss-backlog-add").fill(title)
         joe.keyboard.press("Enter")
         shows(joe, ".boss-backlog-row", title)
-        shows(john, "[data-watch=lists]", "List changed")
+        shows(john, "[data-watch=lists]", "Something changed: refresh")
         john.text().includes(title) == false
         press(john, "[data-watch=lists]")
         shows(john, ".boss-backlog-row", title)

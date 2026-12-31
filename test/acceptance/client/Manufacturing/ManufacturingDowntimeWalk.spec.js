@@ -40,8 +40,8 @@ feature("an operator reports a robot fault on line A with a maintenance request,
         choose(page, dialog, "Reason", "robot", "Assembly robot fault")
         dialog.getByLabel("What happened", {exact: true}).fill(note)
         dialog.getByRole("button", {name: "Report stop", exact: true}).click()
-        // an equipment fault: the page comes back with the new stop and its Maintenance dialog open
-        page.waitForURL(/_openDialog=MaintenanceDialog/)
+        // an equipment fault: the page shows the new stop with its Maintenance dialog open, which its address does not name
+        page.waitForURL(/productionDowntimeId=/)
         dialog = page.getByRole("dialog")
         dialog.getByText("Request maintenance of Assembly Bot 4 2345").waitFor()
         dialog.getByLabel("Problem", {exact: true}).fill(note + ": the gripper does not open")
