@@ -7,7 +7,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 // People's holidays (Mantle's Schedules.js holidaysFor), for the resource calendar
 const peopleSchedules = () => ec.resource.script("component://mr-mantle/service/mantle/humanres/Schedules.js")
-const {find, one, rows, ms, dateText, denied} = lib
+const {checkedFind, find, one, rows, ms, dateText, denied} = lib
 const manufacturing = ec.resource.script("component://mr-boss/service/ironstone/manufacturing/Manufacturing.js")
 
 const stockAssetTypes = ["AstTpInventory", "AstTpSupplies"]
@@ -178,7 +178,7 @@ function equipmentList(p) {
     if (!blank(p.facilityId)) manufacturing.recordOf(userScope, "facility", p.facilityId)
     const facilityIds = blank(p.facilityId) ? facilityIdsOf(userScope, p.plantId || null) : [p.facilityId]
     const build = () => {
-        let query = find("mantle.product.asset.Asset")
+        let query = checkedFind("mantle.product.asset.Asset")
             .condition("facilityId", "in", facilityIds.length ? facilityIds : ["_NA_"])
             .condition("assetTypeEnumId", "not-in", stockAssetTypes)
             .condition(factory().makeCondition("assetTypeEnumId", "is-not-null", null))
