@@ -9,6 +9,7 @@
 // test/acceptance/Projects/CodeReviewWalk.spec.js. Authorization stays on. The spec puts the demo's !1 back as it found it.
 // Run: ./moq test mr-boss --spec MergeRequests
 const webroot = "component://webroot/screen/webroot.xml"
+const {services} = ec.resource.script("component://mr-mantle/test/ServiceGrants.js")
 
 function render(path, parameters, mode, standalone) {
     const str = ec.screen.makeTest().rootScreen(webroot).renderMode(mode || "qvt").withStaticData().render(path,
@@ -38,6 +39,25 @@ function sys(run) {
 function as(username, run) {
     login(username)
     try { return run() } finally { login("john.doe") }
+}
+// What the list answers a user whose only grant to it does not go on to the requests: a refusal, when it reads them with its caller's own
+// rights. HeldLists.spec.js cannot ask by a filter, as a find of a framework entity has none.
+const LIST = "org.moqui.git.GitReviewServices.find#MergeRequests"
+function withoutRight(username) {
+    const userGroupId = "SPEC_MR_RIGHT", { userId } = sys(() => ec.entity.find("moqui.security.UserAccount").condition({ username }).one())
+    const member = { userGroupId, userId, fromDate: new Date(0) }
+    sys(() => {
+        call("store#moqui.security.UserGroup", { userGroupId, description: "Spec of the merge requests" })
+        call("store#moqui.security.UserGroupMember", member)
+        services(userGroupId, [LIST, "org.moqui.git.GitServices.find#GitRepositories"], [])
+        ec.entity.find("moqui.security.ArtifactGroupMember").condition({ artifactName: LIST }).updateAll({ inheritAuthz: "N" })
+    })
+    try {
+        return as(username, () => { try { return "answered " + call(LIST, { repositoryId: "iron" }).mergeRequestListCount } catch (error) { return String(error.message || error) } })
+    } finally {
+        ec.message.clearErrors()
+        sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId }).deleteAll())
+    }
 }
 function settle() {
     const started = Date.now()
@@ -110,9 +130,12 @@ feature("MergeRequests: the waiting chip first for john.doe, the chips' counts, 
         const acmeTab = render("apps/Projects/Code/RepositoryDetail/MergeRequests", { repositoryId: "acme-portal", list: "all" })
         const joe = as("joe.developer", () => sys(() => call("ironstone.projects.CodeServices.find#MergeRequests", {})))
         const bobAcme = as("bob.developer", () => sys(() => call("ironstone.projects.CodeServices.find#MergeRequests", { list: "all", repositoryId: "acme-portal" })))
-        return { john, page, open, found, none, tab, acmeTab, joe, bobAcme }
+        const ownRights = withoutRight("joe.developer")
+        return { john, page, open, found, none, tab, acmeTab, joe, bobAcme, ownRights }
     },
-    then({ john, page, open, found, none, tab, acmeTab, joe, bobAcme }) {
+    then({ john, page, open, found, none, tab, acmeTab, joe, bobAcme, ownRights }) {
+        // read with its caller's own rights: only so is an open page told of a new one at once (HeldLists.spec.js)
+        assert(ownRights.includes("moqui.resource.GitMergeRequest"), ownRights)
         john.list == "waiting"
         john.counts.waiting >= 1
         john.rowList[0].numText == "!1"
