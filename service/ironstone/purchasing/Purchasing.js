@@ -178,10 +178,11 @@ function supplierOf(userScope, partyId) {
     if (!hasRole(partyId, "Supplier") || isInternal(partyId)) return null
     return ownsSupplier(userScope, party) ? party : null
 }
-// The Supplier-role parties a find may list, limited in the query to the user's owners and the shared ones.
-function supplierFind(userScope) {
+// The Supplier-role parties a find may list, limited in the query to the user's owners and the shared ones. start: how they are
+// read, by the suppliers list with its reader's own rights.
+function supplierFind(userScope, start = find) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Supplier"}).condition(
+    let query = start("mantle.party.PartyDetailAndRole", {roleTypeId: "Supplier"}).condition(
         factory.makeCondition(
             [factory.makeCondition("disabled", "is-null", null), factory.makeCondition("disabled", "equals", "N")],
             "or"

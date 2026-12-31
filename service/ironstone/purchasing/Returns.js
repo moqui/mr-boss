@@ -10,7 +10,7 @@
 // only (ACCOUNTING_VIEW or PAYABLE_VIEW), "Withheld" to anyone else, never zero (§2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
-const {find, one, rows, denied} = lib
+const {checkedFind, find, one, rows, denied} = lib
 
 const HEADER = "mantle.order.return.ReturnHeader",
     ITEM = "mantle.order.return.ReturnItem"
@@ -185,7 +185,7 @@ function findSupplierReturns(p) {
           : null
     if (itemKey) sourceIds = unique(rows(ITEM, itemKey).map(row => row.returnId))
     const build = () => {
-        let query = find(HEADER)
+        let query = checkedFind(HEADER)
             .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
             .condition("vendorPartyId", "not-in", internalIds())
         if (view) query = query.condition("statusId", "in", view.statuses)
