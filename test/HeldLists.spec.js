@@ -3,6 +3,7 @@
 // a module that runs without it, shows the same rows and is told of none, which no other spec would see. Here a filter of the user's
 // grant only writes down that it was asked for. The rows a filter hides are OwnRightsLists' in mr-mantle.
 // A list that is converted is added below: its screen, the service of its page, the entity of its rows, and the service's parameters.
+// A list with a count beside it asks twice, for the count and for the page: once is a page whose own find was put back.
 // Run: ./moq test mr-boss --spec HeldLists
 const {make, system, user} = ec.resource.script("component://mr-mantle/test/marketing/MarketingSpecLib.js")
 const {services, granted} = ec.resource.script("component://mr-mantle/test/ServiceGrants.js")
@@ -131,7 +132,56 @@ const lists = [
     ],
     ["Sales/Agreements", "mantle.party.SalesAgreementServices.find#SalesAgreements", "mantle.party.agreement.Agreement"],
     ["Sales/Accounts", "mantle.sales.SalesWorkspaceServices.find#Accounts", "mantle.party.PartyDetailAndRole"],
-    ["Sales/Contacts", "mantle.sales.SalesWorkspaceServices.find#AccountContacts", "mantle.sales.SalesAccountContact"]
+    ["Sales/Contacts", "mantle.sales.SalesWorkspaceServices.find#AccountContacts", "mantle.sales.SalesAccountContact"],
+    ["Shared/PromoCodes", "mantle.product.StorePromotionServices.find#PromoCodes", "mantle.product.store.ProductStorePromoCode"],
+    [
+        "Manufacturing/WorkOrders",
+        "mantle.work.ProductionServices.find#ProductionOrders",
+        "mantle.work.production.WorkEffortAndProduction"
+    ],
+    [
+        "Manufacturing/Downtime",
+        "mantle.work.ProductionServices.find#ProductionDowntime",
+        "mantle.work.production.ProductionDowntime"
+    ],
+    ["Manufacturing/Equipment", "ironstone.manufacturing.WorkCenterServices.find#Equipment", "mantle.product.asset.Asset"],
+    ["Manufacturing/BillsOfMaterials", "ironstone.manufacturing.MethodServices.get#BomList", "mantle.product.bom.ProductBom"],
+    ["Manufacturing/Routings", "ironstone.manufacturing.MethodServices.get#RoutingList", "mantle.work.effort.WorkEffort"],
+    [
+        "Manufacturing/OperationTemplates",
+        "ironstone.manufacturing.MethodServices.get#TemplateList",
+        "mantle.work.method.WorkEffortAndMethod"
+    ],
+    ["Commerce/Orders", "mantle.order.StoreOperationsServices.find#StoreOrders", "mantle.order.OrderHeader"],
+    [
+        "Commerce/Assortment",
+        "mantle.product.StoreMerchandisingServices.find#StoreProducts",
+        "mantle.product.Product",
+        {productStoreId: "POPC_DEFAULT"}
+    ],
+    [
+        "Commerce/StoreCategories",
+        "mantle.product.StoreMerchandisingServices.get#StoreCategories",
+        "mantle.product.store.ProductStoreCategory",
+        {productStoreId: "POPC_DEFAULT"}
+    ]
+]
+// those that make one find, for the page alone
+const uncounted = [
+    "Marketing/LeadRules",
+    "Marketing/LeadRuleDetail",
+    "Marketing/Events",
+    "Warehouse/PoolList",
+    "Warehouse/PoolDetail",
+    "Warehouse/CountSchedule",
+    "Warehouse/ProductTrackingExceptions",
+    "Maintenance/DueHistory",
+    "Accounting/BillDetail/Holds",
+    "Accounting/BankRules",
+    "Purchasing/Acknowledgements",
+    "Manufacturing/BillsOfMaterials",
+    "Manufacturing/Routings",
+    "Commerce/StoreCategories"
 ]
 const FILTERS = "HLD_FILTERS",
     ASKED = "HLD_ASKED"
@@ -150,11 +200,15 @@ spec({
                 "PAYABLE_EDIT",
                 "INVOICE_MATCH",
                 "SALES_VIEW",
-                "SALES_TEAM_VIEW"
+                "SALES_TEAM_VIEW",
+                "COMMERCE_VIEW",
+                "COMMERCE_ORDER_VIEW",
+                "PRODUCTION_VIEW",
+                "METHOD_VIEW"
             ]
             username = user("HLD", "reader", [ACCT, RETAIL, SERVICES], permissions)
-            // Warehouse and Purchasing answer who may open the app
-            for (const userGroupId of ["BOSS_WAREHOUSE", "BOSS_PURCHASING", "BOSS_PURCHASING_READ"])
+            // Warehouse, Purchasing and Manufacturing answer who may open the app
+            for (const userGroupId of ["BOSS_WAREHOUSE", "BOSS_PURCHASING", "BOSS_PURCHASING_READ", "BOSS_MANUFACTURING"])
                 make("moqui.security.UserGroupMember", {userId: username, userGroupId, fromDate: 0})
             make("mantle.product.asset.AssetPool", {assetPoolId: "HLD_POOL", ownerPartyId: RETAIL, description: "Held lists"})
             make("moqui.security.EntityFilterSet", {entityFilterSetId: FILTERS, description: "Writes down what is asked for"})
@@ -184,9 +238,10 @@ feature("each of the lists is read with its user's own rights, so its page is he
                         .parameters(parameters || {})
                         .call()
                 )
+                const asked = ec.context.sharedMap[ASKED].split("|" + entity + "|").length - 1
                 if (ec.message.hasError()) problems.push(name + " answered " + ec.message.getErrorsString())
-                else if (!ec.context.sharedMap[ASKED].includes("|" + entity + "|"))
-                    problems.push(name + " is not read with own rights")
+                else if (!asked) problems.push(name + " is not read with own rights")
+                else if (asked < 2 && !uncounted.includes(name)) problems.push(name + ": only its count or its page is")
             } catch (error) {
                 problems.push(name + " answered " + (error.message || error))
             } finally {
