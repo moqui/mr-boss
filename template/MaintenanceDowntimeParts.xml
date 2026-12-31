@@ -153,7 +153,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="fromText"><default-field title="Since"><display/></default-field></field>
                     <field name="thruText"><default-field title="Until"><display/></default-field></field>
-                    <field name="elapsedText" align="right"><default-field title="Elapsed"><display/></default-field></field>
+                    <!-- how long it is down goes on by itself, which is no change to tell of (docs/ui/Qvt-Client.md, Changes made elsewhere) -->
+                    <field name="elapsedText" align="right"><default-field title="Elapsed"><display style="${open ? 'm-volatile' : ''}"/></default-field></field>
                     <field name="reasonText">
                         <default-field title="Reason">
                             <label text="${reasonText}" type="div"/>

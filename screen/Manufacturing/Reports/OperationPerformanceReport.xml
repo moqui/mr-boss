@@ -56,6 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
             'PageRangeHigh']) context['centerRows' + key] = report['centerRows' + key]</script>
         <set field="totals" from="report?.totals || {}"/>
         <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(periodRange)</script>
+        <!-- hours of a period that is not over run on by themselves: another number there is no change of the page to tell of
+            (docs/ui/Qvt-Client.md, Changes made elsewhere); one more stop or a unit counted is -->
+        <set field="untilNow" from="!periodRange.thru || Number(periodRange.thru) > Number(ec.user.nowTimestamp) ? 'm-volatile' : ''"/>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -156,37 +159,37 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="plannedHours" align="right">
                                 <default-field title="Planned" tooltip="Work hours in the period less planned stops">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="plannedStopHours" align="right">
                                 <default-field title="Planned stops">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="downtimeHours" align="right">
                                 <default-field title="Downtime" tooltip="Unplanned stops and outages, overlaps counted once">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="runHours" align="right">
                                 <default-field title="Run">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="machineHours" align="right">
                                 <default-field title="Machine">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="laborSetupHours" align="right">
                                 <default-field title="Labor setup">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="laborRunHours" align="right">
                                 <default-field title="Labor run">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="standardHours" align="right">
@@ -211,12 +214,12 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="availabilityText">
                                 <default-field title="Availability">
-                                    <display/>
+                                    <display style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="performanceText">
                                 <default-field title="Performance">
-                                    <display/>
+                                    <display style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="qualityText">
@@ -226,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="oeeText">
                                 <default-field title="OEE">
-                                    <display/>
+                                    <display style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="notCalculableText">
@@ -281,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="hours" align="right">
                                 <default-field title="Hours">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${untilNow}"/>
                                 </default-field>
                             </field>
                             <field name="stopCount" align="right">

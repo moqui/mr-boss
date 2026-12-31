@@ -6,7 +6,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const L = text => ec.l10n.localize(text)
 const labelOf = (table, key) => (table[key] ? L(table[key]) : key)
-const {find, one, rows, map, ms, denied, dateText, partyNames} = lib
+const {checkedFind, find, one, rows, map, ms, denied, dateText, partyNames} = lib
 const W = "mantle.facility.WarehousePolicyServices.",
     AP = "mantle.product.AssetPoolServices."
 const choiceLimit = 30
@@ -278,7 +278,7 @@ function exceptions(p) {
     const scope = scopeOf(p)
     if (!scope.organizationPartyId) return {exceptionRows: [], canPlan: false}
     const now = ms(ec.user.nowTimestamp)
-    let query = find("mantle.facility.WarehousePolicy")
+    let query = checkedFind("mantle.facility.WarehousePolicy")
         .condition({organizationPartyId: scope.organizationPartyId, policyType: "tracking"})
         .condition("productId", "is-not-null", null)
         .condition("fromDate", "less-equals", ec.user.nowTimestamp)
