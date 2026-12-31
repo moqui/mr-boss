@@ -6,6 +6,7 @@
 // Run: ./moq test mr-boss --spec ManufacturingMethods
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
+const {held} = ec.resource.script("component://mr-mantle/test/ServiceGrants.js")
 const access = "ironstone.manufacturing.AccessServices.",
     R = "mantle.work.RoutingServices."
 const find = (entity, conditions) =>
@@ -41,6 +42,34 @@ feature("replaying a demo standard preserves the routing approval and its depend
         at.releasedOperationRows[1].routingOperationStandardId == "BOSS_MFG_STD_A_20"
         at.releasedOperationRows[1].predecessorWorkEffortIds == at.releasedOperationRows[0].workEffortId
         at.releasedOperationRows[0].workEffortName == "Assemble"
+    }
+})
+
+feature("an administrator's lists of another organization than the active one are whole", {
+    when() {
+        // called as the app does, whose administrators' grants hold the finds to the active organization
+        const count = (service, list) => {
+            const out = held(users.admin, service, {organizationPartyId: "ORG_ZIZI_RETAIL"}, ["MANTLE_ACTIVE_ORG"])
+            return out.error || Array.from(out[list] || []).length
+        }
+        const prefer = active => as(users.admin, () => ec.user.setPreference("ACTIVE_ORGANIZATION", active))
+        const lists = active => {
+            prefer(active)
+            try {
+                return [
+                    count("mantle.product.BomServices.find#Boms", "bomRows"),
+                    count(R + "find#Routings", "routingRows"),
+                    count(R + "find#OperationTemplates", "templateRows")
+                ]
+            } finally {
+                prefer(null)
+            }
+        }
+        return {all: lists(null), other: lists("ORG_ZIZI_SERVICES")}
+    },
+    then({all, other}) {
+        all.every(rows => rows > 0)
+        other == all
     }
 })
 
