@@ -33,8 +33,9 @@ function post(path, parameters, mode) {
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), json: json || {}, output }
 }
+// the shell's own request on a page of BOSS, as its client says: john.doe has a household too where HOME is there
 function shellJson(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(webroot).render(path, parameters || {}, null)
+    const str = ec.screen.makeTest().rootScreen(webroot).header("X-Moqui-Suite", "business").render(path, parameters || {}, null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     ec.message.clearErrors()

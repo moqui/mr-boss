@@ -12,7 +12,8 @@ const comms = "component://mr-boss/screen/Comms.xml"
 const MAIL = "org.moqui.mail.EmailClientServices"
 
 function transition(name, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(comms).render(`Inbox/Mail/${name}`, parameters || {}, method || null)
+    // a page of BOSS, as its client says: john.doe has a household too where HOME is there
+    const str = ec.screen.makeTest().rootScreen(comms).header("X-Moqui-Suite", "business").render(`Inbox/Mail/${name}`, parameters || {}, method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     const errors = (json && json.errors) || str.errorMessages.join(" | ")

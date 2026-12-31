@@ -54,11 +54,10 @@ runtime's demo data makes the Knowledge space *Plans: mr-boss*.
 | Warehouse | Receiving, inspection, inventory, counts, transfers, picking, packing and shipping, returns, locations, a handheld mode | [design](plan/design-warehouse.md) · [built](plan/impl-warehouse.md) |
 | Manufacturing | Production runs and routed work orders, bills of material and routings, quality, work centers, supply planning | [design](plan/design-manufacturing.md) · [built](plan/impl-manufacturing.md) |
 | Maintenance | Facilities, equipment and assets, corrective and preventive work, procedures, dispatch, customer repair | [design](plan/design-maintenance.md) · [built](plan/impl-maintenance.md) |
-| **Finance, People & Projects** | | |
-| Accounting | Receivables, payables, payments, banking, general ledger, period close, fixed assets, inventory, tax, budgets, reports | [design](plan/design-accounting.md) · [built](plan/impl-accounting.md) |
-| People | Employees and organization, positions and recruiting, time and leave, expenses, skills and training, reviews; payroll, in preview mode unless an external processor or a localization calculates it | [design](plan/design-people.md) · [built](plan/impl-people.md) |
-| Projects | Projects and roadmaps, work items, requests, code and merge requests, timesheets, resources, billing | [design](plan/design-projects.md) · [built](plan/impl-projects.md) |
 | **Management** | | |
+| Projects | Projects and roadmaps, work items, requests, code and merge requests, timesheets, resources, billing | [design](plan/design-projects.md) · [built](plan/impl-projects.md) |
+| People | Employees and organization, positions and recruiting, time and leave, expenses, skills and training, reviews; payroll, in preview mode unless an external processor or a localization calculates it | [design](plan/design-people.md) · [built](plan/impl-people.md) |
+| Accounting | Receivables, payables, payments, banking, general ledger, period close, fixed assets, inventory, tax, budgets, reports | [design](plan/design-accounting.md) · [built](plan/impl-accounting.md) |
 | Insights | Dashboards and KPIs, a report builder, scheduled reports and digests, business alerts, maps of business flows | [design](plan/design-insights.md) · [built](plan/impl-insights.md) |
 | Admin | Users, groups and access, organizations and settings, integrations, mail, jobs and health, imports and exports, audit | [design](plan/design-admin.md) · [built](plan/impl-admin.md) |
 

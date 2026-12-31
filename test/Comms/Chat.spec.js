@@ -19,8 +19,9 @@ const ROOM = { joe: "BOSS_DEMO_CHAT_JOE", bob: "BOSS_DEMO_CHAT_BOB", general: "B
     leads: "BOSS_DEMO_CHAT_LEADS", request: "BOSS_DEMO_CHAT_REQUEST", random: "BOSS_DEMO_CHAT_RANDOM" }
 const made = {}
 
+// a page of BOSS, as its client says: john.doe has a household too where HOME is there (Qvt-Client.md, Suites)
 function transition(name, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(comms).render(`Chat/${name}`, parameters || {}, method || null)
+    const str = ec.screen.makeTest().rootScreen(comms).header("X-Moqui-Suite", "business").render(`Chat/${name}`, parameters || {}, method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     const errors = [str.errorMessages.join(" | "), json && !Array.isArray(json) && json.errors ? String(json.errors) : ""].filter((text) => text).join(" | ")
