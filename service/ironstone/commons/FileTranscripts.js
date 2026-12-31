@@ -90,6 +90,7 @@ function jobOf(job) {
         fileName: job.fileName,
         driveId: job.driveId,
         path: job.path,
+        mediaItemId: job.mediaItemId,
         turnCount: job.turnCount,
         failedCount: job.failedCount,
         reasonCode: job.reasonCode
@@ -100,16 +101,19 @@ function jobOf(job) {
     return shown
 }
 
-// transcribeFile: the job started, or why not
-function start({driveId, path}) {
-    const got = callService("transcribe#File", {driveId: driveId || "", path: path || ""}, "The file could not be transcribed.", "file")
+// transcribeFile: the job started, or why not; of a drive's file, or with mediaItemId of a video of Media (mr-home)
+function start({driveId, path, mediaItemId}) {
+    const source = mediaItemId ? {mediaItemId} : {driveId: driveId || "", path: path || ""}
+    const got = callService("transcribe#File", source, "The file could not be transcribed.", "file")
     if (got.message) return {reasonCode: got.reasonCode, messageInfos: [{type: "warning", message: got.message}]}
     return {fileTranscript: jobOf(got.out.fileTranscript)}
 }
 
-// transcriptStatus: a job by its id, or the user's latest not yet saved or discarded (none: fileTranscript null)
-function status({fileTranscriptId}) {
-    const got = callService("get#FileTranscript", {fileTranscriptId: fileTranscriptId || null}, "The transcript could not be read.", "job", true)
+// transcriptStatus: a job by its id, or the user's latest not yet saved or discarded, of one video with mediaItemId (none:
+// fileTranscript null)
+function status({fileTranscriptId, mediaItemId}) {
+    const parameters = {fileTranscriptId: fileTranscriptId || null, mediaItemId: mediaItemId || null}
+    const got = callService("get#FileTranscript", parameters, "The transcript could not be read.", "job", true)
     if (got.message) return {reasonCode: got.reasonCode, message: got.message, fileTranscript: null}
     return {fileTranscript: jobOf(got.out.fileTranscript)}
 }
