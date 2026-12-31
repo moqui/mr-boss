@@ -13,8 +13,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The IronStone apps on the App List as one suite, grouped as in plan/initial-design.md: the shared suites used from every
-    app first, as tiles, then the department apps in four columns. An app of this component that no group names shows in a
-    trailing More group. -->
+    app first, as tiles, then the department apps in three columns. An app of this component that no group names shows in a
+    trailing More group. A component that adds to BOSS may append a group with its own app, which it gives this component
+    (mr-three's village); a group with no title has none above it. -->
 <!-- hemp: mr-boss:outline/SuiteAppList -->
 <screen-extend>
     <actions-extend when="after">
@@ -24,8 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                     {name: 'Workspace', title: 'Workspace', tiles: true, names: ['Commons', 'Comms']},
                     {name: 'Customers', title: 'Customer-facing', names: ['Sales', 'Marketing', 'CustomerService', 'Commerce']},
                     {name: 'Operations', title: 'Supply & Operations', names: ['Products', 'Purchasing', 'Warehouse', 'Manufacturing', 'Maintenance']},
-                    {name: 'Finance', title: 'Finance, People & Projects', names: ['Accounting', 'People', 'Projects']},
-                    {name: 'Management', title: 'Management', names: ['Insights', 'Admin']}],
+                    {name: 'Management', title: 'Management', names: ['Projects', 'People', 'Accounting', 'Insights', 'Admin']}],
                 templates: {html: 'component://mr-boss/template/AppList.html.fancy',
                     qvt: 'component://mr-boss/template/AppList.qvt.fancy', tui: 'component://mr-boss/template/AppList.tui.fancy'}})
         ]]></script>

@@ -31,11 +31,8 @@ flowchart TB
   subgraph SO["Supply and operations"]
     Products; Purchasing; Warehouse; Manufacturing; Maintenance
   end
-  subgraph FP["Finance, people and projects"]
-    Accounting; People; Projects
-  end
   subgraph MG["Management"]
-    Insights; Admin
+    Projects; People; Accounting; Insights; Admin
   end
   subgraph SH["Shared suites, used from every app"]
     Commons["Commons<br/>contacts, calendar, tasks, files, notes,<br/>facility and equipment schedules"]
@@ -46,7 +43,6 @@ flowchart TB
   FW["mr-moqui framework<br/>SMTP, IMAP/POP, CalDAV, CardDAV, WebDAV, SFTP, WOPI, CRDT sync, chat, WebRTC"]
   CF --> SH
   SO --> SH
-  FP --> SH
   MG --> SH
   SH --> FW
 ```
