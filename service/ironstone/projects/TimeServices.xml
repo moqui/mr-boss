@@ -378,6 +378,9 @@ along with this software (see the LICENSE.md file). If not, see
                 optionList.push({value: row.workEffortId, label: label(row, row.workEffortTypeEnumId === 'WetProject' ? '' : projectName(row.rootWorkEffortId))})
             }
             const words = term ? String(term).trim() : ''
+            // read past the filters below, so the work of a household, as its chores, is left out here
+            const households = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js')
+            const ofRequest = households.conditionOf(households.here())
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
                 if (!words) {
@@ -389,7 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                     for (const ids of [assigned, recent]) {
                         if (!ids.length) continue
                         let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', ids).condition('statusId', 'not-in', closed)
-                                .condition('workEffortTypeEnumId', 'in', ['WetTask', 'WetProject'])
+                                .condition(ofRequest).condition('workEffortTypeEnumId', 'in', ['WetTask', 'WetProject'])
                         if (projects != null) find = find.condition(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'in', projects), cf.makeCondition('workEffortId', 'in', projects)], 'or'))
                         const rows = Array.from(find.list())
                         rows.sort((a, b) => ids.indexOf(a.workEffortId) - ids.indexOf(b.workEffortId))
@@ -398,7 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'in', ['WetTask', 'WetProject'])
-                        .condition('statusId', 'not-in', closed).condition(cf.makeCondition('isTemplate', 'not-equals', 'Y', true))
+                        .condition(ofRequest).condition('statusId', 'not-in', closed).condition(cf.makeCondition('isTemplate', 'not-equals', 'Y', true))
                         .condition(cf.makeCondition([cf.makeCondition('workEffortName', 'contains', words, false, true),
                             cf.makeCondition('workEffortId', 'contains', words, false, true)], 'or'))
                 if (projects != null) find = find.condition(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'in', projects), cf.makeCondition('workEffortId', 'in', projects)], 'or'))
