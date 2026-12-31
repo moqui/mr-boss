@@ -68,6 +68,14 @@ const lists = [
         "mantle.work.maintenance.MaintenanceOccurrence",
         {maintenanceScheduleId: "BOSS_MNT_PLAN_FILTER"}
     ],
+    ["People/LeavePolicies", "mantle.humanres.LeaveServices.find#Policies", "mantle.humanres.leave.LeavePolicy"],
+    ["People/WorkingSchedules", "mantle.humanres.ScheduleServices.find#Schedules", "mantle.humanres.schedule.WorkingSchedule"],
+    [
+        "People/ChecklistTemplates",
+        "mantle.humanres.PeopleServices.find#Checklists",
+        "mantle.humanres.checklist.ChecklistTemplate"
+    ],
+    ["People/HolidayCalendars", "mantle.humanres.ScheduleServices.get#Holidays", "mantle.work.effort.WorkEffortCategory"],
     [
         "Accounting/BillDetail/Holds",
         "mantle.account.InvoiceServices.get#InvoiceHolds",
@@ -176,6 +184,8 @@ const uncounted = [
     "Warehouse/CountSchedule",
     "Warehouse/ProductTrackingExceptions",
     "Maintenance/DueHistory",
+    "People/ChecklistTemplates",
+    "People/HolidayCalendars",
     "Accounting/BillDetail/Holds",
     "Accounting/BankRules",
     "Purchasing/Acknowledgements",
@@ -196,6 +206,7 @@ spec({
                 "MARKETING_SEND_EDIT",
                 "MAINTENANCE_VIEW",
                 "MAINTENANCE_RESOURCE_VIEW",
+                "PEOPLE_HR_VIEW",
                 "ACCOUNTING_VIEW",
                 "PAYABLE_EDIT",
                 "INVOICE_MATCH",
