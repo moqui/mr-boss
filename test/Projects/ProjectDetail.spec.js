@@ -431,7 +431,13 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         flows.stranded.valueText == "Default"
         flows.stranded.messageInfos[0].message.includes("Open items in a status that their flow does not have: 1.")
         flows.editor.selected == "Default"
-        flows.editor.options.map(({ value }) => value) == ["", "Default", "WorkEffortDevelopment"]
+        // a flow that another spec made is offered too
+        const offered = flows.editor.options.map(({ value }) => value)
+        offered[0] == ""
+        offered.includes("Default")
+        offered.includes("WorkEffortDevelopment")
+        !offered.includes("WorkEffortProduction")
+        !offered.includes("WorkEffortOther")
         flows.back.valueText == "The project's"
         flows.other.includes("WorkEffortOther is not a status flow that projects take")
         flows.none.includes("WepNone is not a type of work item")
