@@ -1,6 +1,7 @@
 <#-- hemp: mr-boss:outline/SuiteAppList -->
 <#-- The IronStone suite on the App List (screen-extend/webroot/screen/webroot/apps/AppList.xml): one row, wrapping as the width
-    needs, of the tiles group and then the other groups as columns of links; a group with none of the user's apps is left out. -->
+    needs, of the tiles group and then the other groups as columns of links; a group with none of the user's apps is left out, and one with
+    no title has a blank line in its place, so that its apps are level with the others'. -->
 <#assign named = suite.groups.flatMap(function (group) { return group.names })>
 <#assign more = suite.items.filter(function (item) { return !named.includes(item.name) })>
 <#assign shown = suite.groups.map(function (group) { return Object.assign({}, group, {items: group.names.map(function (name) { return suite.items.find(function (item) { return item.name === name }) }).filter(Boolean)}) }).concat(more.length ? [{name: 'More', title: 'More', items: more}] : []).filter(function (group) { return group.items.length })>
@@ -9,7 +10,7 @@
     <q-card-section class="q-pt-none"><div class="m-app-groups">
     <#list shown as group>
         <div class="m-app-group<#if group.tiles> m-app-group-tiles</#if>">
-            <div class="text-overline m-muted">${html(ec.l10n.localize(group.title))}</div>
+            <#if group.title><div class="text-overline m-muted">${html(ec.l10n.localize(group.title))}</div><#else><div class="text-overline" aria-hidden="true">&nbsp;</div></#if>
             <#if group.tiles><div class="m-app-tiles justify-start">
             <#list group.items as item>
                 <q-btn flat no-caps stack class="m-app-tile" to="${html(item.url)}"><#if item.iconClass><i class="${html(item.iconClass)} m-app-tile-icon"></i><#else><q-icon name="${html(item.iconName || 'sym_o_apps')}"></q-icon></#if><div class="m-app-tile-label">${html(item.label.replace(suite.titlePrefix, ''))}</div></q-btn>

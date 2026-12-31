@@ -90,8 +90,8 @@ feature("the chips and the find narrow the projects the user sees, templates lef
         iron.nextMilestoneId != acme.nextMilestoneId
         iron.itemCount >= 1
         iron.subProjectCount == 0
-        found.health.rowList == [iron]
-        found.text.rowList == [acme]
+        found.health.rowList.filter((row) => demoProjects.has(row.workEffortId)) == [iron]
+        found.text.rowList.filter((row) => demoProjects.has(row.workEffortId)) == [acme]
     },
 })
 

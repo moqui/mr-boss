@@ -129,10 +129,17 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="ReportStatus" location="component://mr-boss/template/ManufacturingReportParts.xml"/>
         <section name="PerformanceCards" condition="reportFound">
             <widgets>
+                <!-- m-volatile: a figure worked out from now is another each moment, which is no change to tell of
+                    (docs/ui/Qvt-Client.md, Changes made elsewhere). What is recorded under it is told by the key. -->
+                <render-mode><text type="qvt"><![CDATA[<span data-recorded-key="${WebUtilities.encodeHtml(totals.recordedKey)}"></span>]]></text>
+                    <text type="tui" template="false">[]</text></render-mode>
                 <dashboard min-width="170">
-                    <number-card title="OEE" value="${totals.oeeText}" icon="sym_o_speed" size="sm"/>
-                    <number-card title="Availability" value="${totals.availabilityText}" icon="sym_o_schedule" size="sm"/>
-                    <number-card title="Performance" value="${totals.performanceText}" icon="sym_o_bolt" size="sm"/>
+                    <number-card title="OEE" value="${totals.oeeText}" icon="sym_o_speed" size="sm"
+                            style="${totals.runsOn.includes('oee') ? 'm-volatile' : ''}"/>
+                    <number-card title="Availability" value="${totals.availabilityText}" icon="sym_o_schedule" size="sm"
+                            style="${totals.runsOn.includes('availability') ? 'm-volatile' : ''}"/>
+                    <number-card title="Performance" value="${totals.performanceText}" icon="sym_o_bolt" size="sm"
+                            style="${totals.runsOn.includes('performance') ? 'm-volatile' : ''}"/>
                     <number-card title="Quality" value="${totals.qualityText}" icon="sym_o_verified" size="sm"/>
                 </dashboard>
                 <label text="${totals.notesText}." type="p" style="text-caption m-muted" condition="totals.notesText"/>
@@ -156,27 +163,27 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="plannedHours" align="right">
                                 <default-field title="Planned" tooltip="Work hours in the period less planned stops">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn.includes('plannedHours') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="plannedStopHours" align="right">
                                 <default-field title="Planned stops">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn.includes('plannedStopHours') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="downtimeHours" align="right">
                                 <default-field title="Downtime" tooltip="Unplanned stops and outages, overlaps counted once">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn.includes('downtimeHours') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="runHours" align="right">
                                 <default-field title="Run">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn.includes('runHours') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="machineHours" align="right">
                                 <default-field title="Machine">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn.includes('machineHours') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="laborSetupHours" align="right">
@@ -211,12 +218,12 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="availabilityText">
                                 <default-field title="Availability">
-                                    <display/>
+                                    <display style="${runsOn.includes('availability') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="performanceText">
                                 <default-field title="Performance">
-                                    <display/>
+                                    <display style="${runsOn.includes('performance') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="qualityText">
@@ -226,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="oeeText">
                                 <default-field title="OEE">
-                                    <display/>
+                                    <display style="${runsOn.includes('oee') ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="notCalculableText">
@@ -281,7 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="hours" align="right">
                                 <default-field title="Hours">
-                                    <display format="#,##0.##"/>
+                                    <display format="#,##0.##" style="${runsOn ? 'm-volatile' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="stopCount" align="right">

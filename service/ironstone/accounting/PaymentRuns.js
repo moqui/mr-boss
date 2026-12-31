@@ -15,7 +15,7 @@ function runs(parameters) {
     if (!readsRuns(scope)) appAccess.denied("PERMISSION_DENIED: Payables or payment read authority is required")
     const organizationPartyId = policy.organization(parameters).organizationPartyId
     const query = () => {
-        let found = policy.find("mantle.account.payment.PaymentRun", {organizationPartyId})
+        let found = policy.lib.checkedFind("mantle.account.payment.PaymentRun", {organizationPartyId})
         if (parameters.statusId) found = found.condition("statusId", parameters.statusId)
         return found
     }

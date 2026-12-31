@@ -179,7 +179,11 @@ feature("a payment posted twice at the same moment is made once, and both are to
                     return ec.transaction.runRequireNew(60, "Error in a race", () => {
                         ec.entity.find("mantle.order.OrderHeader").condition({orderId}).forUpdate(true).one()
                         ec.entity.runSqlStatement("transactional", "SELECT pg_advisory_xact_lock(20712, 1)", 1)
-                        until(() => count("pg_stat_activity", "wait_event_type = 'Lock' AND datname = current_database()") >= 2)
+                        // (within a transaction the database answers pg_stat_activity as it was first asked, until that is cleared)
+                        until(() => {
+                            ec.entity.runSqlStatement("transactional", "SELECT pg_stat_clear_snapshot()", 1)
+                            return count("pg_stat_activity", "wait_event_type = 'Lock' AND datname = current_database()") >= 2
+                        })
                         return null
                     })
                 until(() => count("pg_locks", mark) > 0)

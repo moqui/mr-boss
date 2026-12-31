@@ -152,7 +152,7 @@ function findSuppliers(p) {
                 .map(row => row.partyId)
         )
     const query = () => {
-        let built = purchasing.supplierFind(userScope)
+        let built = purchasing.supplierFind(userScope, lib.checkedFind)
         for (const condition of conditions) built = built.condition(condition)
         return built.selectField("partyId").selectField("pseudoId").selectField("ownerPartyId").distinct(true)
     }

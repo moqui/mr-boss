@@ -8,7 +8,7 @@
     <div data-app-groups>
     <#list shown as group>
     <div data-app-group<#if group.tiles> data-app-group-tiles</#if>>
-        <h4>${ec.l10n.localize(group.title)}</h4>
+        <#if group.title><h4>${ec.l10n.localize(group.title)}</h4><#else><h4 aria-hidden="true">&nbsp;</h4></#if>
         <#if group.tiles><div data-app-tiles><#else><ul></#if>
         <#list group.items as item>
         <#if group.tiles><a href="${item.url}" data-app-tile><#else><li><a href="${item.url}"></#if><#if item.iconClass><i class="${item.iconClass}"></i><#else><span class="material-symbols-outlined">${(item.iconName || 'sym_o_apps').replace(/^sym_o_/, '')}</span></#if><span>${item.label.replace(suite.titlePrefix, '')}</span></a><#if !group.tiles></li></#if>

@@ -11,7 +11,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
 const revisions = () => ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseRevisions.js")
 const policy = () => ec.resource.script("component://mr-mantle/service/mantle/order/PurchasePolicy.js")
-const {find, one, rows, denied, ms} = lib
+const {checkedFind, find, one, rows, denied, ms} = lib
 
 const ORDER = "mantle.order.OrderHeader",
     PART = "mantle.order.OrderPart",
@@ -240,7 +240,7 @@ function findAcknowledgements(p) {
         buyers = [String(p.organizationPartyId)]
     }
     const internal = rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
-    let query = find("mantle.order.OrderHeaderAndPart")
+    let query = checkedFind("mantle.order.OrderHeaderAndPart")
         .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("vendorPartyId", "not-in", internal)
         .condition("statusId", "in", sentStatuses)

@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess" out-map="access"
                     in-map="{organizationPartyId:organizationPartyId}"/>
             <set field="canReconcile" from="access.canReconcile"/>
-            <entity-find entity-name="mantle.account.method.BankMatchRule" list="ruleList" disable-authz="true" limit="500">
+            <entity-find entity-name="mantle.account.method.BankMatchRule" list="ruleList" limit="500">
                 <econdition field-name="organizationPartyId"/>
                 <date-filter ignore="includeEnded"/>
                 <order-by field-name="sequenceNum,bankMatchRuleId"/>

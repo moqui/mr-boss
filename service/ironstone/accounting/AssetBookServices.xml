@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="fixedTypes" from="['AstTpFixed', ...lib.policy.rows('moqui.basic.Enumeration',
                     {parentEnumId: 'AstTpFixed'}).map((row) =&gt; row.enumId)]"/>
             <set field="currency" from="lib.policy.preference(scope.organizationPartyId).baseCurrencyUomId"/>
-            <entity-find-count entity-name="mantle.product.asset.Asset" count-field="recordsCount" disable-authz="true">
+            <entity-find-count entity-name="mantle.product.asset.Asset" count-field="recordsCount">
                 <econdition field-name="ownerPartyId" from="scope.organizationPartyId"/>
                 <econdition field-name="assetTypeEnumId" operator="in" from="assetTypeEnumId ? [assetTypeEnumId] : fixedTypes"/>
                 <econdition field-name="classEnumId" ignore-if-empty="true"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordsPageIndex" from="Math.min(recordsPageMaxIndex, Math.max(0, pageIndex))"/>
             <set field="recordsPageRangeLow" from="recordsCount ? recordsPageIndex * recordsPageSize + 1 : 0"/>
             <set field="recordsPageRangeHigh" from="Math.min(recordsCount, (recordsPageIndex + 1) * recordsPageSize)"/>
-            <entity-find entity-name="mantle.product.asset.Asset" list="assetList" disable-authz="true"
+            <entity-find entity-name="mantle.product.asset.Asset" list="assetList"
                     offset="recordsPageIndex * recordsPageSize" limit="recordsPageSize">
                 <econdition field-name="ownerPartyId" from="scope.organizationPartyId"/>
                 <econdition field-name="assetTypeEnumId" operator="in" from="assetTypeEnumId ? [assetTypeEnumId] : fixedTypes"/>
