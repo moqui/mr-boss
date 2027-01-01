@@ -12,6 +12,9 @@
 // demo/71AccountingSetup.xml).
 const policy = ec.resource.script("component://mr-mantle/service/mantle/ledger/AccountingPolicy.js")
 const organizationPartyId = "BOSS_ACCT_ORG"
+// Today in the organization's zone, the day its fiscal periods are made for: in the zone of the user loading the demo it can
+// be the day before, which on the last evening of a year has no period.
+const today = () => policy.todayOf(organizationPartyId)
 
 function createOnce(entity, key, values) {
     const fields = Object.assign({}, key, values)
@@ -43,7 +46,7 @@ function documents(currency) {
         statusId: "InvoiceInProcess",
         currencyUomId: currency,
         invoiceDate: ec.user.nowTimestamp,
-        accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+        accountingDate: today()
     }
     createOnce(
         "mantle.account.invoice.Invoice",
@@ -216,7 +219,7 @@ function finalizedReceivable(currency) {
             fromPartyId: organizationPartyId,
             toPartyId: "ORG_ACME",
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             description: "Customer services invoice",
             draftedByUserId: ec.user.userId
@@ -291,7 +294,7 @@ function storeReceivable(currency) {
             fromPartyId: organizationPartyId,
             toPartyId: "ORG_ACME",
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             productStoreId,
             description: "Store customer services",
@@ -335,9 +338,7 @@ function approvedWork() {
     const timesheetId = "BOSS_ACCT_TIMESHEET"
     // yesterday's hour of work, in the current month: on a month's first day yesterday is in the demo's "Last month"
     // (BOSS_ACCT_CLOSE_PERIOD, periodClose()), whose project cost run the period close screens show with no results
-    const monthStart = Number(
-        ec.l10n.parseTimestamp(ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM") + "-01 00:00:00", "yyyy-MM-dd HH:mm:ss")
-    )
+    const monthStart = Number(policy.lib.dayStartOf(today().slice(0, 8) + "01", organizationPartyId))
     const fromDate = Math.max(Number(ec.user.nowTimestamp) - 86400000, monthStart)
     const thruDate = fromDate + 3600000
     createOnce(
@@ -394,7 +395,7 @@ function settlementDocuments(currency) {
     createOnce("mantle.party.Party", {partyId}, {partyTypeEnumId: "PtyOrganization"})
     createOnce("mantle.party.Organization", {partyId}, {organizationName: "Settlement customer"})
     createOnce("mantle.party.PartyRole", {partyId, roleTypeId: "Customer"}, {})
-    const day = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+    const day = today()
     const at = ec.user.nowTimestamp
     const sourceAccount = policy.call("mantle.ledger.InvoiceAutoPostServices.get#InvoiceItemGlAccount", {
         organizationPartyId,
@@ -490,7 +491,7 @@ function paymentDocuments(currency) {
         methodId = "BOSS_ACCT_PAY_CASH",
         bankMethodId = "BOSS_ACCT_PAY_BANK",
         native = "mantle.account.PaymentServices.",
-        day = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+        day = today(),
         at = ec.user.nowTimestamp
     createOnce("mantle.party.Party", {partyId}, {partyTypeEnumId: "PtyOrganization"})
     createOnce("mantle.party.Organization", {partyId}, {organizationName: "Payment customer"})
@@ -779,7 +780,7 @@ function gatewayDraft(parameters) {
         partyId = "BOSS_ACCT_PAY_CUSTOMER",
         orgMethodId = "BOSS_ACCT_GW_BANK",
         customerMethodId = "BOSS_ACCT_GW_CUSTOMER_BANK",
-        day = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+        day = today(),
         at = ec.user.nowTimestamp
     if (
         !["DRAFT", "AUTHORIZED", "PARTIAL", "PENDING", "UNCERTAIN", "RECOVER"].some(
@@ -866,7 +867,7 @@ function supplierBill(currency, invoiceId, referenceNumber, amount) {
             fromPartyId: supplierPartyId,
             toPartyId: organizationPartyId,
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             referenceNumber,
             description: "Supplies " + referenceNumber,
@@ -1090,7 +1091,7 @@ function rateProvider() {
 function periodClose(currency) {
     if (policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId}))
         storeSwitches(organizationPartyId, {projectCostPostingEnabled: "Y"}, "Accounting demo: project cost posting")
-    const [year, month] = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd").split("-").map(Number)
+    const [year, month] = today().split("-").map(Number)
     const day = date =>
         [date.getUTCFullYear(), String(date.getUTCMonth() + 1).padStart(2, "0"), String(date.getUTCDate()).padStart(2, "0")].join(
             "-"
@@ -1203,7 +1204,7 @@ function fixedAssets() {
                 values
             )
         )
-    const firstOfMonth = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd").slice(0, 8) + "01"
+    const firstOfMonth = today().slice(0, 8) + "01"
     policy.call(books + "capitalize#Asset", {
         assetId: "BOSS_ACCT_FA_FORKLIFT",
         classEnumId: "AsClsForklift",
@@ -1282,7 +1283,7 @@ function taxDocuments(currency) {
             fromPartyId: organizationPartyId,
             toPartyId: customerPartyId,
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             description: "Taxed equipment sale",
             draftedByUserId: ec.user.userId
@@ -1432,7 +1433,7 @@ function matching(currency) {
                 fromPartyId: supplierPartyId,
                 toPartyId: organizationPartyId,
                 invoiceDate: ec.user.nowTimestamp,
-                accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+                accountingDate: today(),
                 currencyUomId: currency,
                 referenceNumber,
                 description: "Supplies " + referenceNumber,
@@ -1487,7 +1488,7 @@ function valuation(currency) {
             fromPartyId: carrierPartyId,
             toPartyId: organizationPartyId,
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             referenceNumber: "FRT-2001",
             description: "Freight in on supplies",
@@ -1916,7 +1917,7 @@ function paymentRuns(currency) {
         })
     // a proposed run paying SUPP-1006 only: the other due bills are left out of it, free for the walks' runs
     if (!policy.rows("mantle.account.payment.PaymentRun", {organizationPartyId, description: demoRunDescription}).length) {
-        const payDate = policy.todayOf(organizationPartyId)
+        const payDate = today()
         const run = policy.call("mantle.account.PaymentRunServices.create#Run", {
             organizationPartyId,
             paymentMethodId: "BOSS_ACCT_RUN_BANK",
@@ -2076,7 +2077,7 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
             fromPartyId: organizationPartyId,
             toPartyId: customerPartyId,
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             description,
             draftedByUserId: ec.user.userId
@@ -2103,7 +2104,7 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
     })
     // due the days given before the organization's today, by its calendar (Aging counts from the start of its day), whatever the
     // zone the demo is loaded in: a due day in the loader's zone was a day off in the organization's evening (Big-Reviews1 1.12)
-    const [year, month, date] = policy.todayOf(organizationPartyId).split("-").map(Number)
+    const [year, month, date] = today().split("-").map(Number)
     const dueAt = new Date(Date.UTC(year, month - 1, date) - daysOverdue * 86400000)
     const dueDay = [
         dueAt.getUTCFullYear(),
@@ -2203,7 +2204,7 @@ function collections(currency) {
             fromPartyId: organizationPartyId,
             toPartyId: "ORG_ACME",
             invoiceDate: ec.user.nowTimestamp,
-            accountingDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            accountingDate: today(),
             currencyUomId: currency,
             description: "Office sublease (template)",
             draftedByUserId: ec.user.userId
@@ -2225,7 +2226,7 @@ function collections(currency) {
             description: "Office sublease",
             intervalUomId: "TF_mon",
             intervalQuantity: 1,
-            startDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+            startDate: today()
         })
         // in this transaction: generate#Invoices makes the period in a transaction of its own, which would not see the schedule
         policy.call("mantle.account.RecurringInvoiceServices.generate#Occurrence", {
@@ -2287,7 +2288,7 @@ function loadPortal() {
 function setupDemo() {
     const org = "BOSS_ACCT_NEWCO"
     if (policy.one("mantle.ledger.config.AccountingSetupRun", {organizationPartyId: org})) return
-    const day = offset => ec.l10n.format(new Date(Number(ec.user.nowTimestamp) + offset * 86400000), "yyyy-MM-dd")
+    const day = offset => policy.lib.addDays(policy.todayOf(org), offset)
     // each in its own transaction: an open item locks the organization the run's save locked
     policy.probe("mantle.ledger.SetupServices.store#SetupRun", {
         organizationPartyId: org,
