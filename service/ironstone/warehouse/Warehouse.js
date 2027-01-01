@@ -526,6 +526,13 @@ const searchFinds = {
     inspection: ["mantle.product.quality.QualityInspection", "qualityInspectionId", ["facilityId"], ["qualityInspectionId"]]
 }
 const searchKinds = {shipmentParty: "shipment", lotNumber: "lot"}
+// For who is held to no organization a find is past the filters, and a household's records would fill its limit before recordOf
+// leaves them out: a place, and what names its owner, by that, and the others by the place they are at.
+const searchOwned = ["facility", "asset", "lot"]
+function inBusinesses(kind, query) {
+    if (searchOwned.includes(kind)) query = households.ofBusinesses(query, "ownerPartyId")
+    return kind !== "facility" && searchFinds[kind][2].includes("facilityId") ? households.inBusinessPlaces(query) : query
+}
 function searchFind(kind, text, ids) {
     const [entity, idField, facilityFields, textFields] = searchFinds[kind]
     const factory = ec.entity.conditionFactory
@@ -535,8 +542,10 @@ function searchFind(kind, text, ids) {
         .selectField(idField)
         .distinct(true)
         .orderBy(idField)
-    if (ids) query = query.condition(anyOf(facilityFields.map(field => factory.makeCondition(field, "in", ids))))
-    return query
+    // a picklist is one purpose of work: tasks and chores are none
+    if (kind === "load") query = query.condition("purposeEnumId", "WepShipmentShip")
+    if (!ids) return inBusinesses(kind, query)
+    return query.condition(anyOf(facilityFields.map(field => factory.makeCondition(field, "in", ids))))
 }
 
 function search(p) {

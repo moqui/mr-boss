@@ -58,6 +58,25 @@ spec({
                 })
                 make("mantle.product.asset.Container", {containerId: key, description: word + " " + name, facilityId: key})
             }
+            // eight of the household's that a search by 9911 finds before the business's
+            const [BOX, ASSET] = ["mantle.product.asset.Container", "mantle.product.asset.Asset"]
+            const equipment = {assetTypeEnumId: "AstTpEquipment", statusId: "AstInUse"}
+            for (let i = 1; i <= 8; i++) {
+                const at = {facilityId: id("R_HOME"), serialNumber: "9911" + i}
+                make(BOX, {containerId: id("A" + i), ...at})
+                make(ASSET, {assetId: id("A" + i), assetName: "Thing", ownerPartyId: HOME, ...equipment, ...at})
+                // one that is at no place
+                make(ASSET, {
+                    assetId: id("N" + i),
+                    assetName: "Thing",
+                    ownerPartyId: HOME,
+                    ...equipment,
+                    serialNumber: "9911N" + i
+                })
+            }
+            const at = {facilityId: id("R_BUS"), serialNumber: "99110"}
+            make(BOX, {containerId: id("TOTE"), ...at})
+            make(ASSET, {assetId: id("TOOL"), assetName: "Tool", ownerPartyId: BUSINESS, ...equipment, ...at})
         })
     },
     cleanup() {
@@ -80,5 +99,19 @@ feature("an administrator held to no organization has a business's place and box
         wrong === ""
         !byId[0].includes("HOME")
         byId[1] === "BUS,BUS,BUS"
+    }
+})
+
+feature("a search by a number has a business's tote and tool, however many of a household's have it too", {
+    when() {
+        const search = app => {
+            const found = call("ironstone." + app + ".AccessServices.search#Records", {text: "9911", limit: 5})
+            return Array.from(Object.values(found).find(Array.isArray) || [], row => row.url.replace(/^.*=/, ""))
+        }
+        return as("john.doe", undefined, () => ({warehouse: search("warehouse"), manufacturing: search("manufacturing")}))
+    },
+    then({warehouse, manufacturing}) {
+        warehouse.sort() == [id("TOOL"), id("TOTE")]
+        manufacturing == [id("TOOL")]
     }
 })
