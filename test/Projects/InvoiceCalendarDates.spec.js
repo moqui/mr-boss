@@ -99,3 +99,18 @@ feature("project invoice detail and list use their canonical book day and single
         results.every(row => row.row && row.row.dateText === "2026-11-09" && row.row.dueText === "2026-12-09")
     }
 })
+
+feature("a project invoice's date is the day chosen in the organization, wherever the user saves it from", {
+    when() {
+        const saved = []
+        for (const zone of ["Asia/Tokyo", "America/Chicago"]) {
+            ec.user.setTimeZone(zone)
+            call("ironstone.projects.BillingServices.update#InvoiceHeader", {invoiceId: made.id, invoiceDate: "2026-11-10"})
+            saved.push(call("ironstone.projects.BillingServices.get#InvoiceDetail", {invoiceId: made.id}).detail.invoiceDateValue)
+        }
+        return {saved: saved.join()}
+    },
+    then({saved}) {
+        saved === "2026-11-10,2026-11-10"
+    }
+})

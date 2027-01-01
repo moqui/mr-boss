@@ -129,7 +129,7 @@ function exceptions(parameters) {
             holdComment: row.holdComment,
             placedByName: users[row.placedByUserId] || row.placedByUserId,
             placedDateText: policy.dateText(row.placedDate),
-            reviewDateText: policy.dateText(row.reviewDate),
+            reviewDateText: row.reviewDate ? policy.bookDay(null, row.reviewDate, row.organizationPartyId) : "",
             releaseRequested: !!row.releaseRequestedDate,
             releaseRequestText: row.releaseRequestedDate
                 ? "Asked by " + (users[row.releaseRequestedByUserId] || row.releaseRequestedByUserId)

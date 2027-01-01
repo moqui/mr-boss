@@ -712,9 +712,9 @@ along with this software (see the LICENSE.md file). If not, see
                 lastUpdatedStamp:access.invoice.lastUpdatedStamp, settlementTermId:settlementTermId || null,
                 referenceNumber:referenceNumber || null, description:description || null, invoiceMessage:invoiceMessage || null}"/>
             <if condition="invoiceDate">
-                <set field="header.invoiceDate" from="ec.l10n.parseTimestamp(String(invoiceDate).substring(0, 10) + ' 00:00:00.000',
-                    'yyyy-MM-dd HH:mm:ss.SSS')"/>
-                <if condition="header.invoiceDate == null"><return error="true" message="The invoice date is yyyy-MM-dd"/></if>
+                <!-- the day alone: store#InvoiceDraft reads it in the organization's zone -->
+                <set field="header.invoiceDate" from="String(invoiceDate).substring(0, 10)"/>
+                <if condition="!/^\d{4}-\d{2}-\d{2}$/.test(header.invoiceDate)"><return error="true" message="The invoice date is yyyy-MM-dd"/></if>
             </if>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraft" in-map="header"/>
             <set field="message" from="ec.l10n.localize('Invoice saved')"/>

@@ -144,6 +144,7 @@ function scope(parameters, edit = false) {
                 name: ec.l10n.localize(side.name)
             })
         )
+    const today = policy.todayOf(access.organizationPartyId)
     return {
         organizationPartyId: access.organizationPartyId,
         partyId: parameters.partyId || null,
@@ -151,8 +152,8 @@ function scope(parameters, edit = false) {
         currencyUomId:
             parameters.currencyUomId ||
             (access.organizationPartyId ? policy.preference(access.organizationPartyId).baseCurrencyUomId : null),
-        asOfDate: day(parameters.asOfDate),
-        effectiveDate: day(parameters.effectiveDate),
+        asOfDate: day(parameters.asOfDate || today),
+        effectiveDate: day(parameters.effectiveDate || today),
         capabilities: cap
     }
 }

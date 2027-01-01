@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="direction" type="String"/>
             <parameter name="workEffortId" type="String"/>
             <parameter name="customerPartyId" type="String"/>
-            <parameter name="throughDate" type="Timestamp"/>
+            <parameter name="throughDate" type="Object"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
             <parameter name="operationKey" type="String"/>
