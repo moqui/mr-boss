@@ -135,7 +135,8 @@ feature("an account's Back to report keeps the report's own account filter, not 
 // ACC-UI-030: with a comparison, the export is one list under one header, each row naming its period
 feature("the general ledger's export with a comparison is one list with one header, each row naming its period", {
     when() {
-        const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+        // the day of the organization, whose demo postings are in its month
+        const today = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").todayOf(org)
         const monthStart = today.slice(0, 8) + "01"
         // the date-period fields' days, thru inclusive: each period's text names its first and last day
         const options = {
