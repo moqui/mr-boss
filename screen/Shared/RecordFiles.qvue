@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="row q-gutter-xs q-mt-xs">
                         <m-drop-down v-if="typeOptions.length" v-model="formProps.fields.contentTypeEnumId" name="contentTypeEnumId" :options="typeOptions"
                                 allow-empty :label="t('Type')"></m-drop-down>
-                        <m-text-line v-model="formProps.fields.description" name="description" :label="t('Description')" class="col"></m-text-line>
+                        <m-text-line v-model="formProps.fields.description" name="description" :label="t('Description')" class="col" style="min-width:12em"></m-text-line>
                     </div>
                     <div class="row q-gutter-sm q-mt-xs">
                         <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_upload" :label="t('Upload')"></q-btn>
