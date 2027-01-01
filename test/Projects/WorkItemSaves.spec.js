@@ -2,7 +2,7 @@
 // design-projects.md §5): the Edit form's save with its time and note, its conflicts and what the history and the notices show
 // of it, a save that hands the item on, private notes, and the sprints of the list. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemSaves
-const {render, post, sys, as, one, all, current, rows, idsOf, keep, itemOfNobody} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {render, post, sys, as, one, all, current, rows, idsOf, keep, in2026, itemOfNobody} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 
 spec({
@@ -103,14 +103,14 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         dropped[3].includes("Title is required")
         dropped[3].includes("Type is required")
         dropped[4].includes("__proto__, toString is not a field of a work item")
-        dropped[5].includes("It would be due Aug 3, before it starts Aug 10")
+        dropped[5].includes(`It would be due ${in2026("Aug 3")}, before it starts ${in2026("Aug 10")}`)
         dropped[6].includes("Not a date: nonsense")
         dropped[7].includes("Not a date: 2026-02-31")
         garbled[0].includes("constructor is not a field of a work item") && garbled[1].includes("constructor is not a field of a work item")
         garbled[2].includes("readValues is not a map of the fields of a work item")
         commons.dropped.includes("Points is not changed in this app")
         commons.saved.changedFields == ["due"]
-        commons.saved.valueTexts.due == "Aug 3"
+        commons.saved.valueTexts.due == in2026("Aug 3")
         afterCommons.item.priority == 3
         afterCommons.item.estimatedPoints == null
         [commons.rules.points.shown, commons.rules.due.shown, commons.rules.title.required, commons.rules.due.required] == [false, true, true, false]
