@@ -421,6 +421,10 @@ function choices(p) {
         // the facilities of the user's organizations: a template's applicability
         facilities: () => {
             let query = inOrgs(find("mantle.facility.Facility")).orderBy("facilityName").limit(choiceLimit)
+            if (!userScope.ownerIds)
+                query = ec.resource
+                    .script("component://mr-mantle/service/mantle/party/Households.js")
+                    .ofBusinesses(query, "ownerPartyId")
             if (term) query = query.condition(anyOf(["facilityId", "facilityName"].map(field => contains(field, term))))
             return Array.from(query.list()).map(row => ({value: row.facilityId, label: row.facilityName || row.facilityId}))
         },

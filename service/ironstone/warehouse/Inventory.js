@@ -543,6 +543,9 @@ function createLot(p) {
 // ===== containers =====
 function containerQuery(facilityIds, p) {
     let query = scoped(find("mantle.product.asset.Container"), facilityIds)
+    // every facility is every business's, and none of a household's
+    if (facilityIds == null)
+        query = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").inBusinessPlaces(query)
     if (p.containerTypeEnumId) query = query.condition("containerTypeEnumId", p.containerTypeEnumId)
     if (p.locationSeqId) query = query.condition("locationSeqId", p.locationSeqId)
     if (p.text)

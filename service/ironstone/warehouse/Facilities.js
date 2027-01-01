@@ -93,7 +93,7 @@ function facilities(p) {
     // a find is used once: one for the count and one for the page
     const build = () => {
         let query = find("mantle.facility.Facility").orderBy("facilityName").orderBy("facilityId")
-        if (userScope.facilityOwnerIds) query = query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
+        query = warehouse.ofOwners(userScope, query)
         if (!blank(p.text)) query = query.condition(anyOf([contains("facilityId", p.text), contains("facilityName", p.text)]))
         if (!blank(p.facilityTypeEnumId)) query = query.condition("facilityTypeEnumId", p.facilityTypeEnumId)
         if (!blank(p.parentFacilityId)) query = query.condition("parentFacilityId", p.parentFacilityId)
@@ -776,7 +776,7 @@ function choices(p) {
         },
         parents: () => {
             let query = find("mantle.facility.Facility").orderBy("facilityName").limit(choiceLimit)
-            if (userScope.facilityOwnerIds) query = query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
+            query = warehouse.ofOwners(userScope, query)
             if (!blank(p.facilityId)) query = query.condition("facilityId", "not-equals", p.facilityId)
             if (term) query = query.condition(anyOf([contains("facilityId", term), contains("facilityName", term)]))
             return withSelected(

@@ -8,6 +8,7 @@ const {find, one, rows, denied, call} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
 
 const rootLocation = "component://mr-boss/screen/Warehouse.xml"
 // the user preference of the selected facility, the one Mantle's get#ScannedIdGeneral reads
@@ -135,7 +136,16 @@ function facilityFind(userScope) {
     return ids ? query.condition("facilityId", "in", ids) : query
 }
 function inScope(userScope, facility) {
-    return !!facility && (!userScope.facilityOwnerIds || userScope.facilityOwnerIds.includes(facilityRules.facilityOrganization(facility)))
+    if (!facility) return false
+    const organizationPartyId = facilityRules.facilityOrganization(facility)
+    // every facility is every business's, and none of a household's
+    return userScope.facilityOwnerIds ? userScope.facilityOwnerIds.includes(organizationPartyId) : !households.foreign(organizationPartyId)
+}
+// A find of facilities, past the filters, by their own owner: the owners of the scope, or every business
+function ofOwners(userScope, query) {
+    return userScope.facilityOwnerIds
+        ? query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
+        : households.ofBusinesses(query, "ownerPartyId")
 }
 // The ids of the user's facilities, for the conditions of stock row finds; null for every facility.
 function facilityIds(userScope) {
@@ -693,6 +703,7 @@ const operations = {sharedContext, selectFacility, checkRecord, search, choices,
     required,
     inScope,
     facilityIds,
+    ofOwners,
     recordOf,
     recordUrl,
     countAreaOpen,

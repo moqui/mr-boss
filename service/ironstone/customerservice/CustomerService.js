@@ -155,7 +155,11 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("CUSTOMER_SERVICE_UNAVAILABLE", "Customer Service is not available")
     return userScope
 }
-const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
+// every organization is every business: a household is none of them
+const owns = (userScope, partyId) =>
+    userScope.ownerIds
+        ? !!partyId && userScope.ownerIds.includes(partyId)
+        : !ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").foreign(partyId)
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const {enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")

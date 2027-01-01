@@ -532,7 +532,7 @@ const choiceFinds = {
     facilities(userScope, p) {
         const custody = custodians()
         let query = find("mantle.facility.Facility").orderBy("facilityName").limit(choiceLimit)
-        if (userScope.facilityOwnerIds) query = query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
+        query = warehouse.ofOwners(userScope, query)
         if (p.term)
             query = query.condition(
                 cf().makeCondition(
