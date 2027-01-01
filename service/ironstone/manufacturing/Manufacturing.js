@@ -81,7 +81,11 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("MANUFACTURING_UNAVAILABLE", "Manufacturing is not available")
     return userScope
 }
-const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
+// every organization is every business: a household is none of them
+const owns = (userScope, partyId) =>
+    userScope.ownerIds
+        ? !!partyId && userScope.ownerIds.includes(partyId)
+        : !ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").foreign(partyId)
 const inScope = (userScope, facility) => !!facility && owns(userScope, facilityRules.facilityOrganization(facility))
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 // a work order's and an operation's status in Manufacturing's words (mr-mantle StatusLabels.js)

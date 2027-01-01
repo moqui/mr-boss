@@ -29,7 +29,11 @@ function run(op, parameters) {
     function options() {
         const a = access()
         if (!a.canPriceRead && !a.canSupplierRead && !a.canSettings) throw new Error(ec.l10n.localize("Price authority is required"))
+        const isBusinessParty = ec.resource
+            .script("component://mr-mantle/service/mantle/party/Households.js")
+            .isBusinessParty()
         const visible = party =>
+            isBusinessParty(party) &&
             (!party.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId) &&
             (a.systemAdmin || a.ownerPartyIds.includes(party.ownerPartyId) || a.organizationPartyIds.includes(party.partyId))
         // the parties in the three roles a list names, read by role and then by ID, with names from one query each

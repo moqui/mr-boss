@@ -272,11 +272,11 @@ function rollupChildren(parameters) {
 function counterparties() {
     // Organizations only, keeping the private-contact rule and the organization filter that disabling authz would otherwise drop:
     // those of the shared directory (no owner or _NA_) and of the user's organizations. The companies of the instance are all
-    // offered, since one bills another whoever works for it.
+    // offered, since one bills another whoever works for it; a household is none of them.
     const conditions = ec.entity.conditionFactory
-    const query = ec.entity
-        .find("mantle.party.PartyDetail")
-        .disableAuthz()
+    const query = ec.resource
+        .script("component://mr-mantle/service/mantle/party/Households.js")
+        .ofBusinessParties(ec.entity.find("mantle.party.PartyDetail").disableAuthz())
         .condition("partyTypeEnumId", "PtyOrganization")
         .condition(
             conditions.makeCondition(

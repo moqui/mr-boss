@@ -1253,7 +1253,8 @@ along with this software (see the LICENSE.md file). If not, see
             billingBasis (TimeAndMaterials, FixedPrice, Milestones, NotBilled), invoiceGrouping (PerEntry, PerWorker, OneLine),
             timeDetail (time detail on invoices), shareHours (hours shared with clients), settlementTermId (the payment terms of a new
             invoice) and workerInvoicing (Monthly or ByProject: how contractors bill their time). The organization is the settings one
-            (ironstone.projects.ProjectServices.get#SettingsOrganization) unless organizationPartyId is given.</description>
+            (ironstone.projects.ProjectServices.get#SettingsOrganization) unless organizationPartyId is given; a household has none, and is
+            answered as no organization.</description>
         <in-parameters><parameter name="organizationPartyId"/></in-parameters>
         <out-parameters>
             <parameter name="organizationPartyId"/>
@@ -1266,6 +1267,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const org = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call() || {}
                 organizationPartyId = org.organizationPartyId || null
                 organizationName = org.organizationName || ''
+            } else if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').foreign(organizationPartyId)) {
+                organizationPartyId = null
+                organizationName = ''
             } else organizationName = ec.entity.find('mantle.party.PartyDetail').condition('partyId', organizationPartyId).disableAuthz().one()?.organizationName || organizationPartyId
             const stored = organizationPartyId
                     ? ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjBillingDefaults'}).setting || {} : {}

@@ -583,7 +583,7 @@ function printerIndex(p) {
     const facility = facilityOf(userScope, p.facilityId)
     const ids = facility ? [facility.facilityId] : warehouse.facilityIds(userScope)
     let facilityQuery = find("mantle.facility.Facility").selectField("facilityId,facilityName").orderBy("facilityName").limit(500)
-    if (ids) facilityQuery = facilityQuery.condition("facilityId", "in", ids)
+    facilityQuery = ids ? facilityQuery.condition("facilityId", "in", ids) : warehouse.ofOwners(userScope, facilityQuery)
     const facilities = Array.from(facilityQuery.list())
     const printers = rows(PRINTER, {})
     const printerTexts = new Map(

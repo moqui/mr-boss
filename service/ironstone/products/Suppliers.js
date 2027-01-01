@@ -20,6 +20,7 @@ function run(op, parameters) {
         if (
             !organizationPartyId ||
             !one("mantle.party.PartyRole", {partyId: organizationPartyId, roleTypeId: "OrgInternal"}) ||
+            ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").foreign(organizationPartyId) ||
             (!capabilities.systemAdmin && !context.organizationPartyIds.includes(organizationPartyId))
         )
             throw new Error(ec.l10n.localize("Choose an available internal buying organization"))
