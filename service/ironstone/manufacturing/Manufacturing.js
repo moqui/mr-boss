@@ -464,9 +464,13 @@ function searchFind(definition, userScope, text) {
             scopeField === "facility"
                 ? Array.from(facilityFind(userScope).selectField("facilityId").list()).map(row => row.facilityId)
                 : userScope.ownerIds
-        query = query.condition(field, "in", ids)
+        return query.condition(field, "in", ids)
     }
-    return query
+    // every organization is every business: a household's things would fill the limit before recordOf leaves them out
+    const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+    return definition.kind === "asset"
+        ? households.inBusinessPlaces(households.ofBusinesses(query, "ownerPartyId"))
+        : households.ofBusinesses(query, definition.scopeField)
 }
 function search(p) {
     const userScope = scope()
