@@ -31,6 +31,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Drives.xml#NewDrive"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createDrive:post"/>
         </element>
+        <element id="e9dir" kind="form" label="Add a directory">
+            <interaction>by who administers the server: the full path of a directory on it, whether its files may be
+                changed, members and what they may do, and a limit</interaction>
+            <response>its files are a drive, in place</response>
+            <link type="designs" ref="framework:story/FilesAndPages#aalrb" pin="153d13f6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Drives.xml#NewDirectoryDrive"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createDirectoryDrive:post"/>
+        </element>
         <element id="e4cyl" kind="form" label="Add mirror">
             <interaction>by an administrator: the address of a repository elsewhere, and how often it is
                 fetched</interaction>

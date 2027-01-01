@@ -941,14 +941,17 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The drives screen: every drive the user may open, archived ones too (FileServices.get#UserDrives), with
             the user's level, storage, members, used of quota (includeUsage; FileServices leaves the records drive unsized, a
             walk of every record's files) and the last fetch of a mirror; and whether the user may add a mirror
-            (administrators).</description>
+            (administrators) and a directory of the server (DATABASE_ADMIN).</description>
         <out-parameters>
             <parameter name="driveList" type="List"/>
             <parameter name="isAdmin" type="Boolean"/>
+            <parameter name="mayUseDirectory" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
             // a mirror made and fetched: GIT_REPOSITORY_ADMIN, as fetchMirror and FileServices create#Drive ask it
             isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
+            // as FileServices.create#Drive asks it
+            mayUseDirectory = ec.user.hasPermission('DATABASE_ADMIN')
             driveList = []
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#UserDrives').parameters({includeArchived: true, includeUsage: true}).call()
             if (ec.message.hasError()) return
@@ -979,7 +982,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="SharedDrive">
         <description>A new shared drive of the user (FileServices.create#Drive): storage folder, gitDb or gitLocal, or for an
-            administrator mirror (a read-only drive over remoteUrl); a quota in MB and the most files it may hold; the members
+            administrator mirror (a read-only drive over remoteUrl) or directory (the files of a directory of this server by its
+            full path, in place, for a holder of DATABASE_ADMIN; readOnly: never changed); a quota in MB and the most files it may hold; the members
             (user ids, one list or comma text) with one permission.</description>
         <in-parameters>
             <parameter name="driveName" required="true"/>
@@ -989,6 +993,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="quotaFiles" type="Long"/>
             <parameter name="memberUserIds" type="Object"/>
             <parameter name="memberPermissionEnumId" default-value="RdpEdit"/>
+            <parameter name="directory"/>
+            <parameter name="readOnly" type="Boolean" default="false"/>
             <parameter name="remoteUrl"/>
             <parameter name="branch"/>
             <parameter name="username"/>
@@ -1005,6 +1011,10 @@ along with this software (see the LICENSE.md file). If not, see
                 quotaFiles: Number(quotaFiles) > 0 ? quotaFiles : null}
             if (storage === 'mirror') Object.assign(parameters, {remoteUrl: remoteUrl || null, branch: branch || null, username: username || null,
                 accessToken: accessToken || null, fetchIntervalMinutes: fetchIntervalMinutes ?? null})
+            if (storage === 'directory') {
+                if (!String(directory || '').trim()) { ec.message.addValidationError(null, 'directory', null, ec.l10n.localize('Give the full path of a directory on this server'), null); return }
+                Object.assign(parameters, {storage: 'disk', directory: directory, readOnly: readOnly === true})
+            }
             const out = ec.service.sync().name('org.moqui.resource.FileServices.create#Drive').parameters(parameters).call()
             if (ec.message.hasError()) return
             driveId = out.driveId
@@ -1023,6 +1033,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="memberList" type="List"/>
             <parameter name="isAdmin" type="Boolean"/>
             <parameter name="ownerName"/>
+            <parameter name="directoryPath"><description>Where a drive's directory is on the server, for a holder of DATABASE_ADMIN</description></parameter>
             <parameter name="isOfHousehold" type="Boolean"><description>A household's own drive, whose members are its people</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
@@ -1036,6 +1047,9 @@ along with this software (see the LICENSE.md file). If not, see
             isOwner = access.isOwner
             const owner = drive.ownerUserId ? ec.entity.find('moqui.security.UserAccount').condition('userId', drive.ownerUserId).useCache(true).disableAuthz().one() : null
             ownerName = owner ? (owner.userFullName || owner.username) : null
+            const diskRootName = /^disk:\/\/(dir_[^\/]+)/.exec(String(drive.rootLocation || ''))?.[1]
+            directoryPath = diskRootName && ec.user.hasPermission('DATABASE_ADMIN')
+                ? ec.entity.find('moqui.resource.ResourceDiskRoot').condition('diskRootName', diskRootName).disableAuthz().one()?.path ?? null : null
             if (drive.driveKindEnumId === 'RdkPersonal' || drive.driveKindEnumId === 'RdkRecords') return
             const LEVEL = {RdpView: 'View', RdpEdit: 'Edit', RdpManage: 'Manage'}
             const {groupName} = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdShares.js')

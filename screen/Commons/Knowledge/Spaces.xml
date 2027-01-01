@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Knowledge Spaces (design-drawers-commons.md §10 Spaces; style-guide §3.2 List, §3.11 Dialog): the spaces the user may read
     (ironstone.commons.KnowledgeServices.get#SpaceList over WikiServices.get#WikiViewScope; the notes spaces are in Notes), with New space
     (create#WikiSpace: database files, or a git repository in the database or on disk; a read-only mirror of a git URL for
-    administrators) and Clone (clone#WikiSpace, with or without the history), each opening the new space; a row's settings are
+    administrators; for who has DATABASE_ADMIN the files of a directory of the server, by its full path, for members only unless it
+    is opened) and Clone (clone#WikiSpace, with or without the history), each opening the new space; a row's settings are
     SpaceDetail. -->
 <!-- hemp: mr-boss:outline/KnowledgeSpaces -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -24,7 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
     <transition name="createSpace" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.create#Space" in-map="{wikiSpaceId:wikiSpaceId, description:description, storage:(storage || 'db'),
-                remoteUrl:remoteUrl, restrictView:(restrictView === 'Y' ? 'Y' : 'N'), restrictUpdate:(restrictUpdate === 'Y' ? 'Y' : 'N')}" out-map="createOut"/>
+                remoteUrl:remoteUrl, directory:directory,
+                restrictView:((storage === 'directory' ? directoryView !== 'N' : restrictView === 'Y') ? 'Y' : 'N'),
+                restrictUpdate:((storage === 'directory' ? directoryUpdate !== 'N' : restrictUpdate === 'Y') ? 'Y' : 'N')}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Space ${description} created</message></if></actions>
         <default-response url=".."><parameter name="wikiSpaceId" from="createOut.wikiSpaceId"/></default-response>
         <error-response url="."/>
@@ -45,7 +48,13 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.commons.KnowledgeServices.get#SpaceList" out-map="listOut"/>
         <set field="spaceList" from="listOut.spaceList || []"/>
-        <set field="isAdmin" from="!!listOut.isAdmin"/>
+        <script>
+            storageOptions = [{key: 'db', text: ec.l10n.localize('Database files (the default): each save keeps the version before it as a small difference')},
+                {key: 'gitdb', text: ec.l10n.localize('A git repository in the database: each save is a commit')},
+                {key: 'gitlocal', text: ec.l10n.localize("A git repository on the server's disk")}]
+            if (listOut.isAdmin) storageOptions.push({key: 'mirror', text: ec.l10n.localize('A read-only mirror of a git URL, fetched every hour')})
+            if (listOut.mayUseDirectory) storageOptions.push({key: 'directory', text: ec.l10n.localize('A directory on this server: its files are the pages, read and written in place')})
+        </script>
         <set field="spaceOptions" from="spaceList.map((space) =&gt; ({key: space.wikiSpaceId, text: space.description + ' (' + space.wikiSpaceId + ')'}))"/>
     </actions>
     <widgets>
@@ -74,20 +83,19 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                     <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="wikiSpaceId"><default-field title="Short id" tooltip="3 to 8 letters and digits, starting with a letter: part of each page's address"><text-line size="10" maxlength="8"/></default-field></field>
-                    <field name="storage"><conditional-field condition="isAdmin" title="Keep its pages in"><radio no-current-selected-key="db">
-                            <option key="db" text="Database files (the default): each save keeps the version before it as a small difference"/>
-                            <option key="gitdb" text="A git repository in the database: each save is a commit"/>
-                            <option key="gitlocal" text="A git repository on the server's disk"/>
-                            <option key="mirror" text="A read-only mirror of a git URL, fetched every hour"/></radio></conditional-field>
-                        <default-field title="Keep its pages in"><radio no-current-selected-key="db">
-                            <option key="db" text="Database files (the default): each save keeps the version before it as a small difference"/>
-                            <option key="gitdb" text="A git repository in the database: each save is a commit"/>
-                            <option key="gitlocal" text="A git repository on the server's disk"/></radio></default-field></field>
+                    <field name="storage"><default-field title="Keep its pages in"><radio no-current-selected-key="db">
+                        <list-options list="storageOptions" key="${key}" text="${text}"/></radio></default-field></field>
                     <field name="remoteUrl"><default-field title="Git URL"><text-line size="50"/><visible-when field="storage" value="mirror"/></default-field></field>
+                    <field name="directory"><default-field title="Directory (full path)" tooltip="One that this server reaches. Its Markdown, HTML and text files are pages, a README.md the page of its folder"><text-line size="50"/><visible-when field="storage" value="directory"/></default-field></field>
                     <field name="restrictView"><default-field title="Who may read"><radio no-current-selected-key="N">
-                        <option key="N" text="Everyone"/><option key="Y" text="Only its members"/></radio></default-field></field>
+                        <option key="N" text="Everyone"/><option key="Y" text="Only its members"/></radio><visible-when field="storage" value="db,gitdb,gitlocal,mirror"/></default-field></field>
                     <field name="restrictUpdate"><default-field title="Who may edit"><radio no-current-selected-key="N">
-                        <option key="N" text="Everyone who may read"/><option key="Y" text="Only members who may edit"/></radio></default-field></field>
+                        <option key="N" text="Everyone who may read"/><option key="Y" text="Only members who may edit"/></radio><visible-when field="storage" value="db,gitdb,gitlocal,mirror"/></default-field></field>
+                    <!-- a directory's files are on the disk already, and a save writes there: its members' unless it is opened -->
+                    <field name="directoryView"><default-field title="Who may read"><radio no-current-selected-key="Y">
+                        <option key="Y" text="Only its members"/><option key="N" text="Everyone"/></radio><visible-when field="storage" value="directory"/></default-field></field>
+                    <field name="directoryUpdate"><default-field title="Who may edit"><radio no-current-selected-key="Y">
+                        <option key="Y" text="Only members who may edit"/><option key="N" text="Everyone who may read"/></radio><visible-when field="storage" value="directory"/></default-field></field>
                     <field name="submitButton"><default-field title="Create"><submit/></default-field></field>
                 </form-single>
             </container-dialog>

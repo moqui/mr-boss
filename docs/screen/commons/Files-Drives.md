@@ -98,13 +98,32 @@ version-controlled drive, git), export it, and **Archive** it: it becomes read o
 back**. The owner and managers change a drive; system administrators also add a read-only mirror of a git repository
 with **Add mirror**.
 
+**Add a directory** makes a drive of a directory that is on the server already, for an administrator who may manage its
+database (`DATABASE_ADMIN`). Give its full path. The files stay where they are: a change in the drive is a change there, and
+other programs' changes show in the drive. They keep no earlier versions, and hidden files and links are not shown. Choose
+whether the files **can be changed** or are **read only for everyone**, and the members, who may only view unless you choose
+more. In HOME only such an administrator sees the button. A path that the server cannot reach is refused with the system's reason. The drive's Settings show the path to such
+an administrator only.
+
+### Import a folder tree
+
+**New** > **Import a zip file** unpacks a zip (or a tar, also gzipped) into the folder you are in, with the folders in it. The
+zip itself is not kept. **New** > **Import a directory of the server** copies a directory that is on the server, by its full
+path, for an administrator who may manage its database (`DATABASE_ADMIN`); the directory stays as it is, and later changes
+there do not follow. For a folder on your own device use **Upload a folder**.
+
+Both go into a folder of their own name unless you clear that, and a file that is there already is left as it is unless you
+choose **Replace it** or **Keep both**. A message counts what was added, replaced, skipped and left out. Links are left
+out, and so are the hidden files of a directory. One import takes at most 100,000 files and folders, 32 folders deep and 4 GB, and what
+the drive's limits allow; past that nothing is imported.
+
 ### Versions
 
 Each save of a file is a version, with an optional note of what changed. Versions lists them; **Compare with the one
 before** or **with the current one** shows the lines that changed in a text file, **Download this version** gets it,
 and **Restore this version** makes it the newest version; the others stay.
 
-A drive that is a folder of the server's disk, which only an administrator sets up, keeps no versions: there **Replace**
+A drive that is a directory of the server keeps no versions: there **Replace**
 and **Save anyway** write over the file that is there for good.
 
 ### Trash

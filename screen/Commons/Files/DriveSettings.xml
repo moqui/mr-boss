@@ -144,6 +144,8 @@ along with this software (see the LICENSE.md file). If not, see
             const fmt = (millis) => millis ? ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd HH:mm') : ''
             facts = [{label: L('Storage'), value: fileStorages ? '' : storageText}, {label: L('Owner'), value: settings.ownerName || ''},
                 {label: L('Created'), value: fmt(drive.createdDate)}]
+            if (settings.directoryPath) facts.push({label: L('Directory'), value: settings.directoryPath})
+            if (drive.storage === 'disk' && drive.readOnly && !drive.archivedDate) facts.push({label: L('Files'), value: L('Read only')})
             if (drive.repositoryId) facts.push({label: L('Repository'), value: drive.repositoryId + (drive.branch ? ' · ' + drive.branch : '')})
             if (drive.headCommitId) facts.push({label: L('Head commit'), value: String(drive.headCommitId).slice(0, 10)})
             if (drive.storage === 'git-local') facts.push({label: L('Clone from'), value: 'runtime/git/' + drive.repositoryId})
