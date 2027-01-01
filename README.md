@@ -1,18 +1,18 @@
 # IronStone BOSS - Business OS Suite
 
-> **Not ready for production (before 0.1.0).** Like [MR Moqui](https://github.com/moqui/mr-moqui#readme), which it
-> runs on, BOSS is in early development. Its data model and stored data change without migrations, and a security
-> review is under way with its findings recorded openly in the mr-moqui repository. Run it only on development
-> machines, with no real business data or credentials, and not exposed to the internet. The full notice is at the top
-> of the [mr-moqui README](https://github.com/moqui/mr-moqui#readme).
+> **Read this first.** BOSS is a set of applications for you to customize, not a finished product. There is no company
+> behind it, and no assurance that it is fit or safe for your use: whether to run it is your decision and your
+> responsibility. More on that, and on security, is in [MR Moqui's
+> README](https://github.com/moqui/mr-moqui#read-this-first). Until 0.1.0 the data model and stored data change
+> without migrations: use development machines and demo data only, off the public internet.
 
 IronStone BOSS is a business application suite for [MR Moqui](https://github.com/moqui/mr-moqui), the Moqui
-framework in Rust: a business-in-a-box. It has sixteen apps, each for a role or a department, in one shell, on one
+framework in Rust: sixteen working apps to start from and change, each for a role or a department, in one shell, on one
 data model ([Mantle](https://github.com/moqui/mr-mantle)) and one database. Beside the ERP ground Moqui has always
 covered (orders, inventory, manufacturing, accounting), it has a full groupware and communication suite, Commons and
 Comms, and explicit CRM.
 
-It is meant for a large organization, where every employee has Commons and Comms beside the apps of their role, and
+It is designed for a large organization, where every employee has Commons and Comms beside the apps of their role, and
 for a small business, where one person may hold many apps and each app's home has to stand on its own. In a small
 business or a home, Commons and Comms may be the whole system. Running mail, files, calendar, chat and calls on your
 own hardware is a first purpose, not an extra: everything, files included, is in Postgres under one backup by default.
@@ -107,6 +107,18 @@ the commerce forum can read its site. Use `./moq load seed seed-initial install`
   PASS runs without BOSS.
 - **[mr-l10n](https://github.com/moqui/mr-l10n)** has Spanish and Simplified Chinese for the apps.
 - **[mr-home](https://github.com/moqui/mr-home)**, IronStone HOME, is a household suite planned on BOSS.
+
+## Moq it
+
+To *moq* is to make by customizing or extending, and BOSS is made for it. Your changes go in a component of your own
+beside this one, so this one stays as it came and an upgrade is a pull. [Moq your apps](https://github.com/moqui/mr-moqui/blob/master/docs/dev/Customizing.md) goes from a setting to an
+app of your own, and its example adds a column to the Accounts list of Sales.
+
+- **Without code.** Each app has its Settings, [custom fields](docs/screen/admin/Custom-Fields.md) among them, and its
+  grants: give people the apps you want and leave the rest.
+- **With a `screen-extend`.** The forms, sections and boxes of the screens have names to add a field, a column or a
+  widget to.
+- **With a rule.** The work is done by Mantle's services, and a rule of yours can run before or after any of them.
 
 ## Developing
 

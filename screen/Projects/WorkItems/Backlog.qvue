@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <q-btn v-if="canPlan" flat no-caps color="primary" icon="sym_o_add" :label="t('New sprint')" @click="openSprintForm(null)"></q-btn>
                 </div>
                 <q-card v-for="sprint in backlog.sprintList" :key="sprint.workEffortId" flat bordered class="q-mb-sm boss-sprint-card" :data-sprint="sprint.workEffortId">
-                    <q-expansion-item v-model="expanded[sprint.workEffortId]" dense switch-toggle-side expand-separator header-class="q-pr-sm">
+                    <q-expansion-item v-model="expanded[sprint.workEffortId]" :label="sprint.workEffortName" dense switch-toggle-side expand-separator header-class="q-pr-sm">
                         <template v-slot:header>
                             <q-item-section style="min-width:0">
                                 <div class="row items-center no-wrap" style="min-width:0;width:100%">
