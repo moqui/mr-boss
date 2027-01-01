@@ -287,7 +287,7 @@ function listContext(parameters) {
             organizationPartyId: scope.organizationPartyId,
             cashDirection: filters.queue === "outgoing" ? "outgoing" : "incoming",
             currencyUomId: baseCurrencyUomId,
-            effectiveDate: today(),
+            effectiveDate: policy.todayOf(scope.organizationPartyId),
             operationKey: lib.operationKey("pay")
         },
         paymentList: {
@@ -340,7 +340,7 @@ function transferValue(organizationPartyId, currencyUomId, retained = null) {
               toMethodToken: null,
               amount: "",
               currencyUomId,
-              effectiveDate: today(),
+              effectiveDate: policy.todayOf(organizationPartyId),
               feeAmount: "0",
               feeGlAccountId: null,
               feePartyId: null,
@@ -624,7 +624,7 @@ function detailContext(parameters) {
             partyId: payment.partyId,
             currencyUomId: currency,
             cashDirection: payment.cashDirection === "incoming" ? "outgoing" : "incoming",
-            effectiveDate: today(),
+            effectiveDate: policy.todayOf(organizationPartyId),
             amount: refundable ?? "",
             reason: "",
             referenceNumber: "",
@@ -664,7 +664,7 @@ function detailContext(parameters) {
             organizationPartyId,
             paymentId,
             sourceVersion,
-            effectiveDate: payment.effectiveDateValue || payment.accountingDateText || today(),
+            effectiveDate: payment.effectiveDateValue || payment.accountingDateText || policy.todayOf(organizationPartyId),
             referenceNumber: payment.referenceNumber || payment.paymentRefNum || "",
             organizationMethodToken: methodToken(organizationMethodId),
             counterpartyMethodToken: methodToken(counterpartyMethodId),
@@ -1088,6 +1088,8 @@ function organizationSettlement(parameters) {
     }
     const thruDate = parameters.thruDate || retained?.thruDate || null
     const ready = Object.values(pair).every(Boolean)
+    // today in both books: the earlier one, where it is already tomorrow for one of them
+    const bothToday = [pair.organizationPartyId, pair.otherOrganizationPartyId].filter(Boolean).map(policy.todayOf).sort()[0] || today()
     const offer = ready ? read(native + "find#OrganizationSettlements", {...pair, thruDate}) : {}
     const due = offer.found?.due || {}
     const names = policy.lib.partyNames([pair.organizationPartyId, pair.otherOrganizationPartyId].filter(Boolean))
@@ -1113,7 +1115,7 @@ function organizationSettlement(parameters) {
             value: {
                 ...pair,
                 thruDate,
-                effectiveDate: today(),
+                effectiveDate: bothToday,
                 amount: retained?.amount || "",
                 referenceNumber: retained?.referenceNumber || "",
                 reason: retained?.reason || ""
@@ -1122,7 +1124,7 @@ function organizationSettlement(parameters) {
                 Object.assign({}, row, {
                     directionText: nameOf(row.fromPartyId) + " → " + nameOf(row.toPartyId),
                     dateText: policy.bookDay(null, row.effectiveDate, pair.organizationPartyId),
-                    reversalDate: row.dayClosed ? today() : "",
+                    reversalDate: row.dayClosed ? bothToday : "",
                     amountText: amountOf(row),
                     statusText: statusText(row.statusId),
                     statusColor: statusColor(row.statusId),

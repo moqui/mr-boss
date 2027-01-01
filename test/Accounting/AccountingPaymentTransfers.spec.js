@@ -509,3 +509,25 @@ feature("a fee-bearing transfer from the demo cash, its fee paid to a chosen par
         !/"(?:accountNumber|routingNumber|cardNumber|credentials|providerBody)"/.test(JSON.stringify({presented, retained, legs}))
     }
 })
+
+feature("the payment, transfer and settlement forms start on the organization's today for a user whose day is already its next one", {
+    when() {
+        const {organizationPartyId} = transferHelper.ids
+        return transferHelper.asUserEast("finance.admin", () => {
+            const screen = (name, more = {}) => transferHelper.call("ironstone.accounting." + name, {organizationPartyId, ...more})
+            const list = screen("PaymentScreenServices.get#PaymentListContext")
+            const workbench = screen("SettlementScreenServices.get#WorkbenchContext", {direction: "receivable"})
+            const between = screen("PaymentScreenServices.get#OrganizationSettlementContext")
+            return {
+                today: ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").todayOf(organizationPartyId),
+                usersToday: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+                forms: [list.paymentDraftValue.effectiveDate, list.transferValue.effectiveDate, workbench.asOfDate,
+                    workbench.effectiveDate, between.settlement.value.effectiveDate]
+            }
+        })
+    },
+    then({today, usersToday, forms}) {
+        usersToday > today
+        forms.every(day => day === today)
+    }
+})
