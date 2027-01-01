@@ -5,7 +5,7 @@
 // an item that is a repository's issue; and the terminal. The page is rendered once here; what it shows of other items and in
 // other apps is asked of its service. Its changes are WorkItemEdits' and WorkItemLinks' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemDetail
-const {projectsRoot, render, detail, sys, as, asNobody, one, all, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {projectsRoot, render, detail, sys, as, asNobody, one, all, pageOf, postTo, stagesOf, in2026} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
 // the facts a page has with no value, which it hides until all of them are shown
@@ -39,7 +39,7 @@ feature("a work item renders with its path, key, the development flow's stages, 
         stagesOf(three.output).WeInTesting == "todo"
         stagesOf(three.output).WeApproved == "done"
         Object.keys(transitionsOf(three.output)).includes("Test")
-        page.texts == { ...page.texts, priority: "High (3)", assignees: "Joe Developer", milestone: "Beta", sprint: "Sprint 2", due: "Nov 2", start: "Oct 19", estimate: "6 h", points: "3" }
+        page.texts == { ...page.texts, priority: "High (3)", assignees: "Joe Developer", milestone: "Beta", sprint: "Sprint 2", due: in2026("Nov 2"), start: in2026("Oct 19"), estimate: "6 h", points: "3" }
         // the sprint opens SprintDetail, from the resolver rather than a literal /qapps path (PPL-UI-001 class)
         linkTo(three.output, "WorkItems/SprintDetail").includes("workEffortId=")
         three.output.includes(">UI</q-chip>")

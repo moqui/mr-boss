@@ -7,7 +7,7 @@
 // New form; QuickCreate's work item and the managers' QuickProject (F8, F10). The save of the whole form and the sprints are
 // WorkItemSaves' to test, the changes of several items WorkItemBulk's. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItems
-const {render, post, sys, ask, pageOf, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {render, post, sys, ask, pageOf, as, one, all, current, rows, idsOf, keep, dayOf, in2026} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 const dayText = (days) => ec.l10n.format(new Date(Date.now() + days * 86400000), "yyyy-MM-dd")
 
@@ -508,7 +508,7 @@ feature("the New form makes an item with all its fields once, whatever is presse
     },
     then({ changed, others, thrice, asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values, history }) {
         refused == ["A work item needs a title", "HTML not allowed including less-than (<), greater-than (>), etc symbols", "WepProductionRun is not a work item type",
-            "It would be due Nov 30, before it starts Dec 1", "IRON-2 is in another project", "Another Company Making Everything has no user account to follow it with"]
+            `It would be due ${in2026("Nov 30")}, before it starts ${in2026("Dec 1")}`, "IRON-2 is in another project", "Another Company Making Everything has no user account to follow it with"]
         none == 0
         first.errors == ""
         first.location.endsWith("workEffortId=" + items[0].workEffortId)
