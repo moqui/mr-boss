@@ -100,6 +100,18 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.logger.warn(`Commons search: Media was not searched: ${err}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
+            // chores by their name, for who has Chores in the household
+            choreHits = []
+            moreChores = false
+            if (isHome && q && !entityType && pageIndexNum === 0) {
+                ec.message.pushErrors()
+                try {
+                    const chores = ec.service.sync().name('ironstone.home.ChoreServices.search#Found').parameters({text: q, limit: 12}).call()
+                    if (!ec.message.hasError()) { choreHits = Array.from(chores.rows || []); moreChores = !!chores.hasMore }
+                } catch (err) {
+                    ec.logger.warn(`Commons search: the chores were not searched: ${err}`)
+                } finally { ec.message.clearErrors(); ec.message.popErrors() }
+            }
             allFilesUrl = fileHits.length ? appPaths.path('files', {q}) : null
             hasPrevious = pageIndexNum > 0
             // a total that counts the page alone ('gte') says nothing of the next, which a full page may have
@@ -183,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="ResultsSection" condition="q || entityType"><widgets>
             <container style="q-my-sm">
-                <label text="${total} results" type="strong" condition="total || !(fileHits.length || mediaHits.length)"/>
+                <label text="${total} results" type="strong" condition="total || !(choreHits.length || fileHits.length || mediaHits.length)"/>
                 <label text=" · More contacts' notes matched than are listed; add words to narrow the search" type="span"
                         style="text-grey-8" condition="noteMatchesTruncated"/>
                 <section-iterate name="TypeFacets" list="typeFacets" entry="facet"><widgets>
@@ -197,6 +209,18 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${facet.label} (${facet.count})" type="span" style="q-mr-md text-grey-8"/>
                     </widgets></section-iterate>
                 </container>
+            </widgets></section>
+
+            <section name="ChoreHits" condition="choreHits.length"><widgets>
+                <container-box><box-header title="Chores"/><box-body>
+                    <section-iterate name="ChoreHitRows" list="choreHits" entry="found"><widgets>
+                        <container style="q-my-xs">
+                            <link url="${found.url}" url-type="plain" text="${found.title}" icon="${found.icon}" link-type="anchor"/>
+                            <label text=" ${found.subtitle}" type="span" style="text-grey-7"/>
+                        </container>
+                    </widgets></section-iterate>
+                    <label text="There is more. Another word finds fewer." type="p" style="text-grey-7" condition="moreChores"/>
+                </box-body></container-box>
             </widgets></section>
 
             <section name="FileHits" condition="fileHits.length"><widgets>
