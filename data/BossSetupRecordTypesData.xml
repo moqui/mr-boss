@@ -64,8 +64,6 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.record.RecordLinkType recordEntityName="moqui.screen.form.FormResponse" ownerText="IronStone surveys: a survey response"
             parentEntityName="moqui.screen.form.DbForm" parentField="formId"/>
     <!-- Warehouse -->
-    <mantle.record.RecordLinkType recordEntityName="mantle.product.asset.Container" ownerText="IronStone Warehouse: a container"
-            parentEntityName="mantle.facility.Facility" parentField="facilityId"/>
     <mantle.record.RecordLinkType recordEntityName="mantle.product.asset.PhysicalInventory" ownerText="IronStone Warehouse: a count"
             parentEntityName="mantle.facility.Facility" parentField="facilityId"/>
     <!-- Maintenance -->
