@@ -93,7 +93,18 @@ feature(
                     const read = mapRecord("facility", {facilityId: ids.siteId})
                     return {
                         actions: Array.from(read.record?.permittedActions || []),
-                        saved: storeLocation(read.record?.recordVersion, "41.881900", "-87.627800")
+                        saved: storeLocation(read.record?.recordVersion, "41.881900", "-87.627800"),
+                        // a business's point is replaced and not taken away
+                        again: Array.from(mapRecord("facility", {facilityId: ids.siteId}).record?.permittedActions || []),
+                        removed: ec.service
+                            .sync()
+                            .name("mantle.other.MapPlaceServices.store#FacilityPlace")
+                            .parameters({
+                                recordKey: {facilityId: ids.siteId},
+                                recordVersion: "facility:" + ids.siteId + ":" + siteRow().geoPointId,
+                                removePoint: true
+                            })
+                            .call().reasonCode
                     }
                 })
                 const savedPointId = siteRow().geoPointId || null
@@ -129,6 +140,8 @@ feature(
         then({editor, savedPointId, savedPoint, dialog, source}) {
             editor.actions.includes("chooseLocation")
             editor.saved == ""
+            editor.again.join() == "view,chooseLocation"
+            editor.removed == "PERMISSION_DENIED"
             savedPointId != null
             Number(savedPoint.latitude).toFixed(4) == "41.8819"
             Number(savedPoint.longitude).toFixed(4) == "-87.6278"
