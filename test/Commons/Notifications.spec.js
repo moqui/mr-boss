@@ -490,6 +490,7 @@ const undeclared = {
     "a household's, of mr-home's Household": ["HouseholdJoined", "HouseholdAccessChanged", "HouseholdInvitation"],
     "a household's, of mr-home's Media, Today and Home Lab": ["MediaSourceProblem", "MediaFolderStopped", "MediaLibraryManager", "MediaShared", "MediaOfferStopped"],
     "a household's, of mr-home's Today": ["WorkHelpAsked", "WorkHelpAnswered"],
+    "a household's, of mr-home's Home & Auto": ["HouseholdProblemReported", "HouseholdRepairGiven", "HouseholdCareDue"],
     "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon

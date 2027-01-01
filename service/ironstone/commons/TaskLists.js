@@ -4,7 +4,7 @@
 // its own; a guest's have those of the household that are given to them. CC0 plus patent grant.
 const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
 const homeTasks = ec.resource.script("component://mr-mantle/service/mantle/work/HouseholdTasks.js")
-const {ownServicePurposes} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkScope.js")
+const {isOwnService} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkScope.js")
 const WORK = "mantle.work.effort.WorkEffort"
 
 const BUSINESS = ["all", "today", "week", "overdue", "assigned", "created", "watching", "done"]
@@ -23,9 +23,9 @@ function homeSlice(entries, entryOf) {
     const task = ec.entity.find(WORK).condition("workEffortTypeEnumId", "WetTask")
     if (households.inside(now))
         for (const row of task.condition("organizationPartyId", now.householdPartyId).list()) entryOf(row.workEffortId).row = row
-    const purposes = ownServicePurposes()
+    const hasOwnService = isOwnService()
     for (const [id, {row}] of Array.from(entries.entries())) {
-        const isHere = row && !purposes.includes(row.purposeEnumId) && (homeTasks.householdOf(row) ? homeTasks.allows(row) : homeTasks.isPrivate(row))
+        const isHere = row && !hasOwnService(row) && (homeTasks.householdOf(row) ? homeTasks.allows(row) : homeTasks.isPrivate(row))
         if (!isHere) entries.delete(id)
     }
     const given = assigned(Array.from(entries.keys()))
