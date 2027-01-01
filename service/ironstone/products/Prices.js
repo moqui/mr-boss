@@ -240,8 +240,12 @@ function run(op, parameters) {
             roles = {OrgInternal: new Set(), Supplier: new Set(), Customer: new Set()}
         for (const role of roleRows) roles[role.roleTypeId].add(role.partyId)
         const partyIds = [...roles.OrgInternal, ...roles.Supplier, ...roles.Customer],
+            isBusinessParty = ec.resource
+                .script("component://mr-mantle/service/mantle/party/Households.js")
+                .isBusinessParty(),
             parties = rowsIn("mantle.party.Party", "partyId", partyIds).filter(
                 party =>
+                    isBusinessParty(party) &&
                     (!party.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId) &&
                     (capabilities.systemAdmin ||
                         context.ownerPartyIds.includes(party.ownerPartyId) ||

@@ -829,16 +829,17 @@ function choices(p) {
             }
             return options
         },
-        // the organizations a lot may be made by, by name
+        // the organizations a lot may be made by, by name; no household is one
         manufacturers: () => {
-            let query = find("mantle.party.PartyDetail", {partyTypeEnumId: "PtyOrganization"})
+            const {ofBusinessParties} = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+            let query = ofBusinessParties(find("mantle.party.PartyDetail", {partyTypeEnumId: "PtyOrganization"}))
                 .condition("privateOwnerUserId", "is-null", null)
                 .orderBy("organizationName")
                 .limit(choiceLimit)
             if (term) query = query.condition(anyOf([contains("organizationName", term), contains("partyId", term)]))
             const options = Array.from(query.list()).map(row => option(row.partyId, row.organizationName || row.partyId))
             if (p.selected && !options.some(row => row.value === p.selected)) {
-                const selected = one("mantle.party.PartyDetail", {partyId: p.selected})
+                const selected = ofBusinessParties(find("mantle.party.PartyDetail", {partyId: p.selected})).one()
                 if (selected && !selected.privateOwnerUserId)
                     options.push(option(selected.partyId, selected.organizationName || selected.partyId))
             }

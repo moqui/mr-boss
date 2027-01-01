@@ -4,6 +4,7 @@
 // run#InventoryValuation checks financial read itself); and the reports' drop-downs (owners, parties, carriers).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
 const {find, one, denied, call} = lib
 
 const choiceLimit = 30
@@ -121,7 +122,11 @@ function valuationScope(p) {
     const {userScope, facility} = reportScope(p)
     const organizations = userScope.organizationPartyIds || []
     let organizationPartyId = facility ? facility.ownerPartyId : blank(p.organizationPartyId)
-    if (!facility && organizationPartyId && !userScope.unrestricted && !organizations.includes(organizationPartyId))
+    // every organization is every business, and no household
+    const isAvailable = userScope.unrestricted
+        ? !households.foreign(organizationPartyId)
+        : organizations.includes(organizationPartyId)
+    if (!facility && organizationPartyId && !isAvailable)
         denied("ORGANIZATION_UNAVAILABLE", "Organization " + organizationPartyId + " is not available")
     if (!organizationPartyId)
         organizationPartyId = ec.resource
@@ -142,7 +147,7 @@ function valuationScope(p) {
 }
 
 // The reports' drop-downs: owners (the user's organizations), parties (by name or id) and carriers (parties in the Carrier
-// role), searched ignoring case in the query, with the selected value's label.
+// role), searched ignoring case in the query, with the selected value's label; none is a household or of one.
 function choices(p) {
     const userScope = warehouse.required(warehouse.scope())
     const term = String(p.term || "").trim()
@@ -153,13 +158,17 @@ function choices(p) {
     })
     const nameOf = row => [row.firstName, row.lastName].filter(Boolean).join(" ")
     const partyQuery = () => {
-        let query = find("mantle.party.PartyDetail").orderBy("organizationName").orderBy("lastName").limit(choiceLimit)
+        let query = households
+            .ofBusinessParties(find("mantle.party.PartyDetail"))
+            .orderBy("organizationName")
+            .orderBy("lastName")
+            .limit(choiceLimit)
         if (term) query = query.condition(lib.nameCondition(["partyId", "organizationName", "firstName", "lastName"], term))
         return query
     }
     const selected = (options, allowed) => {
         if (!p.selected || options.some(row => row.value === p.selected)) return options
-        const row = one("mantle.party.PartyDetail", {partyId: p.selected})
+        const row = households.ofBusinessParties(find("mantle.party.PartyDetail", {partyId: p.selected})).one()
         return row && allowed(row) ? options.concat([option(row)]) : options
     }
     const sources = {

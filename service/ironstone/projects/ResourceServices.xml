@@ -553,9 +553,12 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                         if (row.contactMechTypeEnumId === 'CmtTelecomNumber' && !overview.phoneText)
                             overview.phoneText = [row.countryCode ? '+' + row.countryCode : '', row.areaCode, row.contactNumber].filter((one) => one).join(' ')
                     }
+                    // whom they work for is no household, which they read of themself alone
+                    const {foreign} = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js')
+                    const own = partyId === ec.user.userAccount?.partyId
                     const orgs = Array.from(ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', partyId)
                             .condition('relationshipTypeEnumId', 'in', ['PrtEmployee', 'PrtMember', 'PrtContractor']).conditionDate('fromDate', 'thruDate', null).list())
-                            .map((row) => nameOf(row.toPartyId))
+                            .filter((row) => own || !foreign(row.toPartyId)).map((row) => nameOf(row.toPartyId))
                     overview.organizationText = Array.from(new Set(orgs)).join(', ')
                 })
                 part('position', () => {

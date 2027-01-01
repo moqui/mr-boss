@@ -151,7 +151,10 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("PURCHASING_UNAVAILABLE", ec.l10n.localize("Purchasing is not available"))
     return userScope
 }
-const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
+// Every organization is every business: a household's id opens nothing
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+const owns = (userScope, partyId) =>
+    userScope.ownerIds ? !!partyId && userScope.ownerIds.includes(partyId) : !households.foreign(partyId)
 // A supplier's owner in scope: the user's organizations, or shared (_NA_), as the organization filters pass a Party; an
 // unowned supplier passes no filter, so it is no one's (the demo gives Mantle's ZiddlemanInc the shared owner)
 const ownsSupplier = (userScope, party) => party.ownerPartyId === "_NA_" || owns(userScope, party.ownerPartyId)
@@ -164,8 +167,7 @@ const {statusText} = ec.resource.script("component://framework/service/org/moqui
 const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a buying record may name: the user's (null for every one).
 function buyerIds(userScope) {
-    if (userScope.ownerIds) return userScope.ownerIds
-    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
+    return userScope.ownerIds || households.businessIds()
 }
 
 // ===== suppliers =====
@@ -188,7 +190,9 @@ function supplierFind(userScope, start = find) {
             "or"
         )
     )
-    if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
+    query = userScope.ownerIds
+        ? query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
+        : households.ofBusinessParties(query)
     return query.condition(
         factory.makeCondition(
             [
