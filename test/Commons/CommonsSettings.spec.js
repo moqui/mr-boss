@@ -246,7 +246,10 @@ feature("the setup card keeps Done and Dismiss, and goes when every item is; Hom
         const driveId = sys(() => call("org.moqui.resource.FileServices.ensure#PersonalDrive", {})).driveId
         sys(() => call("org.moqui.resource.FileServices.save#Text", { driveId, path: "Settings spec notes.md", text: "For Home's recent files\n" }))
         ec.message.clearErrors()
-        const taskCounts = sys(() => call("ironstone.commons.TaskServices.find#TaskRows", {pageSize: 1})).counts
+        // by the grant of Commons, as Home counts them: past the filters (sys) his household's chores are among them
+        ec.artifactExecution.push(commons, "AT_XML_SCREEN", "AUTHZA_VIEW", true)
+        let taskCounts
+        try { taskCounts = call("ironstone.commons.TaskServices.find#TaskRows", {pageSize: 1}).counts } finally { ec.artifactExecution.pop() }
         const first = render("Home")
         post("Home/setSetup", { item: "mailAccount", state: "done" })
         const done = render("Home")

@@ -87,7 +87,9 @@ feature("the demo: SUPP is unbilled for Brightwater, on Home and SUPP's header t
     when() {
         made.demoInvoiceId = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortInvoice").condition("workEffortId", "SUPP").list())[0]?.invoiceId)
         const invoice = one("mantle.account.invoice.Invoice", {invoiceId: made.demoInvoiceId})
-        const invoiceDay = ec.l10n.format(invoice.invoiceDate, "yyyy-MM-dd")
+        // the day the list shows and finds it by: its book day, not the day of its time in the reader's zone
+        const invoiceDay = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+            .bookDay(invoice.accountingDate, invoice.invoiceDate, invoice.fromPartyId)
         return {
             unbilled: render("apps/Projects/Billing/Unbilled", {rootWorkEffortId: "SUPP", clientPartyId: "BOSS_DEMO_BRIGHTWATER", list: "all"}),
             home: render("apps/Projects/Home", {}),
