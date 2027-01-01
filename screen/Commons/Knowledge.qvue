@@ -352,7 +352,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- the editor -->
                         <template v-if="editing">
                             <!-- else the markdown text -->
-                            <m-text-area v-if="!useCoedit" id="boss-knowledge-editor" name="pageText" v-model="editText" editor-type="md" rows="20" :label="t('Text (Markdown)')"></m-text-area>
+                            <m-text-area v-if="!useCoedit" ref="textArea" id="boss-knowledge-editor" name="pageText" v-model="editText" editor-type="md" highlight rows="20" :label="t('Text (Markdown)')"
+                                    wiki-links :resolve-link="resolveLink" @link="onPreviewLink" @save="save(false)"></m-text-area>
                             <div class="row items-center q-col-gutter-sm q-mt-xs">
                                 <div class="col-12 col-sm"><m-text-line id="boss-knowledge-note" name="versionNote" v-model="versionNote" :label="t('Version note (optional)')"
                                         @keyup.enter="save(false)"></m-text-line></div>
@@ -688,15 +689,6 @@ along with this software (see the LICENSE.md file). If not, see
 
 <script>
 const decodePart = (part) => { try { return decodeURIComponent(String(part).replace(/\+/g, ' ')); } catch (err) { return part; } };
-const normalizeParts = (parts) => {
-    const out = [];
-    for (const part of parts) {
-        if (!part || part === '.') continue;
-        if (part === '..') { if (!out.length) return null; out.pop(); continue; }
-        out.push(part);
-    }
-    return out;
-};
 
 // a request that failed was not refused: the server gives no answer now
 const noAnswer = (err) => !(err && err.status >= 400 && err.status < 500 && err.status !== 429);
@@ -1047,9 +1039,9 @@ module.exports = {
             this.request('page', { wikiPageId }).then(({ page }) => { if (page && this.page && this.page.wikiPageId === wikiPageId) this.page = Object.assign({}, page, { text }); }, () => {});
         },
         // ===== the rendered page (m-markdown) =====
-        // a link of the page: a wiki or relative link to the page index#WikiPageLinks found for it, else from the page's parent
-        // (resolveTarget), as that page's URL here, in negative when it is not made yet; an image of the page's files as its file
-        // URL; anything else (an anchor, another site, mail) as m-markdown has it
+        // a link of the page: a wiki or relative link as the URL here of the page it goes to (moqui.markdown.pageTarget), in
+        // negative when that is not made yet; an image of the page's files as its file URL; anything else (an anchor, another
+        // site, mail) as m-markdown has it
         resolveLink(href, info) {
             const page = this.page;
             if (!page || !info || info.kind === 'anchor' || info.kind === 'none') return null;
@@ -1057,8 +1049,7 @@ module.exports = {
                 const src = decodePart(href || '').replace(/^\.\//, '').replace(/^_attachments\//, '');
                 return (page.attachments || []).some((file) => file.filename === src) ? this.fileUrl({ filename: src }, true) : null;
             }
-            const known = (page.links || []).find((link) => decodePart(link.linkTarget || '') === decodePart(href));
-            const target = known ? { wikiSpaceId: known.toWikiSpaceId, pagePath: known.toPagePath || '', found: !!known.found } : this.resolveTarget(href, page);
+            const target = moqui.markdown.pageTarget(href, page, this.spaces.map((space) => space.wikiSpaceId).concat(this.me.notesSpaceId ? [this.me.notesSpaceId] : []));
             if (!target) return null;
             const missing = target.found === false;
             return { href: this.pageUrl(target.wikiSpaceId, target.pagePath), missing, title: missing ? this.t('This page has not been made yet') : '' };
@@ -1077,30 +1068,8 @@ module.exports = {
             link.preventDefault();
             this.go(href);
         },
-        // a link target as index#WikiPageLinks reads it: wiki:SPACE/path or wiki:path, or a path from the page's parent (a
-        // folder page's own path: its text is the README.md in its folder; in a space kept in a folder a folder's README.md
-        // is the folder's page); null for a URL
-        resolveTarget(raw, page) {
-            const target = String(raw || '').replace(/[?#].*$/, '');
-            if (!target) return null;
-            let spaceId = page.wikiSpaceId;
-            let parts;
-            if (/^wiki:/i.test(target)) {
-                parts = target.substring(5).split('/').map(decodePart).filter((part) => part);
-                const spaceIds = this.spaces.map((space) => space.wikiSpaceId).concat(this.me.notesSpaceId ? [this.me.notesSpaceId] : []);
-                if (parts.length > 1 && spaceIds.includes(parts[0])) spaceId = parts.shift();
-                parts = normalizeParts(parts);
-            } else {
-                if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/') || target.startsWith('\\')) return null;
-                const from = page.folderPage ? page.pagePath : page.parentPath;
-                const parent = from ? from.split('/') : [];
-                parts = normalizeParts(parent.concat(target.split('/').map(decodePart)));
-            }
-            if (parts == null) return null;
-            if (parts.length) parts[parts.length - 1] = parts[parts.length - 1].replace(/\.(md|markdown|html?|txt)$/i, '');
-            if (page.folderSpace && spaceId === page.wikiSpaceId && parts.length && parts[parts.length - 1].toLowerCase() === 'readme') parts.pop();
-            return { wikiSpaceId: spaceId, pagePath: parts.join('/') };
-        },
+        // a link in the preview of what is being written: any asks first when that is not saved
+        onPreviewLink(link) { link.preventDefault(); this.go(link.href); },
         scrollTo(id) {
             const body = this.$refs.body;
             if (body && body.scrollTo) body.scrollTo(id);
@@ -1258,7 +1227,7 @@ module.exports = {
             this.baseVersion = this.page.currentVersionName || null;
             this.conflict = null;
             this.savedAt = '';
-            if (already !== true) this.$nextTick(() => { const el = document.getElementById('boss-knowledge-editor'); if (el && el.focus) el.focus(); });
+            if (already !== true) this.$nextTick(() => { if (this.$refs.textArea) this.$refs.textArea.focusText(); });
         },
         cancelEdit() {
             const done = () => { this.editing = false; this.conflict = null; };

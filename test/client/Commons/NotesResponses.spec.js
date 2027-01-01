@@ -238,7 +238,7 @@ feature("who keeps no new notes reads and deletes the old ones, and is offered n
                 document.querySelector('[aria-label="Note actions"]').click()
                 await wait()
                 return {menu, newNote: document.body.innerText.includes("New note"), pins: document.querySelectorAll('[aria-label="Pin"]').length,
-                    lines: ["boss-notes-tag", "boss-notes-record", "boss-notes-closed"].map(id => !!document.getElementById(id)), readonly: document.getElementById("boss-notes-editor").readOnly}
+                    lines: ["boss-notes-tag", "boss-notes-record", "boss-notes-closed"].map(id => !!document.getElementById(id)), readonly: (area => area.readOnly ?? !area.isContentEditable)(document.getElementById("boss-notes-editor"))}
             }
             const as = async (canCreate, wikiPageId) => {
                 Object.assign(pages[wikiPageId], {canUpdate: canCreate, canDelete: true, tags: ["Home"]})

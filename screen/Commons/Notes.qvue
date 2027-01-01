@@ -138,7 +138,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- the note's co-edited document (each device and tab live; saved as a version when left a while), else the markdown text -->
                 <m-coedit v-else-if="useCoedit" id="boss-notes-editor" :key="'coedit-' + note.wikiPageId" :doc-key="'WikiPage:' + note.wikiPageId" rows="18"
                         :placeholder="t('Write the note')" :image-source="imageSource" @fallback="coeditFallback" @saved="coeditSaved"></m-coedit>
-                <m-text-area v-else id="boss-notes-editor" name="pageText" v-model="text" editor-type="md" rows="18" :readonly="!note.canUpdate" :label="t('Note (Markdown)')"></m-text-area>
+                <m-text-area v-else ref="textArea" :key="'text-' + note.wikiPageId" id="boss-notes-editor" name="pageText" v-model="text" editor-type="md" highlight rows="18" :readonly="!note.canUpdate"
+                        :label="t('Note (Markdown)')" wiki-links :resolve-link="resolveLink" @save="saveNow(null, false)"></m-text-area>
 
                 <!-- the records it is linked to -->
                 <div class="q-mt-md">
@@ -430,7 +431,7 @@ module.exports = {
                 if (!again && this.ready && !this.loadingList && !this.tag && !this.searchText && !this.notes.some((item) => item.wikiPageId === id)) this.loadList();
                 if (this.focusEditor) {
                     this.focusEditor = false;
-                    this.$nextTick(() => { const el = document.getElementById('boss-notes-editor'); if (el && el.focus) el.focus(); });
+                    this.$nextTick(() => { if (this.$refs.textArea) this.$refs.textArea.focusText(true); });
                 }
             }, (err) => {
                 if (seq !== this.noteSeq) return;
@@ -525,6 +526,14 @@ module.exports = {
         imageSource(src) {
             const filename = moqui.markdown.attachmentName(src);
             return filename ? this.fileUrl(filename, true) : null;
+        },
+        // a link of the note, in its preview: to another page as Knowledge has it, a picture of the note's files as its file URL
+        resolveLink(href, info) {
+            if (!this.note || !info || info.kind === 'anchor' || info.kind === 'none') return null;
+            if (info.image) return this.imageSource(href);
+            const target = moqui.markdown.pageTarget(href, this.note);
+            return target && { href: this.$root.linkBasePath + '/Commons/Knowledge?' + moqui.objToSearch({ wikiSpaceId: target.wikiSpaceId, pagePath: target.pagePath }),
+                missing: target.found === false, title: target.found === false ? this.t('This page has not been made yet') : '' };
         },
         openFile(file) {
             if (file.isImage) this.preview = { open: true, src: this.fileUrl(file.filename, true), name: file.filename };
