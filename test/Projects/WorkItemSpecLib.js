@@ -110,6 +110,8 @@ const idsOf = out => (out.rowList || []).map(row => String(row.workEffortId)).fi
 // what a form of the list keeps: the find it was opened with
 const keep = map => JSON.stringify(map || {list: "open"})
 const dayOf = value => (value == null || value === "" ? "" : ec.l10n.format(value, "yyyy-MM-dd"))
+// a day of 2026, as the demo data and the specs have them, as a page says it: with its year once that is over
+const in2026 = day => (ec.l10n.format(ec.user.nowTimestamp, "yyyy") === "2026" ? day : day + ", 2026")
 // the stages of the framework's status-bar: statusId to "state color"
 const stagesOf = output =>
     Object.fromEntries(
@@ -137,6 +139,7 @@ const stagesOf = output =>
     idsOf,
     keep,
     dayOf,
+    in2026,
     stagesOf,
     itemOfNobody
 })
