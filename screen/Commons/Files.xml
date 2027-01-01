@@ -53,6 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             const {words} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveList: fileRecords ? Array.from(out.driveList).filter((drive) => !drive.isRecords) : out.driveList,
                 personalDriveId: out.personalDriveId, recordsDriveId: fileRecords ? null : out.recordsDriveId, tagList: out.tagList, pendingShareCount: out.pendingShareCount, isAdmin: out.isAdmin,
+                // as FileServices.import#Directory asks it
+                mayUseDirectory: ec.user.hasPermission('DATABASE_ADMIN'),
                 isHome: !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode(),
                 // to invite somebody who has no account here to a file, in an app that has a word for it
                 inviteOutside: words.inviteOutside ? {text: words.inviteOutside, url: sri.buildUrl('//' + appRoot + '/inviteOutside').getUrl()} : null,
@@ -253,7 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.UploadServices.start#Upload').parameters({uploadId, uploadGroupId, fileName, relativePath, totalSize,
                 contentType, modifiedDate, isContinued: isContinued === 'true', driveId: driveId || '', path: path || '', conflictPolicy: conflictPolicy || 'replace',
-                versionNote: versionNote || null}).call()
+                versionNote: versionNote || null, isArchive: isArchive === 'true'}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>
         <default-response type="none"/>
@@ -268,6 +270,22 @@ along with this software (see the LICENSE.md file). If not, see
             const infos = [{type: 'success', message: out.message}]
             for (const row of Array.from(out.uploadedList || [])) if (row.outcome === 'failed') infos.push({type: 'warning', message: row.name + ': ' + row.error})
             ec.web.sendJsonResponse({uploadedList: out.uploadedList, messageInfos: infos})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a directory of the server copied into the folder, by who administers the server (FileServices.import#Directory) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eimp7 -->
+    <transition name="importDirectory" method="post" begin-transaction="false">
+        <actions><script><![CDATA[
+            if (!String(directory || '').trim()) {
+                ec.message.addValidationError(null, 'directory', null, ec.l10n.localize('Give the full path of a directory on this server'), null)
+                ec.web.sendJsonResponse({}); return
+            }
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.import#Directory').parameters({driveId: driveId || '', path: path || '', directory,
+                ownFolder: ownFolder !== 'false', conflictPolicy: conflictPolicy || 'skip'}).call()
+            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
+            ec.web.sendJsonResponse({path: out.path, counts: out.counts, messageInfos: [{type: out.counts.failed ? 'warning' : 'success', message: ec.l10n.localize('Import') + ': ' + out.message}]
+                .concat(Array.from(out.noteList).map((message) => ({type: 'warning', message})))})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

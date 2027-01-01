@@ -105,6 +105,18 @@ whether the files **can be changed** or are **read only for everyone**, and the 
 more. In HOME only such an administrator sees the button. A path that the server cannot reach is refused with the system's reason. The drive's Settings show the path to such
 an administrator only.
 
+### Import a folder tree
+
+**New** > **Import a zip file** unpacks a zip (or a tar, also gzipped) into the folder you are in, with the folders in it. The
+zip itself is not kept. **New** > **Import a directory of the server** copies a directory that is on the server, by its full
+path, for an administrator who may manage its database (`DATABASE_ADMIN`); the directory stays as it is, and later changes
+there do not follow. For a folder on your own device use **Upload a folder**.
+
+Both go into a folder of their own name unless you clear that, and a file that is there already is left as it is unless you
+choose **Replace it** or **Keep both**. A message counts what was added, replaced, skipped and left out. Links are left
+out, and so are the hidden files of a directory. One import takes at most 100,000 files and folders, 32 folders deep and 4 GB, and what
+the drive's limits allow; past that nothing is imported.
+
 ### Versions
 
 Each save of a file is a version, with an optional note of what changed. Versions lists them; **Compare with the one

@@ -627,6 +627,36 @@ feature("a drive is made on a directory of the server by who administers it, for
     },
 })
 
+feature("a directory of the server is imported into a folder by who administers it, and nobody else is offered it", {
+    when() {
+        const PLACE = "spec-boss-import-place"
+        const directory = `${ec.factory.getRuntimePath()}/${PLACE}`
+        sys(() => ec.resource.getLocationReference(`runtime://${PLACE}/one.txt`).putText("one"))
+        const rail = get("filesData").json
+        const bring = (more) => render(commons, "Files/importDirectory", { driveId: rail.personalDriveId, path: "", directory, ...more }, "post")
+        try {
+            const none = bring({ directory: " " }).errors
+            const done = bring({})
+            const inside = names(get("folder", { driveId: rail.personalDriveId, path: PLACE })).join()
+            login("joe.developer")
+            const joe = get("filesData").json
+            return { none, done: done.errors, inside, may: [rail.mayUseDirectory, joe.mayUseDirectory].join(), joe: bring({ driveId: joe.personalDriveId }).errors }
+        } finally {
+            login("john.doe")
+            sys(() => {
+                ec.resource.makeChangeSet("runtime://").delete(PLACE).commit(null)
+                const drive = ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", rail.personalDriveId).one()
+                ec.resource.makeChangeSet(drive.rootLocation).delete(PLACE).commit(null)
+            })
+        }
+    },
+    then({ none, done, inside, may, joe }) {
+        none.includes("Give the full path")
+        done == "" && inside == "one.txt"
+        may == "true,false" && joe.includes("DATABASE_ADMIN")
+    },
+})
+
 // DC-UI-041: Export the repository is shown to the drive's managers, and the transition refuses anyone else; joe.developer, who
 // edits the website drive, is refused with the same call that exports it for john.doe, its owner
 feature("a git drive's repository is exported by its manager, not by a member who only edits it", {

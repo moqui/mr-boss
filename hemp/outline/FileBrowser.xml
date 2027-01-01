@@ -69,6 +69,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/FilesTui.xml#saveFile:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiEdit"/>
         </element>
+        <element id="eimp7" kind="form" label="Import a zip file, Import a directory of the server">
+            <shows>in New, where the user may write; the directory, by its full path, for who administers the server</shows>
+            <interaction>in a folder of its own name or straight into this one; a file that is there already left, replaced or
+                kept beside the new one</interaction>
+            <response>the files with their folders, as one change, and how many were added, replaced, left out or failed, with
+                why; a zip itself is not kept, and a directory stays as it is</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#importDirectory:post"/>
+        </element>
         <element id="emk4u" kind="button" label="Mark up, Save as PNG">
             <shows>on a picture, also in its preview, where the user may write; Save as PNG on one that not every browser
                 shows</shows>

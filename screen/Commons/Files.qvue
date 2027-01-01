@@ -83,6 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-item-section>{{t('Upload files')}}</q-item-section></q-item>
                                 <q-item v-if="canUploadHere" clickable v-close-popup @click="pickFolder"><q-item-section avatar><q-icon name="sym_o_drive_folder_upload"></q-icon></q-item-section>
                                     <q-item-section>{{t('Upload a folder')}}</q-item-section></q-item>
+                                <q-item v-if="canWriteHere" clickable v-close-popup @click="openImport(false)"><q-item-section avatar><q-icon name="sym_o_folder_zip"></q-icon></q-item-section>
+                                    <q-item-section>{{t('Import a zip file')}}</q-item-section></q-item>
+                                <q-item v-if="canWriteHere && rail.mayUseDirectory" clickable v-close-popup @click="openImport(true)"><q-item-section avatar><q-icon name="sym_o_folder_data"></q-icon></q-item-section>
+                                    <q-item-section>{{t('Import a directory of the server')}}</q-item-section></q-item>
                                 <q-separator v-if="canWriteHere"></q-separator>
                                 <q-item v-if="canWriteHere" clickable v-close-popup @click="openNewFolder"><q-item-section avatar><q-icon name="sym_o_create_new_folder"></q-icon></q-item-section>
                                     <q-item-section>{{t('Folder')}}</q-item-section></q-item>
@@ -552,6 +556,23 @@ along with this software (see the LICENSE.md file). If not, see
             <q-btn flat no-caps :label="t('Cancel')" @click="nameDialog.open = false"></q-btn></div>
     </m-dialog>
 
+    <!-- ===== A folder tree into this folder: a zip, unpacked once it is sent, or a directory of the server ===== -->
+    <m-dialog v-model="importing.open" :persistent="importing.saving" :title="importing.isDirectory ? t('Import a directory of the server') : t('Import a zip file')" width="560">
+        <template v-if="importing.isDirectory">
+            <m-text-line v-model="importing.directory" name="importDirectory" id="FilesImportDirectory" :label="t('Directory (full path)')" @keydown.enter.prevent="submitImport"></m-text-line>
+            <div class="text-caption m-muted q-mt-xs">{{t('Its files are copied once, and the directory stays as it is. Hidden files and links are left out.')}}</div>
+        </template>
+        <template v-else>
+            <m-file v-model="importing.file" name="importArchive" accept=".zip,.tar,.tgz,.gz" :label="t('Zip file')"></m-file>
+            <div class="text-caption m-muted q-mt-xs">{{t('It is unpacked here and not kept itself.')}}</div>
+        </template>
+        <q-checkbox v-model="importing.ownFolder" dense class="q-mt-md" :label="t('In a folder of its own name')"></q-checkbox>
+        <div class="text-subtitle2 q-mt-md">{{t('A file that is here already')}}</div>
+        <q-option-group v-model="importing.policy" dense :options="importPolicies"></q-option-group>
+        <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="t('Import')" :loading="importing.saving" :disable="!importReady" @click="submitImport"></q-btn>
+            <q-btn flat no-caps :label="t('Cancel')" :disable="importing.saving" @click="importing.open = false"></q-btn></div>
+    </m-dialog>
+
     <!-- ===== A link to copy by hand, where the page has no clipboard: no window.prompt, which the phone app refuses on a
         server's page, as one could ask, in the app's look, for another account's password (mr-moqui SEC-CLI-119) ===== -->
     <m-dialog v-model="linkDialog.open" :title="t('Copy the link')" width="520">
@@ -746,7 +767,7 @@ module.exports = {
         return {
             height: 600, railOpen: false, detailOpen: false, mode: mode === 'grid' ? 'grid' : 'list', sortBy: 'name', sortDesc: false, typeFilter: 'all',
             searchInput: '', searchInFolder: false, shiftDown: false, fetching: false,
-            rail: { loaded: false, drives: [], personalDriveId: null, recordsDriveId: null, tags: [], pendingShareCount: 0, isAdmin: false, isHome: false, inviteOutside: null },
+            rail: { loaded: false, drives: [], personalDriveId: null, recordsDriveId: null, tags: [], pendingShareCount: 0, isAdmin: false, mayUseDirectory: false, isHome: false, inviteOutside: null },
             usage: { driveId: null, usedBytes: null, quotaBytes: null, usedPercent: null },
             rows: [], folder: null, drive: null, folderCrumbs: [], record: null, hiddenCount: 0, trashDrive: null, loading: false, loadError: null,
             loadedKey: null, requestSeq: 0, selected: {}, lastIndex: null, focusIndex: -1, dragOver: false, dragDepth: 0, draggedRows: null,
@@ -755,6 +776,7 @@ module.exports = {
             preview: { open: false, index: 0, row: null, kind: 'none', text: null, loading: false, hasImage: false, pages: null, sheet: null, sheetAsked: null, names: [], cut: false, svg: null, advice: null, reason: null,
                 media: { src: null, variant: false, preparing: false, unplayable: false, durationMs: null, width: null, height: null, peaks: null } },
             nameDialog: { open: false, kind: 'folder', title: '', okLabel: '', name: '', row: null, saving: false },
+            importing: { open: false, isDirectory: false, directory: '', file: null, ownFolder: true, policy: 'skip', saving: false },
             linkDialog: { open: false, text: '' },
             editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null, digest: null, crlf: false, changed: null },
             move: { open: false, mode: 'move', items: [], fromDriveId: null, driveId: null, path: '', rows: [], crumbs: [], loading: false, saving: false, canWrite: false },
@@ -946,6 +968,10 @@ module.exports = {
             if (this.share.row && this.share.row.isDirectory) options.push({ value: 'RspUpload', label: t('Only add files (a file drop)') }, { value: 'RspEdit', label: t('View, download and add files') });
             return options;
         },
+        importReady() { return this.importing.isDirectory ? !!String(this.importing.directory || '').trim() : !!this.importing.file; },
+        importPolicies() {
+            return [{ value: 'skip', label: t('Leave it as it is') }, { value: 'replace', label: t('Replace it') }, { value: 'keepBoth', label: t('Keep both') }];
+        },
         conflictsText() {
             const count = this.conflicts.list.length;
             return count === 1 ? t('One file of this upload has the name of a file in the folder.') : count + ' ' + t('files of this upload have the names of files in the folder.');
@@ -1030,7 +1056,7 @@ module.exports = {
         loadRail() {
             return this.request('filesData').then((json) => {
                 this.rail = { loaded: true, drives: json.driveList || [], personalDriveId: json.personalDriveId || null, recordsDriveId: json.recordsDriveId || null,
-                    tags: json.tagList || [], pendingShareCount: json.pendingShareCount || 0, isAdmin: !!json.isAdmin, isHome: !!json.isHome, inviteOutside: json.inviteOutside || null };
+                    tags: json.tagList || [], pendingShareCount: json.pendingShareCount || 0, isAdmin: !!json.isAdmin, mayUseDirectory: !!json.mayUseDirectory, isHome: !!json.isHome, inviteOutside: json.inviteOutside || null };
                 this.$nextTick(() => this.loadUsage(true));
             }, () => { this.rail.loaded = true; });
         },
@@ -1935,6 +1961,31 @@ module.exports = {
                 .finally(() => { this.converting = false; this.$root.loading--; });
         },
 
+        // ---- a folder tree ----
+        openImport(isDirectory) {
+            if (!this.canWriteHere) return;
+            this.importing = { open: true, isDirectory, directory: '', file: null, ownFolder: true, policy: 'skip', saving: false };
+            if (isDirectory) this.focusLater('FilesImportDirectory');
+        },
+        submitImport() {
+            const asked = this.importing, { driveId, path } = this;
+            if (!this.importReady || asked.saving) return;
+            if (!asked.isDirectory) {
+                // where it is sent to is where it is unpacked: photos/photos.zip into the folder photos
+                const folder = asked.ownFolder ? asked.file.name.replace(/(\.tar)?\.[^.]+$/i, '') : '';
+                asked.open = false;
+                this.sendUpload(driveId, path, [{ file: asked.file, relativePath: (folder ? folder + '/' : '') + asked.file.name }], asked.policy, '', { isArchive: true });
+                return;
+            }
+            asked.saving = true;
+            this.post('importDirectory', { driveId, path: path || '', directory: asked.directory, ownFolder: asked.ownFolder, conflictPolicy: asked.policy }).then(() => {
+                asked.open = false;
+                if (this.isGone) return;
+                if (this.driveId === driveId && this.path === path) this.loadMain();
+                this.loadRail();
+            }, () => {}).finally(() => { asked.saving = false; });
+        },
+
         // ---- uploads ----
         pickFiles() { this.clickPicker('filePicker'); },
         pickFolder() { this.clickPicker('folderPicker'); },
@@ -2010,10 +2061,14 @@ module.exports = {
         },
         // Send files in parts, which go on under other screens (moqui.uploads); answers, once none is under way, whether every one is
         // kept.
-        sendUpload(driveId, path, entries, policy, note) {
+        sendUpload(driveId, path, entries, policy, note, more) {
             const isHere = () => this.driveId === driveId && this.path === path;
-            return moqui.uploads.add({ url: this.url('uploadStart'), files: entries, target: 'drive ' + driveId + ' ' + (path || ''),
-                params: Object.assign({ driveId, path: path || '', conflictPolicy: policy }, note ? { versionNote: note } : {}) }).then((answer) => {
+            return moqui.uploads.add({ url: this.url('uploadStart'), files: entries, target: (more ? 'import ' : 'drive ') + driveId + ' ' + (path || ''),
+                params: Object.assign({ driveId, path: path || '', conflictPolicy: policy }, note ? { versionNote: note } : {}, more) }).then((answer) => {
+                answer.items.forEach(({ result }) => {
+                    if (result && result.unpacked && result.unpacked.noteList.length)
+                        moqui.notifyMessages(result.unpacked.noteList.map((message) => ({ type: 'warning', message })));
+                });
                 if (this.isGone) return answer.isWhole;
                 if (isHere()) this.loadMain();
                 this.loadRail();
