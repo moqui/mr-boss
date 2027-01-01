@@ -1,5 +1,9 @@
 # BOSS: ASVS 5.0.0 matrix
 
+> This is the project's own reading of its own code. Nobody outside the project has certified any of it, and it is no
+> assurance: it is here for you to check ([What we do not
+> claim](https://github.com/moqui/mr-moqui/blob/master/SECURITY.md#what-we-do-not-claim)).
+
 BOSS's standing against the OWASP Application Security Verification Standard (ASVS) 5.0.0 at levels 1 to 3: BOSS
 here is mr-boss, the business applications, with the Mantle services its screens call. The framework's own matrix, how
 to read it and what the statuses mean are in mr-moqui's [security proofs](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/README.md);

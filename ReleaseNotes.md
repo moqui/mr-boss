@@ -7,6 +7,9 @@ IronStone BOSS 0.1.0 is the first release of the Business OS Suite, released wit
 one shell on Mantle's data model, from Commons and Comms (groupware and communication) through Sales, Warehouse,
 Accounting and People.
 
+It is for you to customize, with no institution behind it and no assurance that it is fit or safe for your use ([Read
+this first](https://github.com/moqui/mr-moqui#read-this-first)).
+
 What this release includes is recorded in these files:
 
 - [README.md](README.md): [what the apps share](README.md#what-the-apps-share), [the apps](README.md#the-apps), and how
