@@ -584,6 +584,49 @@ feature("the drives: a new folder drive with members, its settings, a member add
     },
 })
 
+feature("a drive is made on a directory of the server by who administers it, for its members to view unless more is chosen", {
+    when() {
+        const PLACE = "spec-boss-drive-place"
+        const directory = `${ec.factory.getRuntimePath()}/${PLACE}`
+        sys(() => ec.resource.getLocationReference(`runtime://${PLACE}/one.txt`).putText("there before"))
+        const add = more => render(commons, "Files/Drives/createDirectoryDrive", { driveName: "Spec directory", directory, memberUserIds: "ORG_ZIZI_JD", ...more }, "post")
+        const rows = () => sys(() => Array.from(ec.entity.find("moqui.resource.ResourceDrive").condition("driveName", "Spec directory").useCache(false).list()))
+        const settingsOf = (driveId) => sys(() => call("ironstone.commons.DriveServices.get#DriveSettings", { driveId }))
+        const drivesData = () => sys(() => call("ironstone.commons.DriveServices.get#DrivesData", {}))
+        try {
+            const refused = [add({ directory: "" }), add({ directory: directory + "/none" })].map((answer) => answer.errors)
+            const before = rows().length
+            const made = add({ filesMay: "read" })
+            const [drive] = rows()
+            const list = drivesData()
+            const settings = settingsOf(drive.driveId)
+            login("joe.developer")
+            const joe = { may: drivesData().mayUseDirectory, errors: add({}).errors,
+                settings: settingsOf(drive.driveId), names: names(get("folder", { driveId: drive.driveId, path: "" })).join() }
+            return { refused, before, made, list, settings, joe, count: rows().length, directory, driveId: drive.driveId }
+        } finally {
+            login("john.doe")
+            sys(() => {
+                for (const { driveId } of rows()) {
+                    for (const name of ["ResourceDriveMember", "ResourceDrive"]) ec.entity.find("moqui.resource." + name).condition("driveId", driveId).deleteAll()
+                    ec.entity.find("moqui.resource.ResourceDiskRoot").condition("diskRootName", "dir_" + driveId).deleteAll()
+                }
+                ec.resource.makeChangeSet("runtime://").delete(PLACE).commit(null)
+            })
+        }
+    },
+    then({ refused, before, made, list, settings, joe, count, directory, driveId }) {
+        refused[0].includes("Give the full path") && refused[1].includes("/none: ") && before == 0
+        made.errors == "" && count == 1
+        list.mayUseDirectory == true
+        list.driveList.find((row) => row.driveId == driveId).storageLabel == "Folder of the server"
+        settings.directoryPath == directory && settings.drive.readOnly == true
+        settings.memberList.length == 1 && settings.memberList[0].permissionEnumId == "RdpView"
+        joe.may == false && joe.errors.includes("DATABASE_ADMIN")
+        joe.settings.level == 1 && joe.settings.directoryPath == null && joe.names == "one.txt"
+    },
+})
+
 // DC-UI-041: Export the repository is shown to the drive's managers, and the transition refuses anyone else; joe.developer, who
 // edits the website drive, is refused with the same call that exports it for john.doe, its owner
 feature("a git drive's repository is exported by its manager, not by a member who only edits it", {

@@ -1900,6 +1900,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="spaceList" type="List"/>
             <parameter name="isAdmin" type="Boolean"/>
+            <parameter name="mayUseDirectory" type="Boolean"><description>A new space of theirs may be a directory of the server</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             // a household's pages have none
@@ -1908,6 +1909,8 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             // a mirror among the storages offered: create#Space's rule
             isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
+            // create#WikiSpace's rule for a directory
+            mayUseDirectory = ec.user.hasPermission('DATABASE_ADMIN')
             const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
             const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
             const storageText = (access) => access.storage === 'git' ? (access.repositoryKind === 'remote' ? L('Git mirror (read only)')
@@ -1932,14 +1935,17 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="Space">
         <description>A new space (WikiServices.create#WikiSpace: the creator administers it) on the storage chosen: db (database
-            files, the default), gitdb (a git repository in the database), gitlocal (a git repository on disk) or mirror (a
-            read-only mirror of remoteUrl, for administrators); restrictView and restrictUpdate Y keep it to its members. A
-            space that is written to gets a home page of its description.</description>
+            files, the default), gitdb (a git repository in the database), gitlocal (a git repository on disk), mirror (a
+            read-only mirror of remoteUrl, for administrators) or directory (the files at the full path directory of the
+            server, in place, for a holder of DATABASE_ADMIN); restrictView and restrictUpdate Y keep it to its members, as a
+            directory is unless they are N. A space that is written to gets a home page of its description, but for a
+            directory, which has the files it has.</description>
         <in-parameters>
             <parameter name="wikiSpaceId" required="true"/>
             <parameter name="description" required="true"/>
             <parameter name="storage" default-value="db"/>
             <parameter name="remoteUrl"/>
+            <parameter name="directory"/>
             <parameter name="restrictView"/>
             <parameter name="restrictUpdate"/>
         </in-parameters>
@@ -1950,19 +1956,22 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
-            const kinds = {db: null, gitdb: 'db', gitlocal: 'local', mirror: 'remote'}
+            const kinds = {db: null, gitdb: 'db', gitlocal: 'local', mirror: 'remote', directory: null}
             if (!(storage in kinds)) { ec.message.addError(L('Choose where the space keeps its pages')); return }
             if (storage === 'mirror' && !ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(L('Only an administrator adds a mirror')); return }
-            const flag = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
+            const onDirectory = storage === 'directory'
+            if (onDirectory && !String(directory || '').trim()) { ec.message.addError(L('Give the full path of a directory on this server')); return }
+            const flag = (value) => value === 'Y' || value === true || value === 'true' || (onDirectory && (value == null || value === '')) ? 'Y' : 'N'
             const id = String(wikiSpaceId || '').trim()
             const title = String(description || '').trim()
             const made = ec.service.sync().name('org.moqui.resource.WikiServices.create#WikiSpace').parameters({wikiSpaceId: id, description: title,
-                repositoryKind: kinds[storage], remoteUrl: storage === 'mirror' ? (remoteUrl || null) : null, restrictView: flag(restrictView),
+                repositoryKind: kinds[storage], remoteUrl: storage === 'mirror' ? (remoteUrl || null) : null, directory: onDirectory ? directory : null, restrictView: flag(restrictView),
                 restrictUpdate: flag(restrictUpdate), allowAnyHtml: 'N'}).call()
             if (ec.message.hasError()) return
             wikiSpaceId = made.wikiSpaceId
             repositoryId = made.repositoryId || null
-            if (storage !== 'mirror') ec.service.sync().name('org.moqui.resource.WikiServices.update#WikiPage').parameters({wikiSpaceId: wikiSpaceId,
+            // a directory's own README.md is its home page, and is not written over
+            if (storage !== 'mirror' && !onDirectory) ec.service.sync().name('org.moqui.resource.WikiServices.update#WikiPage').parameters({wikiSpaceId: wikiSpaceId,
                 pageName: wikiSpaceId, pageText: '# ' + title + '\n\n' + L('The home page of this space: say what the space is for and link to its pages.') + '\n',
                 versionNote: L('New space')}).call()
         ]]></script></actions>

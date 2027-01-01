@@ -514,10 +514,40 @@ feature("Spaces: a new space on database files, settings, and members who then r
         list.status == 200
         list.output.includes(`Spec space ${RUN} renamed`)
         list.output.includes("Team handbook")
+        list.output.includes("A directory on this server")
         detail.output.includes("Bob Developer")
         detail.output.includes("Policies/Security")
         detail.output.includes("Restrict a page")
         joeDetail.output.includes("This space is not available")
+    },
+})
+
+feature("Spaces: a space on a directory of the server is its members' alone unless it is opened, and keeps the directory's own home page", {
+    when() {
+        const dir = ec.factory.getRuntimePath() + `/spec-knowledge-${RUN}`
+        const home = () => sys(() => ec.resource.getLocationReference(`file:${dir}/README.md`).getText())
+        sys(() => ec.resource.getLocationReference(`file:${dir}/README.md`).putText("# Their home\n"))
+        const fields = { wikiSpaceId: `S${RUN}D`, description: "Spec directory", storage: "directory", directory: dir }
+        // the other storages' access fields are on the form too, and say nothing of a directory
+        const refused = as("joe.developer", () => call_("Knowledge/Spaces/createSpace", fields, "post"))
+        const missing = call_("Knowledge/Spaces/createSpace", { ...fields, directory: dir + "/none" }, "post")
+        const empty = call_("Knowledge/Spaces/createSpace", { ...fields, directory: "" }, "post")
+        const created = call_("Knowledge/Spaces/createSpace", { ...fields, restrictView: "N", restrictUpdate: "N" }, "post")
+        const space = sys(() => ec.entity.find("moqui.resource.wiki.WikiSpace").condition("wikiSpaceId", `S${RUN}D`).one())
+        const mayUse = (username) => as(username, () => sys(() => ec.service.sync().name("ironstone.commons.KnowledgeServices.get#SpaceList").call().mayUseDirectory))
+        const out = { refused, missing, empty, created, space, kept: home(), text: page({ wikiSpaceId: `S${RUN}D`, pagePath: "" })?.text,
+            john: mayUse("john.doe"), joe: mayUse("joe.developer") }
+        sys(() => ec.resource.makeChangeSet("runtime://").delete(`spec-knowledge-${RUN}`).commit(null))
+        return out
+    },
+    then({ refused, missing, empty, created, space, kept, text, john, joe }) {
+        refused.errors.includes("A space on a directory of this server needs")
+        missing.errors.includes("/none: ")
+        empty.errors.includes("full path")
+        created.errors == ""
+        space.restrictView == "Y" && space.restrictUpdate == "Y"
+        kept == "# Their home\n" && text == kept
+        john === true && joe === false
     },
 })
 

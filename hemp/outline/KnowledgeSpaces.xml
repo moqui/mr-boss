@@ -29,7 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#spaceDetail:get"/>
         </element>
         <element id="ejd29" kind="form" label="New space, Clone">
-            <interaction>a name, where the pages are kept, and who may read and edit; or a copy of another space,
+            <interaction>a name, where the pages are kept (who administers the server may give a directory of it), and
+                who may read and edit; or a copy of another space,
                 with its history and files if wanted</interaction>
             <link type="designs" ref="story/KeepOwnOffice#aqu0h" pin="f1aa64e0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#NewSpace"/>
