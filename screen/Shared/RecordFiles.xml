@@ -50,8 +50,11 @@ along with this software (see the LICENSE.md file). If not, see
                 out.filesUrl = null
                 out.extraList = []
             }
-            // no way into the records drive where the app that mounts the panel leaves the drive out (ScreenMount.js)
-            if (!ec.message.hasError() && ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.fileRecords) {
+            // no way into the records drive where the app that mounts the panel leaves the drive out (ScreenMount.js), and no files picked from a drive
+            // where it leaves that out
+            const {hide} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+            if (hide.filePicker && out) out.recordsDriveId = null
+            if (!ec.message.hasError() && hide.fileRecords) {
                 out.filesUrl = null
                 out.extraList = Array.from(out.extraList || []).map((item) => Object.assign({}, item, {url: null}))
             }
