@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (['mantle.facility.Facility', 'mantle.product.asset.Asset', 'mantle.product.asset.Container'].includes(info.recordEntityName)) {
                 const key = Object.keys(ec.entity.makeValue(info.recordEntityName).getPrimaryKeys())[0]
                 const row = ec.entity.find(info.recordEntityName).condition(key, info.recordId).disableAuthz().one()
-                const changes = ec.resource.script('component://mr-mantle/service/mantle/facility/HouseholdResources.js').changesFiles(info.recordEntityName, row)
+                const changes = ec.resource.script('component://mr-mantle/service/mantle/facility/HouseholdResources.js').changes(info.recordEntityName, row)
                 if (changes != null) {
                     contentType.catalogCanChange = ruled(changes)
                     contentType.mayChangeFiles = changes
