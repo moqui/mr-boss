@@ -498,12 +498,13 @@ feature("a receiver opens a customer return against their facility's organizatio
                 entryDate: ec.user.nowTimestamp})
             create("mantle.order.OrderPart", {orderId: "BOSS_WH_P14_HERE_SO", orderPartSeqId: "01", statusId: "OrderApproved",
                 vendorPartyId: "ORG_ZIZI_SERVICES", customerPartyId: "CustJqp", facilityId: "ZIRET_WH"})
-            // the receiver works for the selling organization too (a warehouse of one internal organization shipping another's)
-            const receiver = one("moqui.security.UserAccount", {username: "warehouse.receive"})
-            create("mantle.party.PartyRelationship", {relationshipTypeEnumId: "PrtAgent", fromPartyId: receiver.partyId,
-                toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgInternal", fromDate: ec.user.nowTimestamp})
         })
-        return asUser("warehouse.receive", () => ({
+        // the receiver works for the selling organization too (a warehouse of one internal organization shipping another's), in
+        // this feature alone: a later spec counts the organizations they work for
+        const works = {relationshipTypeEnumId: "PrtAgent", fromPartyId: one("moqui.security.UserAccount", {username: "warehouse.receive"}).partyId,
+            toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgInternal"}
+        withAuthzOff(() => create("mantle.party.PartyRelationship", {...works, fromDate: ec.user.nowTimestamp}))
+        const seen = asUser("warehouse.receive", () => ({
             other: post("Returns/Returns/newReturn", {direction: "customer", orderPart: "BOSS_WH_P14_OTHER_SO:01", facilityId: "ZIRET_WH",
                 displayId: "P14-SPEC-OTHER"}),
             own: post("Returns/Returns/newReturn", {direction: "customer", orderPart: "BOSS_WH_SO:01", facilityId: "ZIRET_WH",
@@ -514,6 +515,8 @@ feature("a receiver opens a customer return against their facility's organizatio
             otherMade: rows("mantle.order.return.ReturnHeader", {displayId: "P14-SPEC-OTHER"}).length,
             ownMade: rows("mantle.order.return.ReturnHeader", {displayId: "P14-SPEC-OWN"})
         }))
+        withAuthzOff(() => rows("mantle.party.PartyRelationship", works).forEach(row => row.delete()))
+        return seen
     },
     then({other, own, shippedHere, otherMade, ownMade}) {
         shippedHere == ""
