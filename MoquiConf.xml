@@ -58,22 +58,22 @@
         <!-- the IronStone apps, each a root under the apps screen mounted by its own name, so a design path such as
             Commons/Tasks is the URL /qapps/Commons/Tasks -->
         <screen location="component://webroot/screen/webroot/apps.xml">
-            <subscreens-item name="Commons" menu-title="Commons" menu-index="20" location="component://mr-boss/screen/Commons.xml"/>
-            <subscreens-item name="Comms" menu-title="Comms" menu-index="21" location="component://mr-boss/screen/Comms.xml"/>
-            <subscreens-item name="Sales" menu-title="Sales" menu-index="30" location="component://mr-boss/screen/Sales.xml"/>
-            <subscreens-item name="Marketing" menu-title="Marketing" menu-index="31" location="component://mr-boss/screen/Marketing.xml"/>
-            <subscreens-item name="CustomerService" menu-title="Customer Service" menu-index="32" location="component://mr-boss/screen/CustomerService.xml"/>
-            <subscreens-item name="Commerce" menu-title="Commerce" menu-index="33" location="component://mr-boss/screen/Commerce.xml"/>
-            <subscreens-item name="Products" menu-title="Products" menu-index="40" location="component://mr-boss/screen/Products.xml"/>
-            <subscreens-item name="Purchasing" menu-title="Purchasing" menu-index="41" location="component://mr-boss/screen/Purchasing.xml"/>
-            <subscreens-item name="Warehouse" menu-title="Warehouse" menu-index="42" location="component://mr-boss/screen/Warehouse.xml"/>
-            <subscreens-item name="Manufacturing" menu-title="Manufacturing" menu-index="43" location="component://mr-boss/screen/Manufacturing.xml"/>
-            <subscreens-item name="Maintenance" menu-title="Maintenance" menu-index="44" location="component://mr-boss/screen/Maintenance.xml"/>
-            <subscreens-item name="Accounting" menu-title="Accounting" menu-index="50" location="component://mr-boss/screen/Accounting.xml"/>
-            <subscreens-item name="People" menu-title="People" menu-index="51" location="component://mr-boss/screen/People.xml"/>
-            <subscreens-item name="Projects" menu-title="Projects" menu-index="52" location="component://mr-boss/screen/Projects.xml"/>
-            <subscreens-item name="Insights" menu-title="Insights" menu-index="60" location="component://mr-boss/screen/Insights.xml"/>
-            <subscreens-item name="Admin" menu-title="Admin" menu-index="61" location="component://mr-boss/screen/Admin.xml"/>
+            <subscreens-item name="Commons" menu-title="Commons" menu-index="20" menu-group="Business" location="component://mr-boss/screen/Commons.xml"/>
+            <subscreens-item name="Comms" menu-title="Comms" menu-index="21" menu-group="Business" location="component://mr-boss/screen/Comms.xml"/>
+            <subscreens-item name="Sales" menu-title="Sales" menu-index="30" menu-group="Business" location="component://mr-boss/screen/Sales.xml"/>
+            <subscreens-item name="Marketing" menu-title="Marketing" menu-index="31" menu-group="Business" location="component://mr-boss/screen/Marketing.xml"/>
+            <subscreens-item name="CustomerService" menu-title="Customer Service" menu-index="32" menu-group="Business" location="component://mr-boss/screen/CustomerService.xml"/>
+            <subscreens-item name="Commerce" menu-title="Commerce" menu-index="33" menu-group="Business" location="component://mr-boss/screen/Commerce.xml"/>
+            <subscreens-item name="Products" menu-title="Products" menu-index="40" menu-group="Business" location="component://mr-boss/screen/Products.xml"/>
+            <subscreens-item name="Purchasing" menu-title="Purchasing" menu-index="41" menu-group="Business" location="component://mr-boss/screen/Purchasing.xml"/>
+            <subscreens-item name="Warehouse" menu-title="Warehouse" menu-index="42" menu-group="Business" location="component://mr-boss/screen/Warehouse.xml"/>
+            <subscreens-item name="Manufacturing" menu-title="Manufacturing" menu-index="43" menu-group="Business" location="component://mr-boss/screen/Manufacturing.xml"/>
+            <subscreens-item name="Maintenance" menu-title="Maintenance" menu-index="44" menu-group="Business" location="component://mr-boss/screen/Maintenance.xml"/>
+            <subscreens-item name="Accounting" menu-title="Accounting" menu-index="50" menu-group="Business" location="component://mr-boss/screen/Accounting.xml"/>
+            <subscreens-item name="People" menu-title="People" menu-index="51" menu-group="Business" location="component://mr-boss/screen/People.xml"/>
+            <subscreens-item name="Projects" menu-title="Projects" menu-index="52" menu-group="Business" location="component://mr-boss/screen/Projects.xml"/>
+            <subscreens-item name="Insights" menu-title="Insights" menu-index="60" menu-group="Business" location="component://mr-boss/screen/Insights.xml"/>
+            <subscreens-item name="Admin" menu-title="Admin" menu-index="61" menu-group="Business" location="component://mr-boss/screen/Admin.xml"/>
             <!-- one Comms in the launcher: BOSS's, which mounts and extends the BasicComms screens; /qapps/BasicComms still
                 works (plans/archive/Comms-Framework.md §3.4) -->
             <subscreens-item name="BasicComms" menu-include="false"/>
