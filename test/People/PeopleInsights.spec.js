@@ -370,10 +370,12 @@ feature("an Assist or MCP question on a People dataset is refused, and no People
 feature("Reports' one render and its CSV as HR, and Preferences' one render as the People administrator", {
     when() {
         // this month as the period: the report reads through its last day, never into the next month's first
-        const month = ec.user.getPeriodRange("month", "0", null)
+        // (HR's own, who reads it)
         const dayOf = millis => ec.l10n.format(new Date(millis), "yyyy-MM-dd")
-        const lastDay = dayOf(Number(String(month[1])) - 1)
-        const nextDay = dayOf(Number(String(month[1])))
+        const [lastDay, nextDay] = asUser(users.hr, () => {
+            const end = Number(String(ec.user.getPeriodRange("month", "0", null)[1]))
+            return [dayOf(end - 1), dayOf(end)]
+        })
         const reports = asUser(users.hr, () =>
             page("Reports", {reportId: "headcount", groupBy: "department", reportDate_period: "month", reportDate_poffset: "0"})
         )

@@ -258,12 +258,14 @@ feature("the reviewed run waits in the queue, Accounting Home's work and the clo
         )
         const home = accounting(approver, "Home", {organizationPartyId: org})
         const queuePage = accounting(approver, "Inventory/ProductionCostClose", {organizationPartyId: org})
-        // the month holding now, by instants: a period's dates are UTC midnights, and formatted in the user's time zone
-        // its last day reads as the day before, so on a month's last day no month was found
-        const now = Number(ec.user.nowTimestamp)
-        const month = rows("mantle.party.time.TimePeriod", {partyId: org, timePeriodTypeId: "FiscalMonth"}).find(
-            row => Number(row.fromDate) <= now && now < Number(row.thruDate) + 86400000
-        )
+        // the organization's month, made when this is the first to ask for it
+        const month = system(() =>
+            call("mantle.ledger.LedgerServices.get#OrganizationFiscalTimePeriods", {
+                organizationPartyId: org,
+                filterDate: ec.user.nowTimestamp,
+                timePeriodTypeId: "FiscalMonth"
+            })
+        ).timePeriodList[0]
         const check = month
             ? asUser(approver, () =>
                   call(C + "check#ProductionClose", {
