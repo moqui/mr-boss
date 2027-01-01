@@ -76,8 +76,10 @@ along with this software (see the LICENSE.md file). If not, see
         filter = 'all'
         entryList = []
         hasMore = false
+        const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
         if (asked) {
-            const data = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity, recordId: recordId}).call()
+            const data = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity, recordId: recordId,
+                withoutHistory: !!mount.hide.recordChanges}).call()
             visible = !ec.message.hasError() && data.visible === true
             // a confidential case's notes and files reach no model (impl-people P21 review, PE-21): an agent's render of this
             // panel (Assist's screen session, the data tool) is told it is not available, as its RequestDetail's opted-out section
@@ -95,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 filterList = Array.from(data.filterList || [])
                 filter = filterList.some((item) => item.value === kinds) ? kinds : data.filter
                 const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity,
-                    recordId: recordId, kinds: filter, statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words}).call()
+                    recordId: recordId, kinds: filter, statusWords: mount.words, withoutHistory: !!mount.hide.recordChanges}).call()
                 if (!ec.message.hasError()) {
                     hasMore = out.hasMore === true
                     const reactionLabels = Object.fromEntries(Array.from(data.reactionList || []).map((item) => [item.key, item.label]))
