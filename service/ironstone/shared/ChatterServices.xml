@@ -721,7 +721,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="seenKeys"><description>The nextSeenKeys of the page before, comma separated (or a list)</description></parameter>
             <parameter name="pageSize" type="Integer" default="25"/>
             <parameter name="entry"><description>A communicationEventId: the timeline from that comment on</description></parameter>
-            <parameter name="statusWords" type="Map"><description>Words by statusId, said in place of the statuses' own in the changes of a task: of
+            <parameter name="statusWords" type="Map"><description>Words by statusId, said in place of the statuses' own in the changes of a task, and chatterNote for Note: of
                 an app that shows it in its own words (ScreenMount.js)</description></parameter>
             <parameter name="withoutHistory" type="Boolean" default="false"><description>For an app whose page has the history of its records in words of its own: what was said and the files
                 alone, whatever kinds says, with no change of a field</description></parameter>
@@ -931,7 +931,8 @@ along with this software (see the LICENSE.md file). If not, see
                         const typeInfo = decorated.isPrivate ? ['sym_o_lock', 'warning', 'Private note'] : entry.kind === 'note'
                             ? ['sym_o_sticky_note_2', 'grey-7', 'Note'] : (messageTypes[type] || ['sym_o_forum', 'info', type || 'Message'])
                         const parts = bodyParts(entry.body, entry.contentType)
-                        Object.assign(decorated, {key: 'ce-' + entry.communicationEventId, icon: typeInfo[0], color: typeInfo[1], kindLabel: L(typeInfo[2]),
+                        Object.assign(decorated, {key: 'ce-' + entry.communicationEventId, icon: typeInfo[0], color: typeInfo[1],
+                            kindLabel: (typeInfo[2] === 'Note' && statusWords?.chatterNote) || L(typeInfo[2]),
                             communicationEventId: entry.communicationEventId, communicationEventTypeId: type, bodyHtml: parts.bodyHtml, quotedHtml: parts.quotedHtml,
                             toName: entry.kind === 'message' && entry.toPartyId && entry.toPartyId !== entry.authorPartyId ? (names[entry.toPartyId] || null) : null,
                             parentCommEventId: entry.parentCommEventId || null,
