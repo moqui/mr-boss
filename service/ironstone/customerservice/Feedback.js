@@ -345,7 +345,8 @@ function episodeText(invitation) {
 // get#CaseResponse: one invited response of the user's organizations: the form as of its date with each answer (a choice
 // as its label), the score, the case (a link when the user may open it), the episode, the invitation's dates and the
 // follow-up. A service manager reads it all; an agent of the follow-up team reads it without its text answers unless the
-// customer agreed to be contacted. A case of a restricted queue the manager may not open answers as a missing response.
+// customer agreed to be contacted (the form's contactOk field). A case of a restricted queue the manager may not open answers
+// as a missing response.
 function getCaseResponse(p) {
     const userScope = cs.required()
     const invitation = blank(p.formResponseId) ? null : one(INVITATION, {formResponseId: p.formResponseId})
@@ -365,6 +366,7 @@ function getCaseResponse(p) {
     const answers = response.responseMap || {}
     const consent = fields.some(
         field =>
+            field.fieldName === feedback.consentField &&
             field.fieldTypeEnumId === "DBFFT_check" &&
             String(answers[field.fieldName] || "")
                 .split(",")
