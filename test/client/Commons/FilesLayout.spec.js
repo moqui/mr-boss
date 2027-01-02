@@ -147,6 +147,63 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
     }
 })
 
+feature("Esc asks before it drops what was typed in the text editor, once also on Back, and closes an untouched one", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        const settle = () => page.evaluate(async () => { await new Promise(resolve => setTimeout(resolve, 400)); return true })
+        const open = () => {
+            page.evaluate(() => { vm.$refs.files.openEditor({driveId: "DR", path: "Docs/plan.txt", name: "plan.txt"}); return true })
+            page.waitFor(() => document.querySelector('textarea[name="textBody"]')?.value === "as it was")
+        }
+        const seen = () => page.evaluate(() => ({open: vm.$refs.files.editor.open, text: vm.$refs.files.editor.text,
+            asked: Array.from(document.querySelectorAll(".q-dialog-plugin")).filter(el => el.innerText.includes("Close this without saving what you typed?")).length}))
+        const answer = name => { page.locator(".q-dialog-plugin").getByRole("button", {name, exact: true}).click(); settle() }
+        page.evaluate(() => { answers.text = () => ({text: "as it was", digest: "D1"}); return true })
+        const area = page.locator('textarea[name="textBody"]')
+        open()
+        settle()
+        page.keyboard.press("Escape")
+        settle()
+        const untouched = seen()
+        open()
+        area.fill("mine")
+        page.keyboard.press("Escape")
+        settle()
+        const asked = seen()
+        answer("Cancel")
+        const kept = seen()
+        page.keyboard.press("Escape")
+        settle()
+        answer("Confirm")
+        const dropped = seen()
+        // the phone's Back asks by itself
+        open()
+        area.fill("mine")
+        page.evaluate(() => { moqui.back.pop(); return true })
+        settle()
+        const back = seen()
+        answer("Confirm")
+        const gone = seen()
+        // Cancel is its own answer
+        open()
+        area.fill("mine")
+        page.getByRole("button", {name: "Cancel", exact: true}).click()
+        settle()
+        const cancelled = seen()
+        page.close()
+        return {untouched, asked, kept, dropped, back, gone, cancelled}
+    },
+    then({untouched, asked, kept, dropped, back, gone, cancelled}) {
+        ;[untouched.open, untouched.asked] == [false, 0]
+        asked == {open: true, text: "mine", asked: 1}
+        kept == {open: true, text: "mine", asked: 0}
+        ;[dropped.open, dropped.asked] == [false, 0]
+        ;[back.open, back.asked] == [true, 1]
+        ;[gone.open, gone.asked] == [false, 0]
+        ;[cancelled.open, cancelled.asked] == [false, 0]
+    }
+})
+
 feature("Save anyway and Replace say that the old file stays as a version only on a drive that keeps versions", {
     when() {
         const page = filesPage({width: 1080, height: 900})

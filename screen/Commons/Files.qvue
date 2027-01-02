@@ -581,8 +581,9 @@ along with this software (see the LICENSE.md file). If not, see
     </m-dialog>
 
     <!-- ===== A text or markdown file: new, or an edit as a new version; it stays while a save is on its way, as the save may be refused,
-        and with a text that met someone else's save only Cancel and its close button close it ===== -->
-    <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :persistent="editor.saving || !!editor.changed" :title="editor.isNew ? t('New file') : editor.name" width="900">
+        and with a text that met someone else's save only Cancel and its close button close it. Before that the close button, Esc and a click
+        beside it ask first when something was typed ===== -->
+    <m-dialog :model-value="editor.open" @update:model-value="leaveEditor" :persistent="editor.saving || !!editor.changed" :title="editor.isNew ? t('New file') : editor.name" width="900">
         <m-text-line v-if="editor.isNew" v-model="editor.name" name="textName" :label="t('Name')" class="q-mb-sm"></m-text-line>
         <div v-if="editor.loading" class="q-pa-lg text-center"><q-spinner></q-spinner></div>
         <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="editorType(editor.name)" :file-name="editor.name" rows="16" :label="t('Text')"></m-text-area>
@@ -1731,6 +1732,7 @@ module.exports = {
             if (!this.canWriteHere) return;
             this.editor = { open: true, isNew: true, folder: this.path, path: '', name: kind === 'md' ? t('Note') + '.md' : t('Untitled') + '.txt',
                 text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId, digest: null, crlf: false, changed: null };
+            this.editor.was = { name: this.editor.name, text: this.editor.text };
         },
         openEditor(row) {
             this.preview.open = false;
@@ -1742,8 +1744,16 @@ module.exports = {
                 editor.text = (result.json || {}).text || '';
                 editor.digest = (result.json || {}).digest || null;
                 editor.crlf = (result.json || {}).crlf === true;
+                editor.was = { name: editor.name, text: editor.text };
                 editor.loading = false;
             }, (err) => { editor.open = false; moqui.handleAjaxError(err); });
+        },
+        leaveEditor(open) {
+            const editor = this.editor;
+            if (open || editor.saving) return;
+            const typed = !editor.loading && !editor.changed && (editor.name !== editor.was.name || (editor.text || '') !== editor.was.text || !!editor.note);
+            if (!typed || moqui.back.agreed) { editor.open = false; return; }
+            moqui.confirmAction(this.t('Close this without saving what you typed?')).then((agreed) => { if (agreed && !editor.saving) editor.open = false; });
         },
         // an edit is saved only over the file as it was read: one changed since then answers changed, and the text stays here.
         // Anyway saves over the file as that answer had it, so one more save by someone else asks again, or makes the file anew
