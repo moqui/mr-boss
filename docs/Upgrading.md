@@ -6,6 +6,18 @@ changed gets the change only by loading its file; one made before December 2026 
 has the order). A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## Stock requests and the lists of choices (January 2027)
+
+No file to load. What works differently:
+
+- A stock request is submitted and cancelled by who raised it or by a stock planner, and completed by the move role or a stock planner.
+- Supplier360 in Manufacturing and in Warehouse opens a supplier of the user's organizations or a shared one (`_NA_`), as in
+  Purchasing. One with no owner opens there only for an administrator of every organization: give it an owner.
+- The products and categories offered for inspections, counts, transfers, approval steps and return policies are those of the user's
+  organizations, the shared ones and those with no owner.
+
+Mantle's side, with who reaches supply plans, dispositions and equipment places: mr-mantle `docs/Upgrading.md`.
+
 ## A business alert by email (December 2026)
 
 A user may choose email for **Business alerts** in Settings, Notifications, which the alert's topic had no message for. Load its

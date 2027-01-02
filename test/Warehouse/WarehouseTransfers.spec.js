@@ -64,11 +64,15 @@ feature("a stock request's detail shows its progress, approval for the stock pol
         return {
             mover: detail("warehouse.move"),
             planner: detail("warehouse.planner"),
+            reader: detail("warehouse.read"),
             home: asUser("warehouse.read", () => Array.from(invoke("ironstone.warehouse.HomeServices.get#Home",
                 {facilityId: ids.facilityId}).queueRows).find(row => row.operation === "transfers"))
         }
     },
-    then({mover, planner, home}) {
+    then({mover, planner, reader, home}) {
+        // the mover raised it: who did, or plans the stock, cancels it
+        mover.stockRequest.canCancel && planner.stockRequest.canCancel
+        reader.requestFound && !reader.stockRequest.canCancel
         mover.requestFound
         mover.itemRows[0].requested == "4" && mover.itemRows[0].approved == "0"
         !mover.stockRequest.canApprove && !mover.stockRequest.canAllocate
@@ -76,6 +80,18 @@ feature("a stock request's detail shows its progress, approval for the stock pol
         mover.fromFacilities.some(option => option.key === ids.facilityId)
         home.readyCount >= 2
         home.waitingCount == 0
+    }
+})
+
+feature("the product choices of a transfer are those of the user's organizations and the shared ones", {
+    when() {
+        const choices = term =>
+            Array.from(invoke(transfers + "get#TransferChoices", {choice: "products", term}).resultList).map(row => row.value)
+        return asUser("warehouse.move", () => ({own: choices("BOSS_WH_TRF"), others: choices("BOSS_PRD_OWN")}))
+    },
+    then({own, others}) {
+        own.includes("BOSS_WH_TRF")
+        others == []
     }
 })
 

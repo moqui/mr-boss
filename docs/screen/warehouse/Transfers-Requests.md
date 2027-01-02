@@ -70,4 +70,5 @@ what remains.
 
 Everyone in Warehouse sees the transfers and requests of their facilities and may make a stock request. New transfer,
 dispatch moves and Allocate need the move role; Pick the pick role; Send stock the issue role; Ship the ship or issue
-role; Receive the receive role; Receive output the issue role. Approving a stock request needs the stock planner role.
+role; Receive the receive role; Receive output the issue role. Approving a stock request needs the stock planner role. Who raised a request, or a
+stock planner, submits and cancels it; the move role or a stock planner completes it.

@@ -548,6 +548,16 @@ const choiceFinds = {
     },
     products(userScope, p) {
         let query = find("mantle.product.Product", {productTypeEnumId: "PtAsset"}).orderBy("productName").limit(choiceLimit)
+        if (!userScope.unrestricted)
+            query = query.condition(
+                cf().makeCondition(
+                    [
+                        cf().makeCondition("ownerPartyId", "in", userScope.organizationPartyIds.concat(["_NA_"])),
+                        cf().makeCondition("ownerPartyId", "is-null", null)
+                    ],
+                    "or"
+                )
+            )
         if (p.term)
             query = query.condition(
                 cf().makeCondition(
@@ -698,6 +708,15 @@ function requestPage(paged, pageRows) {
     })
     return out
 }
+// Whether the user raised the request: filed it, or is its Reporter now (Commons' rule, RequestServices.xml check#RequestAccess)
+function raisedByUser(request) {
+    const partyId = ec.user.userAccount?.partyId
+    if (!partyId) return false
+    if (request.filedByPartyId === partyId) return true
+    return rows("mantle.request.RequestParty", {requestId: request.requestId, partyId, roleTypeId: "Reporter"}).some(row =>
+        lib.active(row)
+    )
+}
 function requestDetail(p) {
     const request = p.requestId ? one("mantle.request.Request", {requestId: p.requestId}) : null
     if (!request || request.requestTypeEnumId !== "RqtInventory") return {requestFound: false}
@@ -720,6 +739,9 @@ function requestDetail(p) {
             requirementText: Array.from(row.requirementIds || []).join(", ")
         })
     )
+    // who raised it sends and cancels it, as does who plans the stock; who moves stock, or plans it, says that it is complete
+    const plans = !!caps.policyPlan
+    const mine = plans || raisedByUser(request)
     const allReceived = itemRows.length > 0 && itemRows.every(row => number(row.remaining) === 0)
     // the facilities stock may come from: the request's facility (a move) and its owner's other facilities in scope
     const fromFacilities = Array.from(
@@ -748,11 +770,11 @@ function requestDetail(p) {
                 : "not set",
             requestDateText: dateText(request.requestDate),
             canAddItem: ["ReqDraft", "ReqSubmitted"].includes(request.statusId),
-            canSubmit: draft && itemRows.length > 0,
-            canApprove: ["ReqSubmitted", "ReqReviewed"].includes(request.statusId) && !!caps.policyPlan,
+            canSubmit: draft && itemRows.length > 0 && mine,
+            canApprove: ["ReqSubmitted", "ReqReviewed"].includes(request.statusId) && plans,
             canAllocate: inProgress && !!caps.move,
-            canComplete: inProgress && allReceived,
-            canCancel: ["ReqDraft", "ReqSubmitted", "ReqReviewed"].includes(request.statusId)
+            canComplete: inProgress && allReceived && (plans || !!caps.move),
+            canCancel: ["ReqDraft", "ReqSubmitted", "ReqReviewed"].includes(request.statusId) && mine
         },
         itemRows,
         fromFacilities
