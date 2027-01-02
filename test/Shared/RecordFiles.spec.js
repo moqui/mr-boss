@@ -586,9 +586,11 @@ feature("a record folder's file previews by its kind, a path outside the folder 
         const outside = call_("preview", Object.assign({ drivePath: "request/OTHER_REQUEST/content_X/x.txt" }, request))
         const zip = call_("downloadZip", request)
         const hidden = call_("downloadZip", { recordEntity: "mantle.party.Party", recordId: "BOSS_TEST_FILES_PRIVATE" })
-        return { text, picture, map, outside, zip, hidden }
+        // the files of one zip are held to the size that a drive's are
+        const large = withConf("resource-facade/drive-share@user-zip-max-bytes", "10", () => call_("downloadZip", request))
+        return { text, picture, map, outside, zip, hidden, large }
     },
-    then({ text, picture, map, outside, zip, hidden }) {
+    then({ text, picture, map, outside, zip, hidden, large }) {
         text.status == 200
         text.json.kind == "text"
         text.json.text.includes("Shared calendar in Commons")
@@ -603,6 +605,7 @@ feature("a record folder's file previews by its kind, a path outside the folder 
         zip.status == 200
         zip.output.startsWith("PK")
         hidden.status == 400
+        large.status == 400 && large.errors.includes("too large to download as one zip")
     },
 })
 

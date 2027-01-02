@@ -1008,7 +1008,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>All the record's files as one zip (Big-Reviews1 6.4, Joins A2-06): the files get#RecordFiles lists for the user,
             each read through get#RecordFile, so a file the user may not read (a payment's check image, an approved agreement's, an
             issued purchase order's or a supplier's quote's prices, a client contact's internal files) is not in it. A file that cannot be read is left
-            out and counted (skippedCount), the others go in. Written under runtime://tmp/drive-zip for the
+            out and counted (skippedCount), the others go in. Files of more than resource-facade/drive-share user-zip-max-bytes in all
+            are refused before anything is written, as a drive's are (FileServices.download#Zip). Written under runtime://tmp/drive-zip for the
             caller to send and remove (sendResourceResponse's removeAfter; clean#DriveTempFiles takes one that stays); the
             files of the record's folder that have no content row are not in it.</description>
         <in-parameters>
@@ -1052,22 +1053,15 @@ along with this software (see the LICENSE.md file). If not, see
                     used.add(candidate.toLowerCase())
                     return candidate
                 }
-                for (const file of files) {
+                // a file that cannot be read is left out and counted
+                const read = (file, use) => {
                     ec.message.pushErrors()
                     try {
                         const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFile').parameters({recordEntityName: recordEntityName,
                             recordId: recordId, contentKey: file.contentKey}).call()
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                        if (out.contentBytes) {
-                            const location = `${folder}/${staged.length}`
-                            ec.resource.getLocationReference(location).putBytes(out.contentBytes)
-                            staged.push(location)
-                            entries.push({path: entryName(out.fileName || file.fileName), location})
-                        } else if (out.contentLocation) {
-                            entries.push({path: entryName(out.fileName || file.fileName), location: out.contentLocation})
-                        } else {
-                            skippedCount++
-                        }
+                        if (out.contentBytes || out.contentLocation) use(out)
+                        else skippedCount++
                     } catch (error) {
                         skippedCount++
                         ec.logger.warn(`Record files zip of ${recordEntityName} ${recordId}: ${file.fileName} left out: ${error && error.message ? error.message : error}`)
@@ -1076,7 +1070,29 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.popErrors()
                     }
                 }
+                // the sizes first; a file that comes as its bytes is read again when it is written, so they are not all held at once
+                const room = ec.resource.script('component://framework/service/org/moqui/resource/DrivePaths.js').zipRoom()
+                const found = []
+                for (const file of files) {
+                    read(file, (out) => {
+                        room.add(out.contentBytes ? out.contentBytes.length : ec.resource.getLastChange(out.contentLocation)?.size)
+                        found.push({file, location: out.contentBytes ? null : out.contentLocation, fileName: out.fileName || file.fileName})
+                    })
+                    if (room.full()) {
+                        ec.message.addError(ec.l10n.localize('This folder is too large to download as one zip; download its folders or files one at a time'))
+                        return
+                    }
+                }
                 try {
+                    for (const {file, location, fileName} of found) {
+                        if (location) { entries.push({path: entryName(fileName), location}); continue }
+                        read(file, (out) => {
+                            const copy = `${folder}/${staged.length}`
+                            ec.resource.getLocationReference(copy).putBytes(out.contentBytes)
+                            staged.push(copy)
+                            entries.push({path: entryName(fileName), location: copy})
+                        })
+                    }
                     if (!entries.length) { ec.message.addError(ec.l10n.localize('None of these files may be downloaded')); return }
                     zipLocation = `${folder}.zip`
                     const written = ec.resource.writeZip(zipLocation, entries)
