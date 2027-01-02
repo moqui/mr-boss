@@ -532,7 +532,7 @@ module.exports = {
             if (!this.note || !info || info.kind === 'anchor' || info.kind === 'none') return null;
             if (info.image) return this.imageSource(href);
             const target = moqui.markdown.pageTarget(href, this.note);
-            return target && { href: this.$root.linkBasePath + '/Commons/Knowledge?' + moqui.objToSearch({ wikiSpaceId: target.wikiSpaceId, pagePath: target.pagePath }),
+            return target && { href: this.linkPath.replace(/Notes$/, 'Knowledge') + '?' + moqui.objToSearch({ wikiSpaceId: target.wikiSpaceId, pagePath: target.pagePath }),
                 missing: target.found === false, title: target.found === false ? this.t('This page has not been made yet') : '' };
         },
         openFile(file) {
