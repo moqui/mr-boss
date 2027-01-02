@@ -25,7 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
             applies): participantList, each {participantKey, ownerApp, title, resourceKind, state (ready, unavailable: the caller
             lacks the owner's permission, failed: the lookup failed, named without its diagnostics), resourceList, pauses}; and
             participantSteps, the steps mantle.party.IdentityServices.start#Lifecycle takes (a pause per participant that has one, a
-            transfer per resource). A registration naming a missing service, or one without the owned-resource contract, is logged
+            transfer per resource), and unansweredList, the participants not ready, which a disable records as not looked up. A
+            registration naming a missing service, or one without the owned-resource contract, is logged
             by name and left out. For the kind disable, what belongs to the person and not to the account (ofPerson of the lookup)
             is left out while the person has another account that is open: it stays with them, and keptCount says how much. Needs
             ADMIN_IDENTITY_VIEW.</description>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="participantList" type="List"/>
             <parameter name="participantSteps" type="List"/>
+            <parameter name="unansweredList" type="List"/>
             <parameter name="resourceCount" type="Integer"/>
             <parameter name="keptCount" type="Integer"/>
         </out-parameters>

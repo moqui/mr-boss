@@ -186,7 +186,10 @@ function findOwnedResources(p) {
         participantSteps.push(...transferSteps(row, entry.resourceList))
     }
     const resourceCount = participantList.reduce((count, entry) => count + entry.resourceList.length, 0)
-    return {participantList, participantSteps, resourceCount, keptCount}
+    const unansweredList = participantList
+        .filter(entry => entry.state !== "ready")
+        .map(({participantKey, title}) => ({participantKey, title}))
+    return {participantList, participantSteps, unansweredList, resourceCount, keptCount}
 }
 
 // ===== find#LeaverResources =====
@@ -349,8 +352,9 @@ function transferOwnedResource(p) {
 function startOperation(p) {
     const kind = text(p.kind)
     let participantSteps = []
+    let unansweredList = []
     if (kind === "disable" || kind === "removeOrganization")
-        participantSteps = findOwnedResources({userId: p.userId, kind}).participantSteps
+        ({participantSteps, unansweredList} = findOwnedResources({userId: p.userId, kind}))
     const out =
         ec.service
             .sync()
@@ -363,7 +367,8 @@ function startOperation(p) {
                 reason: text(p.reason) || null,
                 expectedRevision: text(p.expectedRevision) || null,
                 operationKey: text(p.operationKey) || null,
-                participantSteps
+                participantSteps,
+                unansweredList
             })
             .call() || {}
     return out
