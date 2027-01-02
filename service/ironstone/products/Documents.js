@@ -81,7 +81,8 @@ function run(op, parameters) {
             document: null,
             versionRows: [],
             conflictRows: [],
-            diff: null
+            diff: null,
+            diffMessage: null
         })
         out.driveOptions =
             call("ironstone.products.CatalogServices.get#CatalogOptions", {optionNames: ["drives"]}).options?.drives || []
