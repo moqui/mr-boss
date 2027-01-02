@@ -192,7 +192,7 @@ amount, group, number of approvers and order of steps are rows of `ApprovalPolic
 
 An organization that wants a second person for each of them sets `paymentApprovalAmount` to 0, `invoiceApprovalRequired`,
 `approvalGateEnabled`, `supplierApprovalRequired` and `orderApprovalRequired` to `Y`, and leaves the settings for one's own
-approval off. Raising or removing the payment amount, and turning on self approval in accounting, take
+approval off. Raising or removing the payment amount, and turning on self approval in accounting, in a write of the row too, take
 `ACCOUNTING_SELF_APPROVAL`, beside the right to administer accounting. An approval names the revision it is of, so a
 record changed since is approved again.
 
