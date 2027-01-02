@@ -175,8 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (!parent) {
                             call('create#mantle.party.communication.CommunicationEventRecord', {communicationEventId: id, recordEntityName: 'moqui.resource.GitMergeRequest',
                                 recordId: mr.mergeRequestId, linkedByUserId: ec.user.userId, linkedDate: ec.user.nowTimestamp})
-                            call('mantle.work.GitServices.store#ReviewAnchor', {communicationEventId: id, mergeRequestId: mr.mergeRequestId, path: 'src/tree.js', newLine: 7,
-                                lineText: "const expanded = new Set(JSON.parse(localStorage.getItem('tree.expanded') || '[]'))"})
+                            call('mantle.work.GitServices.store#ReviewAnchor', {communicationEventId: id, mergeRequestId: mr.mergeRequestId, path: 'src/tree.js', newLine: 7})
                         }
                         return id
                     })
