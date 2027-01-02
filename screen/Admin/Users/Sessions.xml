@@ -79,10 +79,19 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
-        <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#Users', {text:(text || null), organizationPartyId:(organizationPartyId || null), pageSize:200}, ec.l10n.localize('Sessions are not available to you.'))"/>
-        <set field="usersFound" from="called.out"/>
-        <set field="failure" from="called.failure"/>
-        <set field="userIds" from="(usersFound?.userList || []).map(row => row.userId)"/>
+        <script><![CDATA[
+            // every page of the users found: the sessions are of all of them
+            failure = null
+            userIds = []
+            for (let pageIndex = 0, more = true; more; pageIndex++) {
+                const users = ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#Users',
+                    {text: text || null, organizationPartyId: organizationPartyId || null, pageIndex, pageSize: 200}, ec.l10n.localize('Sessions are not available to you.'))
+                failure = users.failure
+                const ids = Array.from(users.out?.userList || []).map(row => row.userId)
+                userIds.push(...ids)
+                more = !failure && ids.length > 0 && userIds.length < Number(users.out.userListCount || 0)
+            }
+        ]]></script>
         <if condition="userIds.length">
             <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('org.moqui.admin.IdentityServices.find#Sessions',
                     {userIdList:userIds, activeOnly:(recent !== 'Y'), sinceDays:7, limit:200}, ec.l10n.localize('Sessions are not available to you.'))"/>

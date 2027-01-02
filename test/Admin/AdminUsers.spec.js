@@ -85,6 +85,20 @@ feature("UserDetail shows the shared identity by the operator's organization alo
     }
 })
 
+feature("Sessions lists where the users that the operator's find gives are signed in", {
+    when() {
+        const {username} = system(() => ec.entity.find("moqui.security.UserAccount").condition("userId", ids.retailUserId).one())
+        const pages = asUser(users.identity, () =>
+            [{}, {text: username}, {text: "nobody-by-this-name"}].map(find => page("Users/Sessions", find))
+        )
+        return {pages}
+    },
+    then({pages}) {
+        pages.every(({status, errors}) => status == 200 && errors.length == 0)
+        pages.map(({output}) => output.includes(visits.retail)) == [true, true, false]
+    }
+})
+
 feature("the Retail operator signs a Retail user out, and is refused the shared identity's session and a Services identity", {
     when() {
         return asUser(users.identity, () => ({
