@@ -8,6 +8,8 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const maintenance = ec.resource.script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
 const notChanged = ec.resource.script("component://mr-boss/service/ironstone/shared/NotChanged.js")
 const {find, one, denied, ms} = lib
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+const {atWork} = ec.resource.script("component://mr-mantle/service/mantle/facility/HouseholdResources.js")
 const L = (words) => ec.l10n.localize(words)
 
 const statusColors = {
@@ -143,7 +145,8 @@ function participantParty(userId, permission) {
     return one("moqui.security.UserAccount", {userId: text(userId)})?.partyId || null
 }
 // A party's open work orders (a current Assignee on an open managed root or on a step of one, P6/F113) and the equipment it holds
-// now (a current custodian or operator), as ids; counts are what the participant shows.
+// now (a current custodian or operator), as ids; counts are what the participant shows. What they do and have at home is no employer's: no
+// repair of a household, and nothing that one owns (HouseholdResources.js atWork).
 function openAssignments(partyId) {
     const found = {workOrders: [], custody: [], bookingApprovals: []}
     if (!partyId) return found
@@ -165,7 +168,8 @@ function openAssignments(partyId) {
         ))
             if (!["WeComplete", "WeClosed", "WeCancelled"].includes(row.statusId)) roots.add(row.rootWorkEffortId)
         const orders = Array.from(
-            find("mantle.work.maintenance.MaintenanceWorkOrderDetail")
+            households
+                .ofBusinesses(find("mantle.work.maintenance.MaintenanceWorkOrderDetail"), "organizationPartyId")
                 .condition("workEffortId", "in", Array.from(roots))
                 .condition("statusId", "in", openStatuses)
                 .selectField("workEffortId")
@@ -173,12 +177,14 @@ function openAssignments(partyId) {
         )
         found.workOrders = orders.map(row => row.workEffortId)
     }
-    found.custody = Array.from(
-        find("mantle.product.asset.AssetPartyAssignment", {partyId})
-            .condition("roleTypeId", "in", ["Custodian", "Operator"])
-            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .selectField("assetId,roleTypeId,assetPartyAssignmentId")
-            .list()
+    found.custody = atWork(
+        Array.from(
+            find("mantle.product.asset.AssetPartyAssignment", {partyId})
+                .condition("roleTypeId", "in", ["Custodian", "Operator"])
+                .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
+                .selectField("assetId,roleTypeId,assetPartyAssignmentId")
+                .list()
+        )
     ).map(row => row.assetId + "|" + row.roleTypeId + "|" + row.assetPartyAssignmentId)
     // P15: the rooms and equipment whose bookings the party approves now (BookingApprover)
     found.bookingApprovals = Array.from(
