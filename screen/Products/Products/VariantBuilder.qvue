@@ -57,7 +57,7 @@
 </div></template>
 <script>
 module.exports = {
-    data(){return {form:{productId:'',productTypeEnumId:'PtAsset',groups:[],copyFields:null,copyCategoryMembers:'N'},sourceOptions:[],groupOptions:[],copyFieldOptions:[],variantTypes:[{value:'PtAsset',label:'Asset'}],categoryCopyAllowed:false,filters:{},axes:[],axisX:'',axisY:'',rows:[],selected:[],revision:'',totalCount:0,pageIndex:0,pageSize:50,batchLimit:1000,busy:false,error:'',listView:false,results:[],summary:'',operationKey:'',pendingCount:0,operationTotal:0,resultPage:0,requestSeq:0,requestKind:'',disposed:false,requestPath:null}},
+    data(){return {form:{productId:'',productTypeEnumId:'PtAsset',groups:[],copyFields:null,copyCategoryMembers:'N'},sourceOptions:[],groupOptions:[],copyFieldOptions:[],variantTypes:[{value:'PtAsset',label:'Asset'}],categoryCopyAllowed:false,filters:{},axes:[],axisX:'',axisY:'',rows:[],selected:[],revision:'',totalCount:0,pageIndex:0,pageSize:50,batchLimit:1000,busy:false,due:false,error:'',listView:false,results:[],summary:'',operationKey:'',pendingCount:0,operationTotal:0,resultPage:0,requestSeq:0,requestKind:'',disposed:false,requestPath:null}},
     computed:{screenPath(){return this.$root.basePath+'/'+this.$root.currentPathList.join('/')},phone(){return this.$q.screen.lt.sm},axisChoices(){return this.axes.map(a=>({value:a.enumId,label:a.description}))},extraAxes(){return this.axes.filter(a=>a.enumId!==this.axisX&&a.enumId!==this.axisY)},existingOnPage(){return this.rows.filter(r=>r.existingProductId).length}},
     methods:{
         async request(name,params,post,path){
@@ -76,21 +76,25 @@ module.exports = {
         // A typed key names another operation: its earlier results no longer apply, nor does a read or run of the old key.
         // A preview, generate or queue in flight keeps its own results: a queue's key is the batch it stored (PRD-UI-036).
         operationChanged(){if(this.busy&&this.requestKind==='operation')this.cancelRequests();this.clearResults()},
-        invalidate(){this.cancelRequests();this.revision='';this.selected=[]},
+        invalidate(){this.cancelRequests();this.hidePreview();this.selected=[]},
+        hidePreview(){this.revision='';if(moqui.watch)moqui.watch.unshown(this,['preview'])},
+        // Others' changes: the preview as it is now, with what is ticked. Not while a request of the user's is on its way, which it would end.
+        takeChanges(){if(!this.revision)return;this.due=this.busy;if(!this.busy)return this.load(this.pageIndex,true,true)},
         sourceChanged(){this.invalidate();this.clearResults();this.operationKey='';this.rows=[];this.totalCount=0;this.sourceOptions=[];this.axes=[];this.groupOptions=[];this.copyFieldOptions=[];this.form.copyFields=null;this.form.groups=[];this.form.copyCategoryMembers='N';this.filters={};this.axisX='';this.axisY=''},
-        async load(page,keep){
+        async load(page,keep,taken){
             if(this.disposed||this.requestPath!==this.screenPath)return false;
             const owner=this.begin(),old=this.revision,params=Object.assign(this.parameters(),{pageIndex:page,pageSize:this.pageSize});
             try{
                 const out=await this.request('preview',params,false,owner.path);if(!this.current(owner))return false;
-                if(!keep||old!==out.previewRevision)this.selected=[];
+                if(taken)this.selected=this.selected.filter(key=>!(out.rows||[]).some(r=>r.featureKey===key&&!r.allowed));
+                else if(!keep||old!==out.previewRevision)this.selected=[];
                 this.sourceOptions=[{value:out.product.productId,label:out.product.productName+' ('+out.product.productId+')'}];
                 this.rows=out.rows||[];this.axes=out.featureTypeInfoList||[];this.groupOptions=out.groupOptions||[];this.copyFieldOptions=out.copyFieldOptions||[];
                 this.variantTypes=out.variantTypes||this.variantTypes;this.form.copyFields=out.copyFields||[];this.categoryCopyAllowed=out.categoryCopyAllowed;
                 this.totalCount=out.totalCount||0;this.pageIndex=out.pageIndex||0;this.revision=out.previewRevision;this.batchLimit=out.batchLimit;
                 this.axisX=this.axes.some(a=>a.enumId===this.axisX)?this.axisX:this.axes[0]?.enumId||'';this.axisY=this.axes.some(a=>a.enumId===this.axisY)?this.axisY:this.axes[1]?.enumId||'';
                 return true;
-            }catch(e){if(this.current(owner)){this.error=String(e.message||e);this.revision=''}return false}
+            }catch(e){if(this.current(owner)){this.error=String(e.message||e);if(!taken)this.hidePreview()}return false}
             finally{if(this.current(owner))this.busy=false}
         },
         axisOptions(axis){return axis.featureInfoList.map(f=>({value:f.productFeatureId,label:f.description}))},axisLabel(id){return this.axes.find(a=>a.enumId===id)?.description||id},axisChanged(which){if(this.axisX===this.axisY){const other=this.axes.find(a=>a.enumId!==(which==='x'?this.axisX:this.axisY))?.enumId||'';if(which==='x')this.axisY=other;else this.axisX=other}this.filters={};this.load(0,true)},
@@ -128,6 +132,7 @@ module.exports = {
         openTwin(){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('VariantBuilderTui').join('/')+'?productId='+encodeURIComponent(this.form.productId||''))},
         openProduct(id){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('Product360').join('/')+'?productId='+encodeURIComponent(id))},
         fromParameters(){if(this.disposed||this.requestPath!==this.screenPath)return;const id=this.$root.currentParameters?.productId||'';if(id!==this.form.productId){this.sourceChanged();this.form.productId=id;if(id)this.load(0)}}
-    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.requestPath=this.screenPath;this.fromParameters()},beforeUnmount(){this.disposed=true;this.cancelRequests()}
+    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}},busy(busy){if(!busy&&this.due)this.takeChanges()}},
+    created(){if(moqui.watch)moqui.watch.follow(this,this.screenPath,()=>this.takeChanges(),['preview'])},mounted(){this.requestPath=this.screenPath;this.fromParameters()},beforeUnmount(){this.disposed=true;this.cancelRequests()}
 };
 </script>

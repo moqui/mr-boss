@@ -499,3 +499,181 @@ feature("Timeline, of work items and of a mounted schedule, and Team planner rea
         ;[items, shifts, planner].every(one => one.follow.there && one.follow.first.length === 1) == true
     }
 })
+
+feature("Skills matrix, Station, Store categories and My time read again what they show, and what is typed, chosen or ticked stays", {
+    when() {
+        const seen = (file, path, answers, name, root, act) => {
+            const page = screenPage(file, path, answers, {root: {currentParameters: root || {}}})
+            const follow = followed(page)
+            const out = Object.assign({follow}, page.evaluate(act))
+            page.close()
+            return out
+        }
+        const cell = {skillTypeEnumId: "S1", levelText: "3", level: 3, revision: "1"}
+        const person = (partyId, cells) => ({partyId, personName: partyId, canEvaluate: true, cells})
+        const skills = seen("People/Development/SkillsMatrix.qvue", ["People", "Development", "SkillsMatrix"], {matrix: {matrix: {canEvaluate: true,
+            peopleCount: 1, peoplePageIndex: 0, columns: [{skillTypeEnumId: "S1", skillName: "Welding"}], levelOptions: [{value: "3", label: "3"}], rows: [person("P1", [cell])]}}},
+        "matrix", {unitPartyId: "U1"}, async () => {
+            screenVm.openEvaluate(screenVm.rows[0], screenVm.rows[0].cells[0])
+            Object.assign(screenVm.evaluate, {evidence: "Watched them weld"})
+            screenVm.filter.term = "half a na"
+            answers.matrix.matrix.rows.push({partyId: "P2", personName: "P2", canEvaluate: true, cells: []})
+            const asked = await apply(["matrix"])
+            return {asked, params: calls[0].params, rows: screenVm.rows.length, evidence: screenVm.evaluate.open && screenVm.evaluate.evidence, term: screenVm.filter.term}
+        })
+        const station = seen("Manufacturing/ShopFloor/Station.qvue", ["Manufacturing", "ShopFloor", "Station"], {queueRows: {groups: [{id: "ready", label: "Ready", color: "info"}],
+            rows: [{id: "OP1", state: "ready"}], can: {operate: true}, plantOptions: [], plantId: "F1"}}, "queueRows", null, async () => {
+            screenVm.select(screenVm.rows[0])
+            screenVm.scanText = "OP"
+            answers.queueRows.rows = [{id: "OP1", state: "running"}, {id: "OP2", state: "ready"}]
+            const asked = await apply(["queueRows"])
+            // the plant is changed while an answer for the other one is on its way
+            let come
+            window.slow = {queueRows: new Promise(resolve => { come = resolve })}
+            screenVm.load()
+            window.slow = null
+            screenVm.plantId = "F2"
+            answers.queueRows.rows = [{id: "OP9", state: "ready"}]
+            screenVm.load()
+            come()
+            const shown = [screenVm.rows.length, screenVm.selected && screenVm.selected.state, screenVm.scanText]
+            await settle()
+            return {asked, shown, late: screenVm.rows.map(row => row.id)}
+        })
+        const node = (productCategoryId, root) => ({productCategoryId, categoryName: productCategoryId, root: !!root, depth: 0, memberCount: 0})
+        const stores = seen("Commerce/Merchandising/StoreCategories.qvue", ["Commerce", "Merchandising", "StoreCategories"],
+            {tree: {productStoreId: "S", storeOptions: [], tree: [node("C0", true), node("C1")], roles: [], members: [], canMove: true}}, "tree", null, async () => {
+                screenVm.select(screenVm.tree[1])
+                await settle()
+                answers.tree.members = [{productCategoryMemberId: "M1", productName: "New", productId: "N", stateText: ""}]
+                const asked = await apply(["tree"])
+                const taken = [calls[0].params.productCategoryId, screenVm.members.length, screenVm.selectedId]
+                window.down = true
+                await apply(["tree"])
+                const kept = [screenVm.members.length, screenVm.selectedId, screenVm.error, problems]
+                // the category is gone: the tree without it
+                window.down = false
+                answers.tree = {errors: "No such category"}
+                const gone = apply(["tree"])
+                answers.tree = {productStoreId: "S", tree: [{productCategoryId: "C0", categoryName: "C0", root: true, depth: 0}], canMove: true}
+                await gone
+                return {asked, taken, kept, gone: [screenVm.tree.length, screenVm.selectedId, screenVm.error]}
+            })
+        const day = {day: "2026-12-28", label: "Monday", dateLabel: "Dec 28", isToday: true, isWorkday: true}
+        const time = seen("Projects/Time/MyTime.qvue", ["Projects", "Time", "MyTime"], {week: {week: {partyId: "ME", isMine: true, weekStart: day.day, personOptions: [],
+            timesheet: {statusId: "TmshInProcess"}, access: {canEdit: true}, dayList: [day], entryList: [], workTypeOptions: [], timer: null,
+            rowList: [{workEffortId: "A", workEffortName: "A", isOpen: true, cells: {}}]}}}, "week", null, async () => {
+            screenVm.cellInput(screenVm.week.rowList[0], screenVm.week.dayList[0], {target: {value: "2.5"}})
+            screenVm.newEntry(screenVm.week.dayList[0].day, "A")
+            screenVm.entry.comments = "Half a comm"
+            answers.week.week.rowList.push({workEffortId: "B", workEffortName: "B", isOpen: true, cells: {}})
+            const asked = await apply(["week"])
+            return {asked, rows: screenVm.week.rowList.length, cell: screenVm.cellText(screenVm.week.rowList[0], screenVm.week.dayList[0]),
+                comments: screenVm.entry.open && screenVm.entry.comments}
+        })
+        return {skills, station, stores, time}
+    },
+    then({skills, station, stores, time}) {
+        ;[skills, station, stores, time].map(one => one.follow.names) == [["matrix"], ["queueRows"], ["tree"], ["week"]]
+        ;[skills, station, stores, time].every(one => one.follow.count === 1 && one.follow.there && one.follow.first.length === 1) == true
+        // the filter being typed is not asked for: that is Show
+        skills.asked == ["matrix"]
+        skills.params == {pageIndex: 0, unitPartyId: "U1"}
+        ;[skills.rows, skills.evidence, skills.term] == [2, "Watched them weld", "half a na"]
+        station.asked == ["queueRows"]
+        station.shown == [2, "running", "OP"]
+        station.late == ["OP9"]
+        stores.asked == ["tree"]
+        stores.taken == ["C1", 1, "C1"]
+        stores.kept == [1, "C1", "", 1]
+        stores.gone == [1, "", ""]
+        time.asked == ["week"]
+        ;[time.rows, time.cell, time.comments] == [2, "2.5", "Half a comm"]
+    }
+})
+
+feature("Variant builder takes the changes in with the ticks, after what the user started, and not where its preview is put aside", {
+    when() {
+        const row = (key, allowed) => ({featureKey: JSON.stringify([key]), productFeatureIds: [key], combination: key, proposedProductId: key + "-SKU", allowed})
+        const page = screenPage("Products/Products/VariantBuilder.qvue", ["Products", "Products", "VariantBuilder"], {preview: {product: {productId: "V", productName: "V"}, previewRevision: "R1",
+            rows: [row("F1", true), row("F2", true)], featureTypeInfoList: [], copyFields: [], batchLimit: 1000, totalCount: 2}}, {root: {currentParameters: {productId: "V"}}})
+        page.waitFor(() => screenVm.revision === "R1")
+        const follow = followed(page)
+        const out = page.evaluate(async () => {
+            screenVm.selected = screenVm.rows.map(row => row.featureKey)
+            Object.assign(answers.preview, {previewRevision: "R2"})
+            answers.preview.rows[1].allowed = false
+            const asked = await apply(["preview"])
+            const taken = [screenVm.revision, screenVm.selected.length]
+            // no answer: the preview and its ticks stay
+            window.down = true
+            await apply(["preview"])
+            window.down = false
+            const kept = [screenVm.revision, screenVm.selected.length, !!screenVm.error]
+            // the user's own request is on its way: after it
+            let come
+            window.slow = {batch: new Promise(resolve => { come = resolve })}
+            screenVm.operationKey = "K"
+            answers.batch = {results: [{featureKey: "F1", result: "created"}], createdCount: 1}
+            screenVm.readBatch(0)
+            const during = await apply(["preview"])
+            come()
+            await settle()
+            const after = [calls.map(call => call.name), screenVm.results.length, screenVm.selected.length]
+            // a choice puts the preview aside
+            unshown.length = 0
+            screenVm.invalidate()
+            return {asked, taken, kept, during, after, aside: await apply(["preview"]), unshown}
+        })
+        page.close()
+        return {follow, out}
+    },
+    then({follow, out}) {
+        follow.names == ["preview"]
+        follow.there == true
+        out == {asked: ["preview"], taken: ["R2", 1], kept: ["R2", 1, true], during: [], after: [["preview"], 1, 1], aside: [], unshown: ["preview"]}
+    }
+})
+
+feature("A merge request's changes are read again, and the comment and the reply being written stay, also when their line is gone", {
+    when() {
+        const thread = {communicationEventId: "T1", path: "a.js", newLine: 2, lineText: "two", resolved: false, commentList: []}
+        const changes = {mergeRequestId: "A", headCommitId: "H1", canComment: true, canReview: true, threadList: [thread], fileList: [{path: "a.js", changeLabel: "Modified",
+            insertions: 2, deletions: 0, hunkList: []}]}
+        const page = screenPage("Projects/Code/MergeRequestDetail/Changes.qvue", ["Projects", "Code", "MergeRequestDetail", "Changes"], {changes: {changes}},
+            {root: {currentParameters: {mergeRequestId: "A"}}})
+        page.waitFor(() => !!screenVm.changes)
+        const follow = followed(page)
+        const out = page.evaluate(async () => {
+            const line = (newNo, text) => ({tag: "insert", oldNo: null, newNo, text})
+            answers.changes.changes.fileList[0].hunkList = [{oldStart: 1, oldLines: 0, newStart: 1, newLines: 2, lineList: [line(1, "one"), line(2, "two")]}]
+            await apply(["changes"])
+            const lines = () => screenVm.changes.fileList[0].hunkList[0].lineList
+            const typed = selector => document.querySelector(selector)?.value
+            screenVm.startReply(screenVm.changes.threadList[0])
+            screenVm.replyBody = "Half a reply"
+            answers.changes.changes.threadList[0].resolved = true
+            const asked = await apply(["changes"])
+            const reply = typed('[name="replyBody"]')
+            screenVm.startComment(screenVm.changes.fileList[0], lines()[0])
+            screenVm.composer.body = "Half a comm"
+            await apply(["changes"])
+            const there = [typed("#boss-mr-comment"), !!document.querySelector("[data-composer-lost]")]
+            // another line has its number now
+            Object.assign(answers.changes.changes, {headCommitId: "H2"})
+            answers.changes.changes.fileList[0].hunkList[0].lineList[0].text = "another"
+            await apply(["changes"])
+            const gone = [typed("#boss-mr-comment"), !!document.querySelector("[data-composer-lost]")]
+            window.down = true
+            await apply(["changes"])
+            return {asked, reply, there, gone, kept: [screenVm.notFound, !!screenVm.changes, typed("#boss-mr-comment"), problems]}
+        })
+        page.close()
+        return {follow, out}
+    },
+    then({follow, out}) {
+        follow.names == ["changes"]
+        follow.there == true
+        out == {asked: ["changes"], reply: "Half a reply", there: ["Half a comm", false], gone: ["Half a comm", true], kept: [false, true, "Half a comm", 1]}
+    }
+})

@@ -35,10 +35,12 @@ function station(p) {
     const plantOptions = Array.from(
         call("ironstone.manufacturing.AccessServices.get#Choices", {appRoot: "Manufacturing", choice: "plants"}).options || []
     )
+    // the board says since when the timer runs: the minutes as of now would be another at each look at it (Entity Watch)
+    const {elapsedMinutes, ...timer} = queue.timer || {}
     return {
         groups: Array.from(queue.groups || []),
         rows: operationRows,
-        timer: queue.timer || null,
+        timer: queue.timer ? timer : null,
         truncated: !!queue.truncated,
         plantId,
         plantName: checked?.label || "",

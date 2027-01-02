@@ -402,7 +402,8 @@ module.exports = {
                 const commentEdited = this.timer && this.timerComment !== (this.timer.comments || '');
                 this.week = json.week || null;
                 if (!this.week) return;
-                this.offset = (this.week.serverNow || Date.now()) - Date.now();
+                // the server's clock, for the ticking timer
+                this.offset = (Date.parse(result.headers && result.headers.get('Date')) || Date.now()) - Date.now();
                 this.now = Date.now();
                 if (!commentEdited || !this.timer || this.timer.timeEntryId !== timerId)
                     this.timerComment = this.timer ? (this.timer.comments || '') : '';
@@ -574,6 +575,7 @@ module.exports = {
             }), this.forScope(() => { this.busy.decide = false; }));
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['week']); },
     mounted() {
         this.requestPath = this.screenPath;
         this.load();

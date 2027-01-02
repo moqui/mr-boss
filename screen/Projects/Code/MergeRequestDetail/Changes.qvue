@@ -69,6 +69,15 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- ===== the diffs ===== -->
             <div class="col" style="min-width:0">
                 <div v-if="!changes.fileList.length" class="q-pa-lg text-center m-muted">{{t('No changes: the source has nothing the target lacks.')}}</div>
+                <div v-if="composerLost" class="q-mb-md" style="max-width: 820px" data-composer-lost>
+                    <div class="text-caption q-mb-xs">{{t('The line of this comment is not in the changes any more')}}: <span class="text-mono">{{composer.path}}</span> {{composer.newLine != null ? composer.newLine : composer.oldLine}}</div>
+                    <div class="text-caption m-muted q-mb-xs text-mono">{{composer.lineText}}</div>
+                    <m-text-area id="boss-mr-comment" name="commentBody" v-model="composer.body" editor-type="md" rows="3" :label="t('Comment (markdown)')"></m-text-area>
+                    <div class="row justify-end q-gutter-sm q-mt-xs">
+                        <q-btn flat dense no-caps :label="t('Cancel')" @click="composer.key = null"></q-btn>
+                        <q-btn unelevated dense no-caps color="primary" :label="t('Comment')" :loading="busy" :disable="!String(composer.body || '').trim()" @click="sendComment"></q-btn>
+                    </div>
+                </div>
                 <q-card v-for="file in files" :key="file.path" flat bordered class="q-mb-md" :id="fileDomId(file.path)">
                     <div class="row items-center no-wrap q-px-sm q-py-xs" :class="dark ? 'bg-grey-9' : 'bg-grey-2'" style="position: sticky; top: 50px; z-index: 2">
                         <q-btn flat dense round size="sm" :icon="collapsed[file.path] ? 'sym_o_chevron_right' : 'sym_o_expand_more'"
@@ -289,6 +298,8 @@ module.exports = {
                 return Object.assign({}, file, { rows, orphanThreads: threads.filter((thread) => !placed.has(thread)) });
             });
         },
+        // the line of the comment being written is not in the changes any more, as after a later push
+        composerLost() { return !!this.composer.key && !this.files.some((file) => file.rows.some((row) => row.kind === 'line' && this.composerOn(file, row))); },
         // the file tree: directories (folded to one node while they hold one directory) and files
         treeNodes() {
             if (!this.changes) return [];
@@ -355,9 +366,17 @@ module.exports = {
                 if (!changes) { this.notFound = true; this.changes = null; return; }
                 this.notFound = false;
                 this.changes = changes;
+                // a reply being written in a thread that is resolved meanwhile stays open
+                if (this.replyTo) this.expanded = Object.assign({}, this.expanded, { [this.replyTo]: true });
                 this.readViewed();
                 if (!this.reviewAsked && String(this.params.review) === 'true' && changes.canReview) { this.reviewAsked = true; this.openReview(); }
-            }, () => { if (seq !== this.seq || !this.isCurrent(context)) return; this.loading = false; this.changes = null; this.notFound = true; });
+            }, (err) => {
+                if (seq !== this.seq || !this.isCurrent(context)) return;
+                this.loading = false;
+                // the page shows others' changes, or the user's own comment: with no answer what it has stays
+                if (this.changes && !(err && err.status >= 400 && err.status < 500 && err.status !== 429)) { moqui.handleAjaxError(err); return; }
+                this.changes = null; this.notFound = true;
+            });
         },
         readViewed() {
             let map = {};
@@ -394,7 +413,10 @@ module.exports = {
             : line.tag === 'delete' ? { background: 'rgba(220, 53, 69, .12)' } : {}; },
         threadClass(thread) { return (this.dark ? 'bg-grey-9' : 'bg-blue-grey-1') + (thread.resolved ? ' m-muted' : ''); },
         commentStyle(key) { return { position: 'absolute', left: '-10px', top: 0, opacity: this.touch || this.hoverKey === key || this.focusKey === key ? 1 : 0 }; },
-        composerOn(file, row) { return this.composer.key && this.composer.path === file.path && row.keys.includes(this.composer.key); },
+        composerOn(file, row) {
+            return this.composer.key && this.composer.path === file.path && row.keys.includes(this.composer.key) &&
+                [row.line, row.left, row.right].some((line) => line && String(line.text || '').substring(0, 255) === this.composer.lineText);
+        },
         // a post's body: html the server cleaned (Mantle, then CodeServices, which also takes its images out); cleaned here
         // once more, and shown only once the cleaner is loaded (purifyReady)
         cleanBody(html) { return window.DOMPurify.sanitize(String(html || ''), { FORBID_TAGS: ['img', 'picture', 'source', 'video', 'audio', 'style', 'form', 'input', 'button', 'textarea', 'select'], FORBID_ATTR: ['style'] }); },
@@ -488,6 +510,7 @@ module.exports = {
             ];
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['changes']); },
     mounted() {
         // the cleaner of a post's html body, as WebrootChat loads it; such a body is not shown before it is there
         moqui.loadScript('/libs/dompurify/purify.min.js', null, () => !!window.DOMPurify).then(() => { if (!this.disposed) this.purifyReady = true; }, () => { /* the bodies stay hidden */ });

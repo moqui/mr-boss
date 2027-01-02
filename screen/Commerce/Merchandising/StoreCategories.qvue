@@ -51,11 +51,13 @@
 </div></template>
 <script>
 module.exports = {
-    data(){return {productStoreId:'',storeOptions:[],tree:[],roles:[],members:[],selectedId:'',canMove:false,busy:false,error:'',dragged:null}},
+    data(){return {productStoreId:'',storeOptions:[],tree:[],roles:[],members:[],selectedId:'',canMove:false,busy:false,error:'',dragged:null,seq:0}},
     computed:{screenPath(){return this.$root.basePath+'/'+this.$root.currentPathList.join('/')},selected(){return this.tree.find(n=>n.productCategoryId===this.selectedId)||null}},
     methods:{
-        async request(name,params,post){const r=await moqui.request(this.screenPath+'/'+name,{method:post?'POST':'GET',params});const out=r.json||{};if(out.errors)throw new Error(typeof out.errors==='string'?out.errors:JSON.stringify(out.errors));return out},
-        async load(){this.busy=true;this.error='';try{const out=await this.request('tree',{productStoreId:this.productStoreId,productCategoryId:this.selectedId||''});this.productStoreId=out.productStoreId||'';this.storeOptions=out.storeOptions||[];this.tree=out.tree||[];this.roles=out.roles||[];this.members=out.members||[];this.canMove=!!out.canMove}catch(e){this.error=String(e.message||e);if(this.selectedId){this.selectedId='';this.members=[]}}finally{this.busy=false}},
+        async request(name,params,post){const r=await moqui.request(this.screenPath+'/'+name,{method:post?'POST':'GET',params});const out=r.json||{};if(out.errors)throw Object.assign(new Error(typeof out.errors==='string'?out.errors:JSON.stringify(out.errors)),{refused:true});return out},
+        // taken: the page shows others' changes, so what it has stays when there is no answer
+        async load(taken){const seq=++this.seq;this.busy=true;this.error='';try{const out=await this.request('tree',{productStoreId:this.productStoreId,productCategoryId:this.selectedId||''});if(seq!==this.seq)return;this.productStoreId=out.productStoreId||'';this.storeOptions=out.storeOptions||[];this.tree=out.tree||[];this.roles=out.roles||[];this.members=out.members||[];this.canMove=!!out.canMove}catch(e){if(seq!==this.seq)return;if(taken&&!e.refused){moqui.handleAjaxError(e);return}
+            const was=this.selectedId;this.selectedId='';if(was)this.members=[];if(taken&&was)await this.load(true);else this.error=String(e.message||e)}finally{if(seq===this.seq)this.busy=false}},
         storeChanged(){this.selectedId='';this.members=[];this.load()},
         select(node){this.selectedId=node.productCategoryId;this.load()},
         dragStart(node,event){this.dragged=node;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',node.productCategoryId)},
@@ -70,6 +72,7 @@ module.exports = {
             await this.request('move',Object.assign({confirmShared},params),true);moqui.notifyMessages('Moved '+node.categoryName+' '+text+'.')}catch(e){this.error=String(e.message||e)}finally{this.busy=false;await this.load()}},
         openTwin(){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('StoreCategoriesTui').join('/')+'?productStoreId='+encodeURIComponent(this.productStoreId||''))},
         fromParameters(){const id=this.$root.currentParameters?.productStoreId||'';if(id!==this.productStoreId||!this.tree.length){this.productStoreId=id;this.selectedId='';this.load()}}
-    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.fromParameters()}
+    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},
+    created(){if(moqui.watch)moqui.watch.follow(this,this.screenPath,()=>this.load(true),['tree'])},mounted(){this.fromParameters()}
 };
 </script>
