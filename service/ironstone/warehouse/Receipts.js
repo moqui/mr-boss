@@ -147,18 +147,21 @@ function lastDestinations(userScope, p) {
     const candidates = Array.from(
         receiptQuery(userScope, p).selectField("shipmentId").distinct(true).orderBy("shipmentId").limit(candidateLimit).list()
     ).map(row => row.shipmentId)
+    return {destinations: destinationsIn(facilityIds, candidates), truncated: candidates.length >= candidateLimit}
+}
+// Of shipments, those whose last destination is one of the facilities (null for every one), each with that facility
+function destinationsIn(facilityIds, shipmentIds) {
     const last = new Map()
-    if (candidates.length)
+    if (shipmentIds.length)
         for (const segment of Array.from(
             find("mantle.shipment.ShipmentRouteSegment")
-                .condition("shipmentId", "in", candidates)
+                .condition("shipmentId", "in", shipmentIds)
                 .condition("destinationFacilityId", "is-not-null", null)
                 .orderBy("shipmentId,shipmentRouteSegmentSeqId")
                 .list()
         ))
             last.set(segment.shipmentId, segment.destinationFacilityId)
-    const kept = new Map([...last].filter(([, facilityId]) => !facilityIds || facilityIds.includes(facilityId)))
-    return {destinations: kept, truncated: candidates.length >= candidateLimit}
+    return new Map([...last].filter(([, facilityId]) => !facilityIds || facilityIds.includes(facilityId)))
 }
 function receipts(p) {
     const userScope = warehouse.required(warehouse.scope())
@@ -609,7 +612,10 @@ function supplierReceiving(p) {
         party.disabled !== "Y" &&
         (!party.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId) &&
         !!one("mantle.party.PartyRole", {partyId, roleTypeId: "Supplier"}) &&
-        !one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
+        !one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"}) &&
+        ec.resource
+            .script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
+            .ownsSupplier({ownerIds: userScope.facilityOwnerIds}, party)
     if (!visible) denied("SUPPLIER_UNAVAILABLE", "Supplier is not available")
     const organizations = userScope.facilityOwnerIds
     let contacts = {}
@@ -659,17 +665,21 @@ function supplierReceiving(p) {
             outstandingQuantity: Math.max(0, ordered - received)
         }
     })
-    // the supplier's receipts at the user's facilities
+    // the supplier's receipts at the user's facilities: the latest shipments with one of them as the last destination
     const ids = warehouse.facilityIds(userScope)
-    const shipmentIds = Array.from(
+    const candidates = Array.from(
         find("mantle.shipment.ShipmentAndRouteSegment", {fromPartyId: partyId, shipmentTypeEnumId: "ShpTpPurchase"})
             .condition("destinationFacilityId", ids ? "in" : "is-not-null", ids ? (ids.length ? ids : ["_none_"]) : null)
             .selectField("shipmentId,entryDate")
             .distinct(true)
             .orderBy("-entryDate,-shipmentId")
-            .limit(20)
+            .limit(200)
             .list()
     ).map(row => row.shipmentId)
+    const destinations = destinationsIn(ids, candidates)
+    const shipmentIds = unique(candidates)
+        .filter(shipmentId => destinations.has(shipmentId))
+        .slice(0, 20)
     const receiptRows = shipmentIds.length
         ? receiptRowsOf(shipmentIds)
               .sort((a, b) => b.receivedSort - a.receivedSort)

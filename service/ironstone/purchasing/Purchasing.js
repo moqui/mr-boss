@@ -864,6 +864,7 @@ const exportCap = 2000
     scope,
     required,
     owns,
+    ownsSupplier,
     buyerIds,
     supplierOf,
     supplierFind,

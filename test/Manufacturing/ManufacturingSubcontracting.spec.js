@@ -82,6 +82,30 @@ feature("a buyer saves the price basis of an ordered subcontract; the planner's 
     }
 })
 
+feature("Supplier360 in Manufacturing and in Warehouse opens a shared supplier, and none of another organization", {
+    when() {
+        const supplierId = system(() => {
+            const partyId = invoke("create#mantle.party.Party", {
+                partyTypeEnumId: "PtyOrganization",
+                ownerPartyId: "ORG_ZIZI_SERVICES"
+            }).partyId
+            invoke("create#mantle.party.Organization", {partyId, organizationName: "Spec supplier of Services"})
+            invoke("create#mantle.party.PartyRole", {partyId, roleTypeId: "Supplier"})
+            return partyId
+        })
+        const open = (username, service) =>
+            ["ZiddlemanInc", supplierId].map(vendorPartyId => asUser(username, () => lib.refusal(service, {vendorPartyId})))
+        return {
+            making: open(users.plan, "ironstone.manufacturing.SubcontractServices.get#SupplierContext"),
+            keeping: open("warehouse.read", "ironstone.warehouse.ReceiptServices.get#SupplierReceiving")
+        }
+    },
+    then({making, keeping}) {
+        making[0] == "" && making[1].includes("SUPPLIER_UNAVAILABLE")
+        keeping[0] == "" && keeping[1].includes("SUPPLIER_UNAVAILABLE")
+    }
+})
+
 feature("SubcontractDetail of an operation on a purchase line with no agreement names the order", {
     when() {
         // an operation of a released run of the demo method, with no agreement, linked to the demo's purchase line

@@ -7,22 +7,24 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const {one, rows, denied} = lib
 const manufacturing = ec.resource.script("component://mr-boss/service/ironstone/manufacturing/Manufacturing.js")
 
+const {ownsSupplier} = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
+
 // A supplier the user may read here: a party in the Supplier role, not an organization of the user's, not disabled or
-// another user's private contact.
-function supplierOf(partyId) {
+// another user's private contact, and of their organizations or shared, as in Purchasing.
+function supplierOf(userScope, partyId) {
     const party = partyId ? one("mantle.party.Party", {partyId}) : null
     const visible =
         party &&
         party.disabled !== "Y" &&
         (!party.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId) &&
         !!one("mantle.party.PartyRole", {partyId, roleTypeId: "Supplier"}) &&
-        !one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
+        !one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"}) &&
+        ownsSupplier(userScope, party)
     if (!visible) denied("SUPPLIER_UNAVAILABLE", "Supplier " + (partyId || "") + " is not available")
     return party
 }
 function supplierContext(p) {
-    manufacturing.required()
-    const party = supplierOf(p.vendorPartyId)
+    const party = supplierOf(manufacturing.required(), p.vendorPartyId)
     let contacts = {}
     try {
         contacts = lib.call("ironstone.commons.ContactServices.get#ContactRecord", {partyId: party.partyId})
