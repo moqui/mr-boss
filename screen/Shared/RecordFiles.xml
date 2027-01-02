@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilesZip').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
             if (ec.message.hasError() || !out.zipLocation) ec.web.sendJsonResponse({})
-            else ec.web.sendResourceResponse(out.zipLocation, false, out.zipFilename)
+            else ec.web.sendResourceResponse(out.zipLocation, false, out.zipFilename, true)
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

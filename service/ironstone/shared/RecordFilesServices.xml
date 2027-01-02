@@ -1008,9 +1008,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>All the record's files as one zip (Big-Reviews1 6.4, Joins A2-06): the files get#RecordFiles lists for the user,
             each read through get#RecordFile, so a file the user may not read (a payment's check image, an approved agreement's, an
             issued purchase order's or a supplier's quote's prices, a client contact's internal files) is not in it. A file that cannot be read is left
-            out and counted (skippedCount), the others go in. Written under runtime://tmp/drive-zip (cleaned by
-            clean#DriveTempFiles) for the caller to send; the files of the record's folder that have no content row are not in
-            it.</description>
+            out and counted (skippedCount), the others go in. Written under runtime://tmp/drive-zip for the
+            caller to send and remove (sendResourceResponse's removeAfter; clean#DriveTempFiles takes one that stays); the
+            files of the record's folder that have no content row are not in it.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>

@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- a folder drive as a zip download, named by the drive (the export is under a name of its own in runtime://tmp/drive-export,
-        which clean#DriveTempFiles removes after a day). It writes that copy, so it is a POST, never a GET a link or another site
+        removed once it was sent). It writes that copy, so it is a POST, never a GET a link or another site
         could start (Big-Reviews1 A2-4) -->
     <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
     <transition name="exportZip" method="post">
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             const access = ec.message.hasError() ? null : ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId).call()
             if (!ec.message.hasError() && out?.exportLocation && access?.drive) {
                 const name = String(access.drive.driveName || 'drive').replace(/[\\/*?"<>|#%:]/g, '_') + '.zip'
-                ec.web.sendResourceResponse(out.exportLocation, false, name)
+                ec.web.sendResourceResponse(out.exportLocation, false, name, true)
             } else ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>

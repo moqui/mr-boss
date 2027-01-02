@@ -253,18 +253,22 @@ feature("a link without a password to one file: open, list, download", {
 
 feature("an upload-only link: no listing, files dropped with the uploader's name, a name already there kept beside it", {
     when() {
+        const taken = () => sys(() => Number(ec.entity.find("moqui.resource.ResourceShare").condition("linkTokenHash", ec.user.singleUseCodeHash(DROP)).one().uploadCount || 0))
+        const before = taken()
         const listed = visit("files", DROP, {})
         const sent = visit("upload", DROP, { uploaderName: "Acme Moving", contentFile: uploadedFile("quote.txt", "Moving quote: USD 900\n") }, "post")
         const again = visit("upload", DROP, { uploaderName: "Best Movers", contentFile: uploadedFile("quote.txt", "Moving quote: USD 850\n") }, "post")
+        const counted = taken() - before
         const download = visit("download", DROP, { path: "quote.txt" })
         login("john.doe")
         const driveId = sys(() => call(`${FILES}.ensure#PersonalDrive`, {})).driveId
         const folder = sys(() => call(`${FILES}.list#Folder`, { driveId, path: "Projects/Office move/Quotes" }))
         logout()
-        return { listed, sent, again, download, folder }
+        return { listed, sent, again, counted, download, folder }
     },
     allowMessageErrors: true,
-    then({ listed, sent, again, download, folder }) {
+    then({ listed, sent, again, counted, download, folder }) {
+        counted == 2
         listed.json.uploadOnly
         listed.json.fileList.length == 0
         sent.status == 200

@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
             const zip = resource && resource.isDirectory ? ec.service.sync().name('org.moqui.resource.FileServices.download#Zip').parameters({driveId: driveId,
                 path: path}).call() : null
             if (ec.message.hasError() || !resource) ec.web.sendJsonResponse({})
-            else if (zip) ec.web.sendResourceResponse(zip.zipLocation, false, zip.zipFilename)
+            else if (zip) ec.web.sendResourceResponse(zip.zipLocation, false, zip.zipFilename, true)
             else ec.web.sendResourceResponse(resource.location, String(inline) === 'true' &&
                     /^(image\/(png|jpeg|gif|webp|bmp)|application\/pdf|audio\/|video\/)/.test(String(resource.contentType || '')), resource.name)
         ]]></script></actions>
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
             try { paths = JSON.parse(pathListJson || '[]') } catch (err) { paths = [] }
             const zip = ec.service.sync().name('org.moqui.resource.FileServices.download#Zip').parameters({driveId: driveId || '',
                 pathList: Array.isArray(paths) ? paths : []}).call()
-            if (!ec.message.hasError() && zip?.zipLocation) ec.web.sendResourceResponse(zip.zipLocation, false, zip.zipFilename)
+            if (!ec.message.hasError() && zip?.zipLocation) ec.web.sendResourceResponse(zip.zipLocation, false, zip.zipFilename, true)
             else ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>
