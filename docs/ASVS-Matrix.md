@@ -12,7 +12,7 @@ the plan is mr-moqui's [Proofs-Initial](https://github.com/moqui/mr-moqui/blob/m
 Each row held open by a finding was read again on 2026-12-23, against the code and the register. The level 3 rows are one reading of 2026-12-23 (mr-moqui [Proofs-Complete](https://github.com/moqui/mr-moqui/blob/master/plans/archive/Proofs-Complete.md)).
 
 Status 2026-11-19: one reading of the code at mr-boss `bf02e40d`, mr-mantle `4314cc87` and mr-moqui `1d1594480`; the proofs
-of the rows BOSS meets are mr-boss `test/proofs` (black-box, `moqui test-client mr-boss --proofs`) and `test/InProcessProofs`,
+of the rows BOSS meets are mr-boss `test/proofs` (black-box, `moqui test-client mr-boss --proofs --serve`) and `test/InProcessProofs`,
 and they moved 6.2.7 to Gap. The topic of each row is the framework matrix's, in our words; the requirement's own text is in
 [ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) (© The OWASP Foundation, CC BY-SA 4.0, cited by id
 and not copied).

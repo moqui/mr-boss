@@ -1,4 +1,4 @@
-// BOSS's security proofs (moqui test-client mr-boss --proofs), filed by OWASP ASVS 5.0.0 requirement: the rows of
+// BOSS's security proofs (moqui test-client mr-boss --proofs --serve), filed by OWASP ASVS 5.0.0 requirement: the rows of
 // docs/ASVS-Matrix.md whose status is BOSS and that a client can show. With --serve they run against the server
 // test/client runs against (mr-boss on the dev conf, its mail kept in the capture), with the demo data and ProofFixtures'
 // users and calendar link; against any other server in the deployment profile, where a proof that needs an account takes
