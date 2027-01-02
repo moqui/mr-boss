@@ -83,12 +83,14 @@ along with this software (see the LICENSE.md file). If not, see
             // every page of the users found: the sessions are of all of them
             failure = null
             userIds = []
+            truncated = false
             for (let pageIndex = 0, more = true; more; pageIndex++) {
                 const users = ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#Users',
                     {text: text || null, organizationPartyId: organizationPartyId || null, pageIndex, pageSize: 200}, ec.l10n.localize('Sessions are not available to you.'))
                 failure = users.failure
                 const ids = Array.from(users.out?.userList || []).map(row => row.userId)
                 userIds.push(...ids)
+                truncated = truncated || !!users.out?.truncated
                 more = !failure && ids.length > 0 && userIds.length < Number(users.out.userListCount || 0)
             }
         ]]></script>
@@ -128,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field-layout>
         </form-single>
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
+        <label type="p" style="text-caption m-muted" condition="truncated" text="Not every user was looked through: narrow the search by name or email to find the others."/>
         <section-include name="SessionListBox" location="component://tools/screen/System/Security/Sessions.xml"/>
     </widgets>
 </screen>
