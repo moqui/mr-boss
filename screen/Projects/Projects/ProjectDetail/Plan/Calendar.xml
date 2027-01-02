@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
-            const out = places.project.move({workEffortId: id, instanceStart, scope, start, end, allDay, notify, allowConflicts})
+            const out = places.project.move({workEffortId: id, instanceStart, scope, start, end, keepLength, allDay, notify, allowConflicts})
             if (ec.message.hasError()) { ec.web.sendJsonResponse({bookingClash: / is booked then: /.test(ec.message.getErrorsString())}); return }
             ec.web.sendJsonResponse({targetWorkEffortId: out.targetWorkEffortId, messageInfos: [{type: 'success', message: out.message}].concat(places.warnings(out))})
         ]]></script></actions>

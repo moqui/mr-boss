@@ -1148,7 +1148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     asInternal: true}).disableAuthz().call()
                 if (ec.message.hasError()) return
                 const row = Array.from(out.uploadedList || [])[0]
-                if (!row || row.outcome === 'failed') { ec.message.addError(ec.resource.expand('${name} was not saved: ${why}', '', {name: name, why: row ? row.error : '?'})); return }
+                if (!row || row.outcome === 'failed') { ec.message.addError('FILE_NOT_SAVED: ' + ec.resource.expand('${name} was not saved: ${why}', '', {name: name, why: row ? row.error : '?'})); return }
                 ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js').rehash(pathOut.contentRow)
                 versionName = out.versionName ?? null
                 message = ec.resource.expand('A new version of ${name}', '', {name: name})
@@ -1189,7 +1189,7 @@ along with this software (see the LICENSE.md file). If not, see
                     versionNote: ec.resource.expand('Restored version ${version}', '', {version: short}), asInternal: true}).disableAuthz().call()
                 if (ec.message.hasError()) return
                 const row = Array.from(out.uploadedList || [])[0]
-                if (!row || row.outcome === 'failed') { ec.message.addError(ec.resource.expand('${name} was not restored: ${why}', '', {name: name, why: row ? row.error : '?'})); return }
+                if (!row || row.outcome === 'failed') { ec.message.addError('FILE_NOT_RESTORED: ' + ec.resource.expand('${name} was not restored: ${why}', '', {name: name, why: row ? row.error : '?'})); return }
                 ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js').rehash(pathOut.contentRow)
                 message = ec.resource.expand('Version ${version} of ${name} restored', '', {version: short, name: name})
             ]]></script>

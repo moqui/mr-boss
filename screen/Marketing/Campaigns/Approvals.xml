@@ -30,6 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.resource.script('component://mr-boss/service/ironstone/marketing/Marketing.js').guard('approvals', marketing)</script>
         <set field="notificationTopics" from="['MarketingCampaignApproval', 'MarketingSendApproval', 'MarketingAutomationApproval', 'MarketingPageReview']"/>
         <set field="notificationsTitle" value="Approvals"/>
+        <!-- a landing page is approved on its page, not in the list -->
+        <set field="approvalsHere" from="false"/>
     </always-actions>
     <subscreens default-item="Notifications" always-use-full-path="true">
         <subscreens-item name="Notifications" location="component://mr-boss/screen/Commons/Notifications.xml" menu-include="false"/>

@@ -190,6 +190,9 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Purchasing/${sourceEntityName === 'mantle.party.agreement.Agreement' ? 'Agreements/AgreementDetail?agreementId=' : 'Orders/OrderDetail?orderId='}${sourceId}"/>
     <moqui.security.user.NotificationTopic topic="PurchaseSupplierApproval" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Suppliers/Supplier360?vendorPartyId=${supplierPartyId}&amp;organizationPartyId=${organizationPartyId}"/>
+    <!-- a refused approval opens what was asked for (Mantle's PurchaseApprovalRefused, to who asked) -->
+    <moqui.security.user.NotificationTopic topic="PurchaseApprovalRefused"
+            linkTemplate="/qapps/Purchasing/${({PasOrder:'Orders/OrderDetail?orderId=', PasAgreement:'Agreements/AgreementDetail?agreementId=', PasRequest:'Requests/RequestDetail?requestId=', PasAward:'Sourcing/QuoteRequestDetail?requestId=', PasSupplier:'Suppliers/Supplier360?organizationPartyId=' + encodeURIComponent(organizationPartyId) + '&amp;vendorPartyId='})[sourceKind]}${encodeURIComponent(sourceId)}"/>
     <!-- a late purchase receipt (Mantle's notify#LateReceipts, impl-purchasing P5) opens the order in Purchasing -->
     <moqui.security.user.NotificationTopic topic="PurchaseLateReceipt" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Orders/OrderDetail?orderId=${orderId}"/>

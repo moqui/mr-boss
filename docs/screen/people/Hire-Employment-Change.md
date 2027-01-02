@@ -76,7 +76,15 @@ belongs to the employer waits for a new owner. The access record says that the a
 A fixed term, an employment hired with an end date (**Ends** on the hire or the offer), needs no separation: on that date the
 person's account closes as it does with one. The last day with access is the day before **Ends**. The employer's HR officers and
 identity operators are told some days before (two weeks, unless your administrator set another time); for an employer with no HR
-officer of its own, those of the organization above it. To keep the person on, hire them again from the end date; to let the
+officer of its own, those of the organization above it. To keep the person on, move the end with
+**Change end of term** on the employee page, with a reason: it takes effect at once, and the position, the department, the teams and
+the account go on to the new day, which may be an earlier one too, if it is still to come. A
+position goes on to its own end at the latest, and somebody on leave works again on the day of return that was set. Where the
+assignment, the department or the position was ended by itself before the term, the move is refused: record a transfer from that day
+first. For the same position a transfer is refused, as it changes nothing; the position is then given to the person again from that day,
+which the service `mantle.humanres.PositionServices.store#PositionHolder` does and no page yet. Where an earlier end has cut short a team
+that had an end of its own, a later end takes the team to the end of the term: set the team's own end again. A term that is over can be moved too, but an account that closed with it stays closed until an administrator opens it. Or hire them again from the end date; a
+term renewed like that, or with a separation, is no longer moved, and nobody moves the end of their own. To let the
 account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
 separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
 or goes on as a contractor of this one, keeps the account. What belongs to this employer is still handed on when they work for

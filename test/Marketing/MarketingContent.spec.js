@@ -9,7 +9,7 @@
 // (test/marketing/MarketingContent, test/public/SitePages); the scenario is the acceptance MarketingContentWalk.
 // Run: ./moq test mr-boss --spec MarketingContent
 const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpecLib.js")
-const {ids, users, asUser, invoke, page, system} = lib
+const {ids, users, asUser, invoke, page, system, webPage} = lib
 
 spec({})
 
@@ -124,17 +124,23 @@ feature("a landing page's review is decided beside its change against the versio
             system(() => lib.refusal("org.moqui.ui.NotificationServices.approve#NotificationMessage", {notificationMessageId: notice.notificationMessageId}))
         )
         const waiting = review(users.approver).review.pending
-        const decided = asUser(users.approver, () =>
-            page("Content/PageDetail/decidePageReview", {sitePageId: ids.landingPageId, targetRevision: at.revision, decision: "approve"})
-        )
+        const decide = parameters => asUser(users.approver, () => page("Content/PageDetail/decidePageReview",
+            Object.assign({sitePageId: ids.landingPageId, targetRevision: at.revision, decision: "approve"}, parameters)))
+        const uncompared = decide({})
+        const decided = decide({comparedVersionName: at.comparedVersionName})
+        // the approvals of Marketing name what waits, as this one is approved on its page
+        const approvals = asUser(users.approver, () => webPage("Campaigns/Approvals", {}))
         const after = review(users.author).review
         store(before)
         // the id of the dialog that shows the change, which the notice's link names
         const dialogId = ec.resource.getLocationText("component://mr-boss/screen/Shared/PageDetail.xml", false)
             .match(/<dynamic-dialog id="(\w+)"[^>]*transition="PageReview"/)?.[1]
-        return {at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}
+        return {at, browser, terminal, notice, unseen, waiting, uncompared, decided, approvals, after, dialogId}
     },
-    then({at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}) {
+    then({at, browser, terminal, notice, unseen, waiting, uncompared, decided, approvals, after, dialogId}) {
+        uncompared.errors.join().includes("Look at what the version changes before you approve it")
+        browser.output.includes(at.comparedVersionName)
+        approvals.output.includes("Approvals waiting") && !approvals.output.includes("Approve here")
         browser.status == 200 && browser.errors.length == 0
         browser.output.includes(`to ${at.versionShort}: +`)
         // the page's text is shown as text, and is no template of the browser's

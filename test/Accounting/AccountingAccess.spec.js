@@ -266,7 +266,8 @@ feature("an administrator switches the active organization both ways and clears 
         named.errors == [] && named.active == org
         cleared.errors == [] && cleared.active == ""
         outside.status != 200
-        outside.errors.some(error => /organization is not available/.test(error))
+        // an organization that the user works in is named, to switch to
+        outside.errors.some(error => /ORGANIZATION_DENIED: Switch to .+ to open this/.test(error))
         !/TypeError|of undefined|of null/.test(outside.errors.join(" ") + outside.output)
     }
 })

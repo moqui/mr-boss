@@ -1357,14 +1357,15 @@ module.exports = {
                 if (!drag.started || !preview) { this.preview = null; this.openItem({ currentTarget: drag.target }, drag.item); return; }
                 const base = dayNum(preview.day) * 1440;
                 if (base + preview.start === drag.item.sAbs && base + preview.end === drag.item.eAbs) { this.preview = null; return; }
-                this.askMove(drag.item, { start: wallOf(base + preview.start), end: wallOf(base + preview.end), allDay: 'N' });
+                this.askMove(drag.item, { start: wallOf(base + preview.start), end: wallOf(base + preview.end), allDay: 'N',
+                    keepLength: drag.mode === 'move' ? 'Y' : 'N' });
             } else if (drag.mode === 'moveDays') {
                 const moved = this.chipPreview;
                 if (!drag.started || !moved) { this.chipPreview = null; this.openItem({ currentTarget: drag.target }, drag.item); return; }
                 if (!moved.delta) { this.chipPreview = null; return; }
                 const item = drag.item;
                 if (item.allDay) this.askMove(item, { start: addDays(item.startDay, moved.delta), end: addDays(item.lastDay, moved.delta), allDay: 'Y' });
-                else this.askMove(item, { start: wallOf(item.sAbs + moved.delta * 1440), end: wallOf(item.eAbs + moved.delta * 1440), allDay: 'N' });
+                else this.askMove(item, { start: wallOf(item.sAbs + moved.delta * 1440), end: wallOf(item.eAbs + moved.delta * 1440), allDay: 'N', keepLength: 'Y' });
             }
         },
         setAnchor(el) {

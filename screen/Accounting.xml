@@ -101,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="PaymentRunApproval"/>
         <notification-topic topic="PaymentApproval"/>
         <notification-topic topic="PaymentValidation"/>
+        <notification-topic topic="PaymentValidationRefused"/>
         <keymap scope="accounting">
             <key keys="g j" label="Journal entries" screen="Accounting/GeneralLedger/JournalEntries"/>
             <key keys="g a" label="Chart of accounts" screen="Accounting/GeneralLedger/ChartOfAccounts"/>

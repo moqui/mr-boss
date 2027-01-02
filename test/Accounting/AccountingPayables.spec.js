@@ -103,9 +103,32 @@ feature("a reader sees the bills and a bill without its actions; AP sees Upload 
         const approver = lib().asUser("finance.approve", () =>
             lib().page("Payables/BillDetail", {recordId: "BOSS_ACCT_BILL_REVIEW"})
         )
-        return {read, ap, approver}
+        // one who changed the bill sees Approve, with why it is not theirs
+        const contributor = {
+            recordEntityName: "mantle.account.invoice.Invoice",
+            recordId: "BOSS_ACCT_BILL_REVIEW",
+            userId: "BOSS_ACCT_APPROVE"
+        }
+        const contributions = () =>
+            ec.entity.find("mantle.approval.ApprovalContributor").condition(contributor).disableAuthz()
+        const wasDisabled = ec.artifactExecution.disableAuthz()
+        ec.entity
+            .makeValue("mantle.approval.ApprovalContributor")
+            .setAll(Object.assign({firstDate: ec.user.nowTimestamp, lastDate: ec.user.nowTimestamp, isCreator: "N"}, contributor))
+            .create()
+        if (!wasDisabled) ec.artifactExecution.enableAuthz()
+        let changer
+        try {
+            changer = lib().asUser("finance.approve", () => lib().page("Payables/BillDetail", {recordId: "BOSS_ACCT_BILL_REVIEW"}))
+        } finally {
+            contributions().deleteAll()
+        }
+        return {read, ap, approver, changer}
     },
-    then({read, ap, approver}) {
+    then({read, ap, approver, changer}) {
+        changer.output.includes("Approve bill")
+        changer.output.includes("You changed this invoice; another finance approver must approve it")
+        !approver.output.includes("another finance approver must approve it")
         read.bills.output.includes("SUPP-1001")
         !read.bills.output.includes("Upload bill")
         // the bill itself, not its "not available" state: a bill waiting for approval asks the approval kind's hook, a read
