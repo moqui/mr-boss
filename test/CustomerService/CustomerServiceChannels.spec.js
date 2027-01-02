@@ -132,6 +132,7 @@ feature("ChannelRouting reads the demo routes, a mail rule naming the queue and 
         return {
             routing,
             offered: values(routing.textBlockOptions),
+            accounts: values(routing.accountOptions),
             presentOffered: {
                 add: values(present.textBlockOptions),
                 own: values(routeOf(present, ids.mailRouteId).ackTextBlockOptions),
@@ -139,7 +140,10 @@ feature("ChannelRouting reads the demo routes, a mail rule naming the queue and 
             }
         }
     },
-    then({routing, offered, presentOffered}) {
+    then({routing, offered, accounts, presentOffered}) {
+        // the mail accounts of the organization, none of another's
+        accounts.includes(ids.serviceMailAccountId)
+        accounts.includes("BOSS_PROJECT_BILLING_MAIL") == false
         offered.includes("CSCH_BLOCK_OWN")
         offered.includes("CSCH_BLOCK_APP") == false
         offered.includes("BOSS_CS_REPLY_DETAILS")

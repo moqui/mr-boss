@@ -199,8 +199,37 @@ function findRoutes(p) {
         }
     })
     const held = heldRows(queueIds.concat(mantleChannels.endedHeldQueueIds(organizationPartyId)), can.caseEdit)
+    // the mail accounts a route of the organization may name, as Mantle's save#ServiceRoute takes them, and their identities
     const accounts = Array.from(
-        find("moqui.basic.email.EmailAccount").condition("statusId", "not-equals", "EasRemoved").limit(100).list()
+        mantleChannels
+            .routeAccountFind(organizationPartyId)
+            .condition("statusId", "not-equals", "EasRemoved")
+            .orderBy("emailAddress")
+            .limit(100)
+            .list()
+    )
+    const identities = Array.from(
+        find("moqui.basic.email.EmailIdentity")
+            .condition(
+                ec.entity.conditionFactory.makeCondition(
+                    [
+                        ec.entity.conditionFactory.makeCondition(
+                            "emailAccountId",
+                            "in",
+                            accounts.map(row => row.emailAccountId).concat(["_NONE_"])
+                        ),
+                        ec.entity.conditionFactory.makeCondition(
+                            "emailIdentityId",
+                            "in",
+                            mantleChannels.routeIdentityIds(organizationPartyId).concat(["_NONE_"])
+                        )
+                    ],
+                    "or"
+                )
+            )
+            .orderBy("emailAddress")
+            .limit(200)
+            .list()
     )
     // the sites a queue of the organization may take in (its own, and those of a parent the user operates), and those its routes
     // have already
@@ -273,18 +302,10 @@ function findRoutes(p) {
             value: row.emailAccountId,
             label: row.emailAddress || row.accountName || row.emailAccountId
         })),
-        identityOptions: accounts.length
-            ? Array.from(
-                  find("moqui.basic.email.EmailIdentity")
-                      .condition(
-                          "emailAccountId",
-                          "in",
-                          accounts.map(row => row.emailAccountId)
-                      )
-                      .limit(200)
-                      .list()
-              ).map(row => ({value: row.emailIdentityId, label: [row.displayName, row.emailAddress].filter(Boolean).join(" · ")}))
-            : [],
+        identityOptions: identities.map(row => ({
+            value: row.emailIdentityId,
+            label: [row.displayName, row.emailAddress].filter(Boolean).join(" · ")
+        })),
         textBlockOptions: blockOptions,
         siteOptions: sites.map(row => ({value: row.siteId, label: row.name || row.siteId})),
         forumCategoryOptions: forumCategories.map(row => ({
@@ -438,8 +459,8 @@ const isStaff = partyId =>
 
 // ===== the call-context provider (CS-STACK L8) =====
 // The caller's open cases the user sees, for the ring bar and the call: the parties with the caller's number (the last seven
-// digits, then the whole E.164 number), and their open cases as customer or reporter. Comms' own provider answers the
-// contacts, so this answers the cases only. At most 10.
+// digits, then the whole E.164 number or its last ten digits), and their open cases as customer or reporter. Comms' own
+// provider answers the contacts, so this answers the cases only. At most 10.
 function callContext(p) {
     const recordList = []
     const wanted = String(p.number || "").replace(/[^0-9+]/g, "")
@@ -465,8 +486,9 @@ function callContext(p) {
     )) {
         const local = String(row.areaCode || "") + String(row.contactNumber || "")
         const countryCode = String(row.countryCode || "").replace(/\D/g, "")
-        const e164 = countryCode ? "+" + countryCode + local.replace(/\D/g, "") : null
-        if (!e164 || e164 === wanted || e164.replace(/\D/g, "").endsWith(digits.slice(-10))) partyIds.add(row.partyId)
+        // with no country code, by the area code and number, as callerParty
+        const stored = (countryCode + local).replace(/\D/g, "")
+        if ((countryCode && "+" + stored === wanted) || stored.endsWith(digits.slice(-10))) partyIds.add(row.partyId)
     }
     if (!partyIds.size) return {contactList: [], recordList}
     const requestIds = Array.from(
