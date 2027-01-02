@@ -81,7 +81,9 @@ officer of its own, those of the organization above it. To keep the person on, m
 the account go on to the new day, which may be an earlier one too, if it is still to come. A
 position goes on to its own end at the latest, and somebody on leave works again on the day of return that was set. Where the
 assignment, the department or the position was ended by itself before the term, the move is refused: record a transfer from that day
-first. A term that is over can be moved too, but an account that closed with it stays closed until an administrator opens it. Or hire them again from the end date; a
+first. For the same position a transfer is refused, as it changes nothing; the position is then given to the person again from that day,
+which the service `mantle.humanres.PositionServices.store#PositionHolder` does and no page yet. Where an earlier end has cut short a team
+that had an end of its own, a later end takes the team to the end of the term: set the team's own end again. A term that is over can be moved too, but an account that closed with it stays closed until an administrator opens it. Or hire them again from the end date; a
 term renewed like that, or with a separation, is no longer moved, and nobody moves the end of their own. To let the
 account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
 separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
