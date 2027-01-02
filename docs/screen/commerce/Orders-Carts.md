@@ -30,11 +30,12 @@ payment is copied and nothing is placed or charged. A store manager does not hav
 A cart's checkout goes through these states, shown as **Checkout** on the list and the cart:
 
 - **Editing**: the shopper is filling in checkout. **Ready**: everything needed is given.
-- **Review required**: something changed (a price, the delivery quote or a promotion limit) and the shopper must accept
-  it before paying; the usual reason a checkout stops.
+- **Review required**: something changed (a price, the delivery quote, a promotion limit or a promotion that ended) and the
+  shopper must accept it before paying; the usual reason a checkout stops.
 - **Payment pending**: submitted, waiting for the payment. A payment that does not go through returns it to Ready.
 - **Placement pending**: paid, or nothing to pay, and being placed as an order.
-- **Completed**: placed as an order. **Expired**: not submitted within two days of starting checkout.
+- **Completed**: placed as an order. **Expired**: not submitted within two days of starting checkout, or a
+  guest's who signed in and goes on with a checkout of the account.
 - **Cancelled**: given up, or its kept payment was refunded by staff.
 
 ### Carts
