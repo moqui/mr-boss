@@ -43,6 +43,12 @@ const myGroupIds = () =>
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
             .list()
     ).map(row => row.userGroupId)
+// A text block the user may use (their own, or shared with a group they are in now: Mantle's SavedReplies.js replyOf), or null.
+function usableBlock(emailTextBlockId) {
+    const block = emailTextBlockId ? one(BLOCK, {emailTextBlockId}) : null
+    if (!block) return null
+    return block.ownerUserId === ec.user.userId || (block.userGroupId && myGroupIds().includes(block.userGroupId)) ? block : null
+}
 const isServiceGroup = userGroupId =>
     String(userGroupId || "").startsWith(teamGroupPrefix) || String(userGroupId || "").startsWith(organizationGroupPrefix)
 const everyAgentOf = userGroupId =>
@@ -362,9 +368,9 @@ function previewBulk(p) {
             ec.message.popErrors()
         }
     }
-    const block = one(BLOCK, {emailTextBlockId: p.emailTextBlockId})
     return {
-        title: block?.title || "",
+        // another person's text has no title here (the page then says "a saved reply")
+        title: usableBlock(p.emailTextBlockId)?.title || "",
         cases,
         readyCount: cases.filter(row => row.canApply).length,
         failedCount: cases.filter(row => row.outcome === "ReplyDeliveryFailed").length,

@@ -162,7 +162,7 @@ function teamParticipation(p) {
 // ===== get#RuleChoices =====
 // The options of the rule and participation forms: a condition field's operators and values (dependent on the field), the
 // members of a team (eligible members, a substitute), the fallback agents of a queue's team, and the calendars of the
-// organization and its teams.
+// organization, its teams and a member of one.
 const choiceSources = {
     operators: p => (mantle.operatorsOf[p.fieldEnumId] || []).map(enumId => ({value: enumId, label: cs.enumText(enumId)})),
     values: (p, term, organizationPartyId, userScope) => {
@@ -196,22 +196,40 @@ const choiceSources = {
             .filter((option, index, all) => all.findIndex(other => other.value === option.value) === index)
             .sort((a, b) => a.label.localeCompare(b.label))
     },
-    calendars: (p, term, organizationPartyId) => {
-        const owners = [organizationPartyId].concat(teamsOf(organizationPartyId).map(row => row.value))
-        if (p.partyId) owners.push(p.partyId)
-        return Array.from(
+    // the calendars of the organization and its teams, and those of a person: the user's own, or of a current member of one of
+    // the teams those with working hours, the one the member's participation has, and those the user may see
+    calendars: (p, term, organizationPartyId, userScope) => {
+        const teamIds = teamsOf(organizationPartyId).map(row => row.value)
+        const owners = [organizationPartyId].concat(teamIds)
+        const own = !!p.partyId && p.partyId === userScope.partyId
+        const memberOf = p.partyId
+            ? rows("mantle.party.PartyRelationship", {fromPartyId: p.partyId, relationshipTypeEnumId: "PrtServiceTeam"})
+                  .filter(row => lib.active(row) && teamIds.includes(row.toPartyId))
+                  .map(row => row.toPartyId)
+            : []
+        if (own || memberOf.length) owners.push(p.partyId)
+        const calendars = Array.from(
             find("mantle.work.calendar.Calendar")
                 .condition("ownerPartyId", "in", owners)
                 .orderBy("calendarName")
                 .limit(200)
                 .list()
-        ).map(row => {
-            const hours = lib.call("mantle.work.CalendarServices.get#WorkingHours", {calendarId: row.calendarId})
-            return {
+        ).map(row => ({row, hours: lib.call("mantle.work.CalendarServices.get#WorkingHours", {calendarId: row.calendarId})}))
+        const personal = own ? [] : calendars.filter(({row, hours}) => row.ownerPartyId === p.partyId && !hours.configured)
+        const hidden = new Set(personal.map(({row}) => row.calendarId))
+        if (hidden.size) {
+            const {permissionMap} = lib.call("mantle.work.CalendarServices.check#CalendarAccess", {
+                calendarIdList: Array.from(hidden)
+            })
+            for (const calendarId of Array.from(hidden)) if (permissionMap?.[calendarId]) hidden.delete(calendarId)
+            for (const teamPartyId of memberOf) hidden.delete(mantle.participationOf(teamPartyId, p.partyId)?.calendarId)
+        }
+        return calendars
+            .filter(({row}) => !hidden.has(row.calendarId))
+            .map(({row, hours}) => ({
                 value: row.calendarId,
                 label: (row.calendarName || row.calendarId) + (hours.configured ? " · " + hours.text : "")
-            }
-        })
+            }))
     }
 }
 function ruleChoices(p) {

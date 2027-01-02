@@ -220,6 +220,69 @@ feature("the bulk reply previews each case on its own: its recipient and actions
     }
 })
 
+feature("a team member's calendars the user may see are choices, and a saved text's title is told to who may use it", {
+    when() {
+        const partyOf = username =>
+            system(() => ec.entity.find("moqui.security.UserAccount").condition("username", username).one().partyId)
+        const agentPartyId = partyOf(users.agent)
+        const otherPartyId = partyOf(users.services)
+        const calendars = {CSAS_CAL_PLAIN: agentPartyId, CSAS_CAL_OTHER: otherPartyId}
+        system(() => {
+            for (const [calendarId, ownerPartyId] of Object.entries(calendars))
+                invoke("create#mantle.work.calendar.Calendar", {calendarId, ownerPartyId, calendarName: calendarId})
+        })
+        const choices = (user, partyId) =>
+            asUser(
+                user,
+                () =>
+                    Array.from(
+                        invoke(A + "get#RuleChoices", {
+                            appRoot: "CustomerService",
+                            choice: "calendars",
+                            organizationPartyId: ids.organizationId,
+                            partyId
+                        }).options || [],
+                        row => row.value
+                    ),
+                false
+            )
+        const before = choices(users.manager, agentPartyId)
+        // the agent shares the calendar with the manager
+        system(() =>
+            invoke("create#mantle.work.calendar.CalendarShare", {
+                calendarId: "CSAS_CAL_PLAIN",
+                userId: ec.entity.find("moqui.security.UserAccount").condition("username", users.manager).one().userId,
+                permissionEnumId: "CalpView",
+                fromDate: ec.user.nowTimestamp
+            })
+        )
+        const shared = choices(users.manager, agentPartyId)
+        const own = choices(users.agent, agentPartyId)
+        const other = choices(users.manager, otherPartyId)
+        const title = user =>
+            asUser(user, () =>
+                invoke(R + "preview#BulkReply", {
+                    appRoot: "CustomerService",
+                    requestIds: ids.filtersCaseId,
+                    emailTextBlockId: "BOSS_CS_REPLY_PATIENCE"
+                })
+            ).title
+        const titles = [title(users.agent), title(users.manager) || ""]
+        system(() => {
+            for (const entity of ["CalendarShare", "Calendar"])
+                ec.entity.find("mantle.work.calendar." + entity).condition("calendarId", "in", Object.keys(calendars)).deleteAll()
+        })
+        return {before, shared, own, other, titles}
+    },
+    then({before, shared, own, other, titles}) {
+        !before.includes("CSAS_CAL_PLAIN")
+        shared.includes("CSAS_CAL_PLAIN")
+        own.includes("CSAS_CAL_PLAIN")
+        !other.includes("CSAS_CAL_OTHER")
+        titles == ["Thanks for your patience", ""]
+    }
+})
+
 feature("AssignmentRules, SavedReplies, AgentTeams and BulkReply render (qvt)", {
     when() {
         const rules = asUser(users.admin, () =>
