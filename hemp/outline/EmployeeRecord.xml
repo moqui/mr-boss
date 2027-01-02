@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each change with its day, what changes, why and for whom it waits; for a separation also that the person's
                 access is still open and which administrators it waits for, and which kinds of things they own wait
                 for a new owner, without names or numbers</shows>
-            <interaction>Transfer, Manager change, Leave of absence, Return from leave or Separation started; a
-                change approved, refused with a reason or withdrawn; the letter about it issued</interaction>
+            <interaction>Transfer, Manager change, Leave of absence, Return from leave or Separation started; the end of a
+                fixed term moved; a change approved, refused with a reason or withdrawn; the letter about it issued</interaction>
             <response>who asked for a change, or whom it is about, does not decide on it; the last approval makes
                 it. A letter is issued once the change is made</response>
             <link type="designs" ref="mr-mantle:story/EmployPeople#aei48" pin="7842144b"/>

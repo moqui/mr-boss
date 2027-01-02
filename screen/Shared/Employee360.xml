@@ -117,6 +117,19 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
     </transition>
 
+    <!-- the end of a fixed term moved by HR (Mantle checks the caller, the day, the term and the employment's revision) -->
+    <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
+    <transition name="moveTermEnd" method="post">
+        <actions>
+            <service-call name="mantle.humanres.PeopleServices.move#TermEnd"
+                    in-map="{partyRelationshipId:partyRelationshipId, thruDate:(termEndDay || null), reason:(reason || null),
+                        expectedRevision:(expectedRevision || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">The end of the term was moved</message></if>
+        </actions>
+        <default-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></default-response>
+        <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
+    </transition>
+
     <!-- P7: a change set for a later date withdrawn by HR (Mantle checks the caller, the change and the employment's revision) -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
     <transition name="withdrawChange" method="post">
@@ -341,6 +354,9 @@ along with this software (see the LICENSE.md file). If not, see
             ratesUrl = sharedLinks?.['Payroll/Rates'] || null
             canChangeEmployment = !!employee?.canChangeEmployment && !!record.partyRelationshipId && opened?.state !== 'ended'
             changeEmploymentId = record.partyRelationshipId || null
+            // a fixed term that HR may move, one that has ended too (the day it ended may have been missed)
+            termEnd = employee?.canChangeEmployment && record.partyRelationshipId && record.termEnd || null
+            termEndValues = termEnd ? {partyId, partyRelationshipId: record.partyRelationshipId, expectedRevision: termEnd.revision, termEndDay: termEnd.thruDate} : {}
             identificationRows = Array.from(personal.identifications || [])
             canEdit = editable.length > 0
             // P8: the emergency contacts, in Personal information: changed by whom may change the personal information there
@@ -424,6 +440,19 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="${sharedLinks['Employees/EmploymentChange']}" text="Separation" icon="sym_o_logout"
                                         parameter-map="{partyRelationshipId:changeEmploymentId, changeKind:'separation'}"/>
                             </button-menu>
+                            <container-dialog id="MoveTermEnd" button-text="Change end of term" icon="sym_o_event_repeat" width="520"
+                                    title="Change the end of ${overview.personName}'s term" condition="termEnd">
+                                <label type="p" text="The term ends ${termEnd.thruDateText}: that is the first day without the employment. Its position, department and teams then end on the new day, and the account closes on it."/>
+                                <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
+                                <form-single name="MoveTermEndForm" transition="moveTermEnd" map="termEndValues">
+                                    <field name="partyId"><default-field><hidden/></default-field></field>
+                                    <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
+                                    <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                    <field name="termEndDay"><default-field title="New end"><date-time type="date"/></default-field></field>
+                                    <field name="reason"><default-field title="Why"><text-line size="40"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Change end of term"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
                             <container-dialog id="EditPersonalInfo" button-text="Edit personal information" icon="sym_o_edit" width="720"
                                     title="Edit personal information of ${overview.personName}" condition="canEdit">
                                 <!-- hemp: mr-boss:outline/EmployeeRecord#el7p0 -->

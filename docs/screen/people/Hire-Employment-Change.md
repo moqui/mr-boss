@@ -76,7 +76,10 @@ belongs to the employer waits for a new owner. The access record says that the a
 A fixed term, an employment hired with an end date (**Ends** on the hire or the offer), needs no separation: on that date the
 person's account closes as it does with one. The last day with access is the day before **Ends**. The employer's HR officers and
 identity operators are told some days before (two weeks, unless your administrator set another time); for an employer with no HR
-officer of its own, those of the organization above it. To keep the person on, hire them again from the end date; to let the
+officer of its own, those of the organization above it. To keep the person on, move the end with
+**Change end of term** on the employee page, with a reason: it takes effect at once, and the position, the department, the teams and
+the account go on to the new day, which may be an earlier one too, if it is still to come. Or hire them again from the end date; a
+term renewed like that, or with a separation, is no longer moved, and nobody moves the end of their own. To let the
 account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
 separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
 or goes on as a contractor of this one, keeps the account. What belongs to this employer is still handed on when they work for

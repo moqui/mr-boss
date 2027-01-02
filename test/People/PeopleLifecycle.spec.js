@@ -185,6 +185,46 @@ feature(
     }
 )
 
+feature("HR moves the end of a fixed term on the employee page; an employment with no such end has no button, and an open page is refused once it moved", {
+    when() {
+        const day = offset => ec.l10n.format(new Date(Date.now() + offset * 86400000), "yyyy-MM-dd")
+        const term = hire("Tess", {thruDate: day(10)}),
+            open = hire("Opal")
+        const show = (username, who) =>
+            asUser(username, () =>
+                page("Employees/Employee360", {partyId: who.partyId, partyRelationshipId: who.partyRelationshipId}, "html")
+            )
+        const shown = show(users.hr, term)
+        const expectedRevision = (/name="expectedRevision"[^>]*value="(\d+)"[\s\S]*?name="termEndDay"/.exec(shown.output) || [])[1]
+        const move = (termEndDay, username = users.hr) =>
+            asUser(username, () =>
+                page(
+                    "Employees/Employee360/moveTermEnd",
+                    {partyId: term.partyId, partyRelationshipId: term.partyRelationshipId, termEndDay, reason: "Longer", expectedRevision},
+                    "html"
+                )
+            ).errors.join(" | ")
+        const byReader = move(day(20), users.reader)
+        return {
+            hired: [term.error || "", open.error || ""],
+            buttons: [shown, show(users.hr, open), show(users.reader, term)].map(({output}) => output.includes("Change end of term")),
+            told: shown.output.includes("The term ends " + day(10)),
+            byReader: !!byReader,
+            moved: move(day(20)),
+            again: move(day(30)),
+            end: show(users.hr, term).output.includes("The term ends " + day(20))
+        }
+    },
+    then(r) {
+        r.hired == ["", ""]
+        r.buttons == [true, false, false]
+        r.told && r.byReader
+        r.moved == ""
+        r.again.includes("changed since you read it")
+        r.end
+    }
+})
+
 feature(
     "the employees import refuses a file with a password column and an HR editor without PEOPLE_IMPORT, and hires each valid row of Retail, naming the repeated one",
     {
