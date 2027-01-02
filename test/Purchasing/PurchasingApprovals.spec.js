@@ -166,3 +166,32 @@ feature("one approval that takes every step of a sequence is the last one, and i
         approver.approve && approver.last == ""
     }
 })
+
+feature("the notice of a refused approval opens what was asked for, of each kind, on a page that takes its id", {
+    when() {
+        const {linkTemplate} = ec.entity
+            .find("moqui.security.user.NotificationTopic")
+            .condition("topic", "PurchaseApprovalRefused")
+            .disableAuthz()
+            .one()
+        const links = ["PasOrder", "PasAgreement", "PasRequest", "PasAward", "PasSupplier"].map(sourceKind => {
+            const link = ec.resource.expandNoL10n(linkTemplate, "", {sourceKind, sourceId: "S 1", organizationPartyId: "O 1"})
+            const [, path, query] = /^\/qapps\/Purchasing\/([^?]+)\?(.+)$/.exec(link) || []
+            // the page's own file, or the one that its section mounts
+            const [section, name] = String(path).split("/")
+            const root = "component://mr-boss/screen/Purchasing/" + section
+            const textOf = location => (ec.resource.getLocationReference(location).getExists() ? ec.resource.getLocationText(location, false) : "")
+            const mounted = new RegExp(`<subscreens-item name="${name}"[^>]*location="([^"]+)"`).exec(textOf(root + ".xml"))
+            const text = textOf(mounted ? mounted[1] : root + "/" + name + ".xml")
+            const wrong = String(query)
+                .split("&")
+                .map(pair => pair.split("="))
+                .filter(([name, value]) => !text.includes(`<parameter name="${name}"`) || !/^[SO]%201$/.test(value))
+            return {link, wrong: !text || wrong.length > 0}
+        })
+        return {links}
+    },
+    then({links}) {
+        links.filter(row => row.wrong).map(row => row.link) == []
+    }
+})
