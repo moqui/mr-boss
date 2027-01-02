@@ -30,7 +30,7 @@ function screenPage(file, path, answers, more = {}) {
                 // no answer to any (true), or the status of one: {name: status}
                 const status = window.down === true ? 503 : window.down?.[name]
                 if (status) throw {status}
-                const answer = {json: JSON.parse(JSON.stringify(answers[name] || {})), headers: new Headers()}
+                const answer = {json: JSON.parse(JSON.stringify(answers[name] || {})), headers: new Headers(window.serverDate ? {Date: window.serverDate} : {})}
                 // as it was when asked, once the case lets it come: {name: promise}
                 await window.slow?.[name]
                 return answer
@@ -568,7 +568,11 @@ feature("Skills matrix, Station, Store categories and My time read again what th
             screenVm.entry.comments = "Half a comm"
             answers.week.week.rowList.push({workEffortId: "B", workEffortName: "B", isOpen: true, cells: {}})
             const asked = await apply(["week"])
-            return {asked, rows: screenVm.week.rowList.length, cell: screenVm.cellText(screenVm.week.rowList[0], screenVm.week.dayList[0]),
+            // the timer ticks by the server's clock, which is an hour on
+            window.serverDate = new Date(Date.now() + 3600000).toUTCString()
+            await apply(["week"])
+            window.serverDate = null
+            return {asked, ahead: Math.round(screenVm.offset / 60000), rows: screenVm.week.rowList.length, cell: screenVm.cellText(screenVm.week.rowList[0], screenVm.week.dayList[0]),
                 comments: screenVm.entry.open && screenVm.entry.comments}
         })
         return {skills, station, stores, time}
@@ -588,6 +592,7 @@ feature("Skills matrix, Station, Store categories and My time read again what th
         stores.kept == [1, "C1", "", 1]
         stores.gone == [1, "", ""]
         time.asked == ["week"]
+        time.ahead == 60
         ;[time.rows, time.cell, time.comments] == [2, "2.5", "Half a comm"]
     }
 })
