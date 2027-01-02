@@ -1031,7 +1031,7 @@ along with this software (see the LICENSE.md file). If not, see
                     triagePartyId: settings.triagePartyId || '', triageName: party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ')) : ''},
                 categoryList: categories, addressList: addressList, accountList: accountList,
                 publicForm: {captcha: form.captcha || 'N', files: form.files || 'Y', maxMb: String(form.maxMb || 10), maxFiles: String(form.maxFiles || 5), confirm: form.confirm || 'Y'},
-                captchaKeysSet: !!ec.user.getPreference('reCAPTCHA.site.key') && !!ec.user.getPreference('reCAPTCHA.secret.key')}
+                captchaKeysSet: ec.service.sync().name('org.moqui.ext.GoogleServices.get#ReCaptchaStatus').call()?.keysSet === true}
         ]]></script></actions>
     </service>
     <service verb="store" noun="IntakeTypes">
