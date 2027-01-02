@@ -592,7 +592,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (!visible) { if (need !== 'check') ec.message.addError(notAvailable()); return }
             workEffort = row.getMap()
-            if (need === 'edit' && !canEdit && managedBy) ec.message.addError(ec.resource.expand('${name} is changed on ${managedBy}', '',
+            if (need === 'edit' && !canEdit && managedBy) ec.message.addError('EVENT_MANAGED: ' + ec.resource.expand('${name} is changed on ${managedBy}', '',
                     {name: row.workEffortName || workEffortId, managedBy: managedBy}))
             else if (need === 'edit' && !canEdit) ec.message.addError(ec.resource.expand('Only the organizer of ${name} or an editor of its calendar may change it', '',
                     {name: row.workEffortName || workEffortId}))

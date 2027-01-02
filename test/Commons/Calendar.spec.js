@@ -536,12 +536,21 @@ feature("a move onto another booking of its room is refused and offered to keep 
         const id = created.json.workEffortId
         const refused = post("moveEvent", { workEffortId: id, start: day(2) + " 13:30", end: day(2) + " 14:30", allDay: "N" })
         const afterRefused = one("mantle.work.effort.WorkEffort", { workEffortId: id })
+        // a room whose name begins as a refusal's code does is named whole
+        const called = (facilityName) => sys(() => call("update#mantle.facility.Facility", { facilityId: "BOSS_DEMO_ROOM_MAPLE", facilityName }))
+        called("CLOSED: Maple meeting room")
+        const named = (() => {
+            try {
+                return post("moveEvent", { workEffortId: id, start: day(2) + " 13:30", end: day(2) + " 14:30", allDay: "N" }).json
+            } finally { called("Maple meeting room") }
+        })()
         const kept = post("moveEvent", { workEffortId: id, start: day(2) + " 13:30", end: day(2) + " 14:30", allDay: "N", allowConflicts: "Y" })
         const warnings = (kept.json.messageInfos || []).filter((info) => info.type === "warning").map((info) => info.message)
-        return { created, refused, afterRefused, kept, warnings, after: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
+        return { created, refused, afterRefused, named, kept, warnings, after: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
             room: one("mantle.work.effort.WorkEffortFacility", { workEffortId: id, facilityId: "BOSS_DEMO_ROOM_MAPLE" }) || {} }
     },
-    then({ created, refused, afterRefused, kept, warnings, after, room }) {
+    then({ created, refused, afterRefused, named, kept, warnings, after, room }) {
+        String(named.errors).startsWith("CLOSED: Maple meeting room is booked then: ") && named.reasonCodes == ["RESOURCE_BOOKED"]
         created.errors == ""
         refused.status == 400
         refused.json.bookingClash == true
