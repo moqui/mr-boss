@@ -204,15 +204,24 @@ feature("HR moves the end of a fixed term on the employee page; an employment wi
                     "html"
                 )
             ).errors.join(" | ")
+        // the page once the moved term is over
+        const afterTerm = () => {
+            ec.user.setEffectiveTime(Date.now() + 21 * 86400000)
+            try {
+                return show(users.hr, term)
+            } finally {
+                ec.user.setEffectiveTime(null)
+            }
+        }
         const byReader = move(day(20), users.reader)
         return {
             hired: [term.error || "", open.error || ""],
             buttons: [shown, show(users.hr, open), show(users.reader, term)].map(({output}) => output.includes("Change end of term")),
-            told: shown.output.includes("The term ends " + day(10)),
+            told: shown.output.includes("The term ends " + day(10)) && !shown.output.includes("This term is over"),
             byReader: !!byReader,
             moved: move(day(20)),
             again: move(day(30)),
-            end: show(users.hr, term).output.includes("The term ends " + day(20))
+            end: afterTerm().output
         }
     },
     then(r) {
@@ -221,7 +230,7 @@ feature("HR moves the end of a fixed term on the employee page; an employment wi
         r.told && r.byReader
         r.moved == ""
         r.again.includes("changed since you read it")
-        r.end
+        r.end.includes("The term ends ") && r.end.includes("This term is over")
     }
 })
 

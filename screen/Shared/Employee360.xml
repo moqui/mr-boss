@@ -443,6 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="MoveTermEnd" button-text="Change end of term" icon="sym_o_event_repeat" width="520"
                                     title="Change the end of ${overview.personName}'s term" condition="termEnd">
                                 <label type="p" text="The term ends ${termEnd.thruDateText}: that is the first day without the employment. Its position, department and teams then end on the new day, and the account closes on it."/>
+                                <label type="p" condition="termEnd.ended" text="This term is over. With a new end to come the employment goes on, but an account that closed with it stays closed until an administrator opens it."/>
                                 <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
                                 <form-single name="MoveTermEndForm" transition="moveTermEnd" map="termEndValues">
                                     <field name="partyId"><default-field><hidden/></default-field></field>
