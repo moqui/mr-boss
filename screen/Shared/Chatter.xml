@@ -35,22 +35,27 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="chatterData" method="get" read-only="true">
         <actions><script><![CDATA[
             const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+            // what the app that mounts the panel leaves out (ScreenMount.js): a task's id and time, the changes of a record, links to others and its chat room
+            // and its words: chatterTitle, chatterNote and chatterNotes (one and several of what is said), chatterHint, chatterSend, chatterSeenBy
+            const {hide, words} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity || '',
-                recordId: recordId || ''}).call()
-            // no id and no time where the app that mounts the panel shows neither of a task (ScreenMount.js)
-            const {hide} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+                recordId: recordId || '', withoutHistory: !!hide.recordChanges}).call()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
             else if (!out.visible) ec.web.sendJsonResponse({visible: false})
             else ec.web.sendJsonResponse({visible: true, record: hide.taskKeys ? {...out.record, id: ''} : out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
                 canPrivateNote: out.canPrivateNote, canSchedule: out.canSchedule, mayUpdate: out.mayUpdate,
-                filterList: hide.taskTime ? Array.from(out.filterList || []).filter((row) => row.value !== 'time') : out.filterList, filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
-                reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach,
+                words: Object.fromEntries(Object.entries(words).filter(([key]) => key.startsWith('chatter'))),
+                // where nobody writes a message to somebody, no filter asks for them
+                leftOut: [hide.recordMessages ? ['messages', 'activities'] : [], hide.recordChanges ? 'changes' : []].flat(),
+                filterList: Array.from(out.filterList || []).filter((row) => !(row.value === 'time' && hide.taskTime) && !(row.value === 'messages' && hide.recordMessages))
+                    .map((row) => row.value === 'notes' && words.chatterNotes ? {value: row.value, label: words.chatterNotes} : row), filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
+                reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach, linksRecords: !hide.recordLinks,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources,
                 // the record's chat room and the composer, null where the person has no such page, and the composer also where the app
                 // that mounts the panel has no mail from a record (ScreenMount.js)
-                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: hide.recordMail ? null : appPaths.path('compose')})
+                chatUrl: hide.recordChat ? null : appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: hide.recordMail ? null : appPaths.path('compose')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -62,8 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || '', kinds: kinds || null, beforeDate: beforeDate || null, seenKeys: seenKeys || null, pageSize: pageSize || null,
-                // the statuses of a task in the words of the app that mounts the panel (ScreenMount.js)
-                statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words, entry: entry || null}).call()
+                // the statuses of a task in the words of the app that mounts the panel (ScreenMount.js), and no changes where it has them on a page of its own
+                statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words, entry: entry || null,
+                withoutHistory: !!ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.recordChanges}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {entryList: out.entryList, hasMore: out.hasMore, nextBeforeDate: out.nextBeforeDate,
                 nextSeenKeys: out.nextSeenKeys, entryKey: out.entryKey, entryMessage: out.entryMessage, failedSources: out.failedSources})
         ]]></script></actions>
@@ -144,7 +150,8 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
                 body: body, isPrivate: String(isPrivate) === 'true', contentFile: contentFile || null, recordUrl: recordUrl || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId,
-                messageInfos: [{type: 'success', message: out.message}]})
+                messageInfos: [{type: 'success', message: out.message === ec.l10n.localize('Note logged')
+                    ? ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word('chatterSaid', out.message) : out.message}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

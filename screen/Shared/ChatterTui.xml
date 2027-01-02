@@ -39,7 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
                 recordId: recordId || ''}).call()
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
                 body: html, isPrivate: String(isPrivate) === 'true', recordUrl: record?.url || null}).call()
-            if (!ec.message.hasError() && out?.message) ec.message.addMessage(out.message, 'success')
+            if (!ec.message.hasError() && out?.message) ec.message.addMessage(out.message === ec.l10n.localize('Note logged')
+                ? ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word('chatterSaid', out.message) : out.message, 'success')
         ]]></script></actions>
         <default-response url=".."><parameter name="recordEntity"/><parameter name="recordId"/><parameter name="appRoot"/></default-response>
         <error-response url=".."><parameter name="recordEntity"/><parameter name="recordId"/><parameter name="appRoot"/></error-response>
@@ -76,8 +77,13 @@ along with this software (see the LICENSE.md file). If not, see
         filter = 'all'
         entryList = []
         hasMore = false
+        const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+        noteTitle = mount.words.chatterNote || ec.l10n.localize('Log note')
+        noteText = mount.words.chatterNote || ec.l10n.localize('Note')
+        noteSend = mount.words.chatterSend || ec.l10n.localize('Log note')
         if (asked) {
-            const data = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity, recordId: recordId}).call()
+            const data = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity, recordId: recordId,
+                withoutHistory: !!mount.hide.recordChanges}).call()
             visible = !ec.message.hasError() && data.visible === true
             // a confidential case's notes and files reach no model (impl-people P21 review, PE-21): an agent's render of this
             // panel (Assist's screen session, the data tool) is told it is not available, as its RequestDetail's opted-out section
@@ -92,10 +98,11 @@ along with this software (see the LICENSE.md file). If not, see
                 canMessage = data.canMessage === true
                 canPrivateNote = data.canPrivateNote === true
                 forClient = data.forClient === true
-                filterList = Array.from(data.filterList || [])
+                filterList = Array.from(data.filterList || []).filter((row) => !(row.value === 'messages' && mount.hide.recordMessages))
+                    .map((row) => row.value === 'notes' && mount.words.chatterNotes ? {value: row.value, label: mount.words.chatterNotes} : row)
                 filter = filterList.some((item) => item.value === kinds) ? kinds : data.filter
                 const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity,
-                    recordId: recordId, kinds: filter, statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words}).call()
+                    recordId: recordId, kinds: filter, statusWords: mount.words, withoutHistory: !!mount.hide.recordChanges}).call()
                 if (!ec.message.hasError()) {
                     hasMore = out.hasMore === true
                     const reactionLabels = Object.fromEntries(Array.from(data.reactionList || []).map((item) => [item.key, item.label]))
@@ -123,18 +130,18 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Send"><submit/></default-field></field>
                 </form-single>
             </box-body></container-box></widgets></section>
-            <section name="ChatterTuiLog" condition="canMessage &amp;&amp; !forClient"><widgets><container-box><box-header title="Log note"/><box-body>
+            <section name="ChatterTuiLog" condition="canMessage &amp;&amp; !forClient"><widgets><container-box><box-header title="${noteTitle}"/><box-body>
                 <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
                 <form-single name="ChatterTuiNote" transition="logNote">
                     <field name="recordEntity"><default-field><hidden/></default-field></field>
                     <field name="recordId"><default-field><hidden/></default-field></field>
                     <field name="appRoot"><default-field><hidden/></default-field></field>
-                    <field name="body"><default-field title="Note"><text-area rows="4" cols="60"/></default-field></field>
+                    <field name="body"><default-field title="${noteText}"><text-area rows="4" cols="60"/></default-field></field>
                     <field name="isPrivate">
                         <conditional-field condition="canPrivateNote" title="Private">
                             <check><option key="true" text="Only you and those who may read private notes"/></check></conditional-field>
                         <default-field><ignored/></default-field></field>
-                    <field name="submitButton"><default-field title="Log note"><submit/></default-field></field>
+                    <field name="submitButton"><default-field title="${noteSend}"><submit/></default-field></field>
                 </form-single>
             </box-body></container-box></widgets></section>
             <section-iterate name="ChatterTuiFilters" list="filterList" entry="item"><widgets>

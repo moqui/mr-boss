@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     inputs; each sits in a chatter-done scope, whose mSubmitHide (the hook m-form calls after an answer without errors) resets
     that form and reloads what it changed. Brand color names only, no style colors (style-guide §4.8, §5). -->
 <template><div class="m-chatter-panel">
-    <m-container-box v-if="state !== 'hidden'" :title="t('Chatter')">
+    <m-container-box v-if="state !== 'hidden'" :title="panelTitle">
         <!-- in the heading's own row, which a toolbar is below on a phone -->
         <template v-slot:header>
             <q-space></q-space>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     value-field="id" :label="t('To (people here)')"></m-drop-down>
                             <div v-else class="text-caption m-muted">{{t('To the team working on this')}}</div>
                             <m-text-line v-model="formProps.fields.subject" name="subject" :label="t('Subject')" class="q-mt-xs"></m-text-line>
-                            <m-rich-text v-if="!forClient" v-model="formProps.fields.body" name="body" light rows="2" class="q-mt-xs" :label="t('Message')" :placeholder="t('Write a message… @ to mention, # for a record')"
-                                    :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
+                            <m-rich-text v-if="!forClient" v-model="formProps.fields.body" name="body" light rows="2" class="q-mt-xs" :label="t('Message')" :placeholder="t(linksRecords ? 'Write a message… @ to mention, # for a record' : 'Write a message… @ to mention')"
+                                    :mention-url="url('searchUsers')" :record-url="recordsUrl"></m-rich-text>
                             <m-rich-text v-else v-model="formProps.fields.body" name="body" light rows="2" class="q-mt-xs" :label="t('Message')" :placeholder="t('Write a message to the team…')"></m-rich-text>
                             <div class="row items-center q-gutter-sm q-mt-xs">
                                 <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_send" :label="t('Send')"></q-btn>
@@ -90,12 +90,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- Log note: an internal note, rich text with @ mentions -->
                     <chatter-done v-if="tab === 'log'" :key="'log' + formKeys.log" :done="afterNote">
                         <m-form :action="action('logNote')" :fields-initial="logInitial" v-slot="formProps">
-                            <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" :label="t('Internal note')" :placeholder="t('Log an internal note… @ to mention, # for a record')"
-                                    :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
+                            <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" :label="word('chatterNote', 'Internal note')" :placeholder="word('chatterHint', linksRecords ? 'Log an internal note… @ to mention, # for a record' : 'Log an internal note… @ to mention')"
+                                    :mention-url="url('searchUsers')" :record-url="recordsUrl"></m-rich-text>
                             <!-- a private note takes no files, so one with files is not made private -->
                             <m-file v-if="attaching && !formProps.fields.isPrivate" v-model="formProps.fields.contentFile" name="contentFile" multiple :label="t('Files')" class="q-mt-xs"></m-file>
                             <div class="row items-center q-mt-xs">
-                                <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_edit_note" :label="t('Log')"></q-btn>
+                                <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_edit_note" :label="word('chatterSend', 'Log')"></q-btn>
                                 <q-checkbox v-if="canPrivateNote" v-model="formProps.fields.isPrivate" class="q-mx-sm" dense size="sm" :label="t('Private')"
                                         :disable="!!(formProps.fields.contentFile && formProps.fields.contentFile.length)"></q-checkbox>
                                 <q-btn v-if="canAttach && !attaching" flat dense no-caps color="primary" icon="sym_o_attach_file" :label="t('Attach files')"
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <q-btn v-if="phone" flat round dense size="sm" icon="sym_o_close" :aria-label="t('Close')" @click="composeOpen = false"></q-btn>
                             </div>
                             <div class="text-caption m-muted">{{formProps.fields.isPrivate ? t('Only you and those who may read private notes')
-                                : t('Only people who can see this record')}}</div>
+                                : word('chatterSeenBy', 'Only people who can see this record')}}</div>
                         </m-form>
                     </chatter-done>
 
@@ -254,7 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                         :color="filter === item.value ? 'primary' : undefined" :text-color="filter === item.value ? 'white' : undefined"
                         @click="setFilter(item.value)">{{item.label}}</q-chip>
             </div>
-            <m-text-line v-model="search" name="chatterSearch" :label="t('Search the timeline')" class="q-mb-xs">
+            <m-text-line v-model="search" name="chatterSearch" :label="word('chatterSearch', 'Search the timeline')" class="q-mb-xs">
                 <template v-slot:append><q-icon name="sym_o_search" size="xs"></q-icon></template>
             </m-text-line>
 
@@ -341,8 +341,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- edit a note in place: its author only (Mantle's update#RecordNote checks it) -->
                         <chatter-done v-if="editingEntry === entry.key" :key="'editEntry' + formKeys.editEntry" :done="afterEditEntry" class="q-mt-xs">
                             <m-form :action="action('editEntry')" :fields-initial="editEntryFields" v-slot="formProps">
-                                <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" autofocus :label="t('Edit note')" :placeholder="t('The note… @ to mention, # for a record')"
-                                        :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
+                                <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" autofocus :label="word('chatterNote', 'Edit note')" :placeholder="word('chatterHint', linksRecords ? 'The note… @ to mention, # for a record' : 'The note… @ to mention')"
+                                        :mention-url="url('searchUsers')" :record-url="recordsUrl"></m-rich-text>
                                 <div class="row items-center q-gutter-sm q-mt-xs">
                                     <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_check" :label="t('Save')"></q-btn>
                                     <q-btn dense flat no-caps :label="t('Cancel')" @click="editingEntry = null"></q-btn>
@@ -375,8 +375,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- reply in place -->
                         <chatter-done v-if="replyTo === entry.key" :key="'reply' + formKeys.reply" :done="afterReply" class="q-mt-xs">
                             <m-form :action="action('reply')" :fields-initial="replyFields" v-slot="formProps">
-                                <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" autofocus :label="t('Reply')" :placeholder="t('Reply… @ to mention, # for a record')"
-                                        :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
+                                <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" autofocus :label="t('Reply')" :placeholder="t(linksRecords ? 'Reply… @ to mention, # for a record' : 'Reply… @ to mention')"
+                                        :mention-url="url('searchUsers')" :record-url="recordsUrl"></m-rich-text>
                                 <div class="row q-gutter-sm q-mt-xs">
                                     <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_reply" :label="t('Reply')"></q-btn>
                                     <q-btn dense flat no-caps :label="t('Cancel')" @click="replyTo = null"></q-btn>
@@ -401,7 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
         <chatter-done v-if="markDone.activity" :key="'done' + formKeys.done" :done="afterMarkDone">
             <m-form :action="action('markDone')" :fields-initial="markDone.fields" v-slot="formProps">
                 <m-rich-text v-model="formProps.fields.feedback" name="feedback" light rows="3" :label="t('Feedback')"
-                        :placeholder="t('What happened? It is logged as a note on the record. @ to mention, # for a record')" :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
+                        :placeholder="t(linksRecords ? 'What happened? It is logged as a note on the record. @ to mention, # for a record' : 'What happened? It is logged as a note on the record. @ to mention')" :mention-url="url('searchUsers')" :record-url="recordsUrl"></m-rich-text>
                 <m-check v-model="formProps.fields.scheduleNext" name="scheduleNext" true-value="Y" false-value="N"
                         :single-label="t('Schedule the next activity')" class="q-mt-sm"></m-check>
                 <div v-if="formProps.fields.scheduleNext === 'Y'" class="q-mt-xs">
@@ -465,7 +465,7 @@ module.exports = {
             uid: chatterCount, state: 'loading', record: null, me: {}, chatUrl: null, composePage: null, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
             followers: [], isFollowing: false, myKinds: [], planned: [], files: [], fileCount: 0, parties: [], dataFailed: [],
             entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filters: [], filter: 'all', filterPreferenceKey: null, search: '',
-            reactionList: [], canLinkEntry: false, canAttach: false, attaching: false, entryKey: null, entryMessage: null,
+            reactionList: [], canLinkEntry: false, canAttach: false, linksRecords: true, words: {}, leftOut: [], attaching: false, entryKey: null, entryMessage: null,
             tab: null, composeOpen: false, formKeys: { message: 0, log: 0, activity: 0, kinds: 0, followers: 0, edit: 0, reply: 0, done: 0, editEntry: 0 },
             replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, shownImages: {}, openDiffs: {}, editingEntry: null, editEntryFields: {},
             markDone: { open: false, activity: null, fields: {} }, preview: { open: false, src: '', name: '', download: '' },
@@ -493,11 +493,15 @@ module.exports = {
         composeTabs() {
             const tabs = [];
             if (this.canMessage && !this.hidden.includes('message')) tabs.push({ name: 'message', icon: 'sym_o_send', label: this.t('Send message'), short: this.t('Message') });
-            if (this.canMessage && !this.forClient && !this.hidden.includes('log')) tabs.push({ name: 'log', icon: 'sym_o_edit_note', label: this.t('Log note'), short: this.t('Note') });
+            if (this.canMessage && !this.forClient && !this.hidden.includes('log')) tabs.push({ name: 'log', icon: 'sym_o_edit_note', label: this.word('chatterNote', 'Log note'), short: this.word('chatterNote', 'Note') });
             if (this.canSchedule && !this.hidden.includes('activity')) tabs.push({ name: 'activity', icon: 'sym_o_event_available', label: this.t('Schedule activity'), short: this.t('Activity') });
             return tabs;
         },
+        // a panel that leaves the messages out is one that an app shows in its own words, so it has no title until they are here
+        panelTitle() { return this.state === 'loading' && this.hidden.includes('message') ? '' : this.word('chatterTitle', 'Chatter'); },
         recordUrl() { return this.$root.currentLinkUrl || ''; },
+        // where # finds a record to link, none where the app that mounts the panel has no such links
+        recordsUrl() { return this.linksRecords ? this.url('searchRecords') : undefined; },
         common() { return { recordEntity: this.recordEntity, recordId: this.recordId }; },
         messageInitial() {
             return Object.assign({ recordUrl: this.recordUrl, toUserIds: [], subject: this.record ? this.record.subject : '', body: '' }, this.common);
@@ -515,8 +519,8 @@ module.exports = {
                 { value: 'todo', label: this.t('To-do'), icon: 'sym_o_checklist' }, { value: 'meeting', label: this.t('Meeting'), icon: 'sym_o_groups' }];
         },
         kindOptions() {
-            return [{ value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.t('Notes') },
-                { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }];
+            return [{ value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.word('chatterNotes', 'Notes') },
+                { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }].filter((item) => !this.leftOut.includes(item.value));
         },
         followerText() {
             const count = this.followers.length;
@@ -598,6 +602,8 @@ module.exports = {
             this.loggedHidden = true;
             console.info('Chatter of ' + this.recordEntity + ' ' + this.recordId + ' shows nothing: ' + reason);
         },
+        // the word of the app that mounts the panel (ScreenMount.js), else the panel's own
+        word(key, own) { return this.words[key] || this.t(own); },
         firstTab() {
             const names = this.composeTabs.map((item) => item.name);
             const wanted = this.panel.defaultTab;
@@ -627,6 +633,9 @@ module.exports = {
             this.reactionList = json.reactionList || [];
             this.canLinkEntry = !!json.canLinkEntry;
             this.canAttach = !!json.canAttach;
+            this.linksRecords = json.linksRecords !== false;
+            this.words = json.words || {};
+            this.leftOut = json.leftOut || [];
             this.dataFailed = json.failedSources || [];
         },
         // the panel's data again (followers, planned activities, files), keeping the timeline

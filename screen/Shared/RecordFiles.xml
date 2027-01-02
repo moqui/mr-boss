@@ -52,7 +52,13 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // no way into the records drive where the app that mounts the panel leaves the drive out (ScreenMount.js), and no files picked from a drive
             // where it leaves that out
-            const {hide} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+            const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
+            const {hide} = mount.state()
+            if (out) {
+                // the word of that app for a type of file
+                out.fileList = mount.named(out.fileList, 'contentTypeEnumId', 'typeLabel')
+                out.typeOptions = mount.named(out.typeOptions, 'value', 'label')
+            }
             if (hide.filePicker && out) out.recordsDriveId = null
             if (!ec.message.hasError() && hide.fileRecords) {
                 out.filesUrl = null
@@ -72,10 +78,13 @@ along with this software (see the LICENSE.md file). If not, see
             // a client contact adds files to a request it sees (ironstone.client.ClientServices, impl-projects.md P10b); nothing else
             const forClient = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (forClient && recordEntity !== 'mantle.request.Request') { ec.message.addError(ec.l10n.localize('You may not add files here')); ec.web.sendJsonResponse({}); return }
+            // where an app has a word for the pictures of a request (ScreenMount.js), one that is added with the type that the form begins with is such a picture
+            const isPlain = recordEntity === 'mantle.request.Request' && ['', 'RqCntInternal'].includes(contentTypeEnumId || '')
+            const pictureTypeEnumId = isPlain && ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word('RqCntImage', null) ? 'RqCntImage' : null
             const out = forClient ? ec.service.sync().name('ironstone.client.ClientServices.upload#ClientRequestFile').parameters({requestId: recordId,
                     contentFile: contentFile || null, description: description || null}).call()
                 : ec.service.sync().name('ironstone.shared.RecordFilesServices.upload#RecordFile').parameters({recordEntityName: recordEntity,
-                recordId: recordId, contentFile: contentFile || null, contentTypeEnumId: contentTypeEnumId || null, description: description || null}).call()
+                recordId: recordId, contentFile: contentFile || null, contentTypeEnumId: contentTypeEnumId || null, pictureTypeEnumId, description: description || null}).call()
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
             const infos = [{type: 'success', message: out.message}]
             for (const failed of Array.from(out.failedList || [])) infos.push({type: 'warning', message: failed.fileName + ': ' + failed.error})

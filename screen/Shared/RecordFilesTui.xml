@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                     hasContent = out.hasContent === true
                     fileCount = out.fileCount || 0
                     // the preview a terminal can give: a picture or a PDF, downloaded (a file of the record's folder by its thumb)
-                    fileList = Array.from(out.fileList || []).map((file) => ({fileName: file.fileName, contentKey: file.contentKey, hasFile: file.hasFile === true,
+                    fileList = Array.from(ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').named(out.fileList || [], 'contentTypeEnumId', 'typeLabel')).map((file) => ({fileName: file.fileName, contentKey: file.contentKey, hasFile: file.hasFile === true,
                         typeLabel: file.typeLabel || '', description: file.description || '', sizeText: file.sizeText || '',
                         addedText: [file.dateFull || file.dateText, file.byName].filter((part) => part).join(' · '),
                         drivePath: file.drivePath || null,
