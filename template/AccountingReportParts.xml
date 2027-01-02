@@ -47,17 +47,22 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <!-- ReportPrintCaption: what a printed report covers, in place of its options form (ACC-UI-011): the organization by
-            name, the period or the dates (the screen's reportDatesText, FindDates.rangeText) and the currency -->
+            name, the period or the dates (the screen's reportDatesText, FindDates.rangeText) and the currency. An organization
+            outside the user's Accounting scope, and a period of none of its books (its own or those it rolls up to), is its id -->
         <section name="ReportPrintCaption">
             <actions>
-                <set field="captionOrganization" from="organizationPartyId ? ec.entity.find('mantle.party.Organization')
+                <set field="captionInScope" from="!!organizationPartyId &amp;&amp; ec.resource
+                        .script('component://mr-mantle/service/mantle/ledger/AccountingPolicy.js').reads(organizationPartyId)"/>
+                <set field="captionOrganization" from="captionInScope ? ec.entity.find('mantle.party.Organization')
                         .condition('partyId', organizationPartyId).disableAuthz().one() : null"/>
-                <set field="captionPeriod" from="timePeriodId ? ec.entity.find('mantle.party.time.TimePeriod')
-                        .condition('timePeriodId', timePeriodId).disableAuthz().one() : null"/>
+                <set field="captionPeriod" from="captionInScope &amp;&amp; timePeriodId ? ec.entity.find('mantle.party.time.TimePeriod')
+                        .condition('timePeriodId', timePeriodId).condition('partyId', 'in', ec.resource
+                        .script('component://mr-mantle/service/mantle/ledger/OrganizationPolicies.js').rollupChain(organizationPartyId))
+                        .disableAuthz().one() : null"/>
                 <!-- its own name: a report's own captionText (Budget variance's budget and revision) is kept (ACC-UI-037); the
                     currency is the report's amountUomId option, else the currency the report ran in -->
                 <set field="printCaptionText" from="[captionOrganization?.organizationName || organizationPartyId,
-                        captionPeriod ? (captionPeriod.periodName || captionPeriod.timePeriodId) : null,
+                        captionPeriod?.periodName || timePeriodId || null,
                         reportDatesText || null,
                         amountUomId || currencyUomId || null].filter(Boolean).join(' · ')"/>
             </actions>
