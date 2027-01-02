@@ -73,19 +73,28 @@ function statusFacts(caseWorkflowId, statusId) {
 // ===== the scope in a query =====
 // The cases the user sees: in their queues, or assigned to them (a restricted queue's only by its team, as CustomerService.js
 // caseVisible), so a count and its pages have the same cases.
-function assignedTo(partyId) {
-    if (!partyId) return []
-    return Array.from(
-        find(CASE_PARTY, {partyId, roleTypeId: "Assignee"}).conditionDate("fromDate", "thruDate", null).selectField("requestId").list()
-    ).map(row => row.requestId)
+const inIds = (field, ids) => factory().makeCondition(field, "in", ids.length ? ids : ["_NA_"])
+// The cases with a current party in a role (an assignee, a customer): asked of the database row by row, as an agent's may be many.
+function withParty(roleTypeId, partyIds) {
+    const ids = partyIds.filter(Boolean)
+    if (!ids.length) return inIds("requestId", [])
+    const party = factory().makeCondition(
+        [
+            factory().makeCondition("partyId", "in", ids),
+            factory().makeCondition("roleTypeId", "equals", roleTypeId),
+            factory().makeConditionDate("fromDate", "thruDate", null)
+        ],
+        "and"
+    )
+    return factory().makeConditionExists(PARTY, {requestId: "requestId"}, party)
 }
+const assignedTo = partyId => withParty("Assignee", [partyId])
 function scopeCondition(userScope) {
     const conditions = []
     const queueIds = cs.caseQueueIds(userScope)
     if (queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", queueIds))
-    const mine = assignedTo(userScope.partyId)
-    if (mine.length) {
-        const assigned = factory().makeCondition("requestId", "in", mine)
+    if (userScope.partyId) {
+        const assigned = assignedTo(userScope.partyId)
         const closed = cs
             .currentQueues()
             .filter(row => row.visibilityEnumId === "SqvRestricted" && !queueIds.includes(row.requestCategoryId))
@@ -101,16 +110,6 @@ function scopeCondition(userScope) {
     }
     return conditions.length ? factory().makeCondition(conditions, "or") : factory().makeCondition("requestId", "equals", "_NA_")
 }
-// The case ids with a current party in a role (an assignee, a customer), for a filter.
-const withParty = (roleTypeId, partyIds) =>
-    Array.from(
-        find(CASE_PARTY, {roleTypeId})
-            .condition("partyId", "in", partyIds)
-            .conditionDate("fromDate", "thruDate", null)
-            .selectField("requestId")
-            .list()
-    ).map(row => row.requestId)
-const inIds = (field, ids) => factory().makeCondition(field, "in", ids.length ? ids : ["_NA_"])
 // P4: the cases' clocks (mantle.request.support.CaseSlaEpisode, written by Mantle's SlaServices). P14 (F112): the views by
 // clock read the case with its clocks in one query (Mantle's CaseRequestClock view, a case with each clock or with none),
 // not a list of request ids read first: at risk (a running clock past its warning or due time, or breached), first response
@@ -204,7 +203,7 @@ const views = {
 function viewCondition(view, userScope) {
     switch (view) {
         case "mine":
-            return inIds("requestId", assignedTo(userScope.partyId))
+            return assignedTo(userScope.partyId)
         case "unassigned": {
             const assigned = Array.from(
                 find(CASE_PARTY, {roleTypeId: "Assignee"})
@@ -405,8 +404,8 @@ function casesQuery(userScope, p) {
                 )
             )
     }
-    if (!blank(p.customerPartyId)) query = query.condition(inIds("requestId", withParty("Customer", listOf(p.customerPartyId))))
-    if (!blank(p.assigneePartyId)) query = query.condition(inIds("requestId", withParty("Assignee", listOf(p.assigneePartyId))))
+    if (!blank(p.customerPartyId)) query = query.condition(withParty("Customer", listOf(p.customerPartyId)))
+    if (!blank(p.assigneePartyId)) query = query.condition(withParty("Assignee", listOf(p.assigneePartyId)))
     if (!blank(p.teamPartyId)) {
         const teamQueues = cs
             .currentQueues()
@@ -432,7 +431,7 @@ function casesQuery(userScope, p) {
     // the Recent cases read (CaseDetail's pane, NewCase's duplicate warning): the customer's other cases open or changed in
     // the last 90 days
     if (p.recentFor) {
-        query = query.condition(inIds("requestId", withParty("Customer", [p.recentFor])))
+        query = query.condition(withParty("Customer", [p.recentFor]))
         query = query.condition(
             factory().makeCondition(
                 [
@@ -456,7 +455,8 @@ function findCases(p) {
     // a find is used once: one for the count, one for the page
     const {query: counted, view, custom} = casesQuery(userScope, p)
     const count = counted.count()
-    const orderBy = custom?.orderBy.length ? [...custom.orderBy, "-requestDate"] : p.orderByField || "-requestDate"
+    // of equal ones the order is their ids', so that the pages follow each other
+    const orderBy = [...(custom?.orderBy.length ? [...custom.orderBy, "-requestDate"] : [p.orderByField || "-requestDate"]), "requestId"]
     const found = lib.page(casesQuery(userScope, p).query.orderBy(orderBy), p, "cases", count)
     // the page checked again: a case out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
     const inScope = cs.casesInScope(userScope, found.rows.map(row => row.requestId))
@@ -546,9 +546,7 @@ function queueCounts() {
 // P14: the user's own open and overdue cases (Home's My figures), counted in the query.
 function myCounts() {
     const userScope = cs.required()
-    const mine = assignedTo(userScope.partyId)
-    if (!mine.length) return {openCount: 0, overdueCount: 0}
-    const open = () => find(CASE).condition("requestId", "in", mine).condition("statusId", "in", openStatuses)
+    const open = () => find(CASE).condition(assignedTo(userScope.partyId)).condition("statusId", "in", openStatuses)
     return {
         openCount: open().count(),
         overdueCount: open()
@@ -627,7 +625,7 @@ function serviceCustomers(p) {
             openCaseCount: find(CASE)
                 .condition(scopeCondition(userScope))
                 .condition("statusId", "in", openStatuses)
-                .condition(inIds("requestId", withParty("Customer", [partyId])))
+                .condition(withParty("Customer", [partyId]))
                 .count()
         }))
     }
@@ -979,14 +977,12 @@ function today(p) {
     if (!userScope.read || !userScope.partyId) return {items: [], label}
     const until = p.thruDate ? Number(ms(p.thruDate)) : Number(ms(ec.user.nowTimestamp)) + dayMs
     const from = p.fromDate ? Number(ms(p.fromDate)) : Number(ms(ec.user.nowTimestamp))
-    const mine = assignedTo(userScope.partyId)
-    if (!mine.length) return {items: [], label}
     const list = Array.from(
         find(CASE)
-            .condition("requestId", "in", mine)
+            .condition(assignedTo(userScope.partyId))
             .condition("statusId", "in", openStatuses)
             .condition("responseRequiredDate", "less", new Date(until))
-            .orderBy("responseRequiredDate")
+            .orderBy("responseRequiredDate,requestId")
             .limit(50)
             .list()
     )
@@ -1033,11 +1029,8 @@ function slaMeasures(p) {
         .condition("fromDate", "is-not-null", null)
         .count()
     if (!policies) return {configured: false}
-    const mine = p.myOnly ? assignedTo(userScope.partyId) : null
-    const scoped = () => {
-        const query = find(CLOCK_CASE)
-        return mine ? query.condition(inIds("requestId", mine)) : query.condition(scopeCondition(userScope))
-    }
+    const scoped = () =>
+        find(CLOCK_CASE).condition(p.myOnly ? assignedTo(userScope.partyId) : scopeCondition(userScope))
     const tally = (fromMs, thruMs) => {
         const inPeriod = field =>
             factory().makeCondition(
@@ -1174,7 +1167,6 @@ const operations = {
     bandRows,
     mappingsOf,
     scopeCondition,
-    assignedTo,
     statusFacts,
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Customer Service case operation " + op)
