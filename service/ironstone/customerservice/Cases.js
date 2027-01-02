@@ -71,7 +71,8 @@ function statusFacts(caseWorkflowId, statusId) {
 }
 
 // ===== the scope in a query =====
-// The cases the user sees: in their queues, or assigned to them (restricted queues' only by their team, checked per row).
+// The cases the user sees: in their queues, or assigned to them (a restricted queue's only by its team, as CustomerService.js
+// caseVisible), so a count and its pages have the same cases.
 function assignedTo(partyId) {
     if (!partyId) return []
     return Array.from(
@@ -83,7 +84,21 @@ function scopeCondition(userScope) {
     const queueIds = cs.caseQueueIds(userScope)
     if (queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", queueIds))
     const mine = assignedTo(userScope.partyId)
-    if (mine.length) conditions.push(factory().makeCondition("requestId", "in", mine))
+    if (mine.length) {
+        const assigned = factory().makeCondition("requestId", "in", mine)
+        const closed = cs
+            .currentQueues()
+            .filter(row => row.visibilityEnumId === "SqvRestricted" && !queueIds.includes(row.requestCategoryId))
+            .map(row => row.requestCategoryId)
+        const open = factory().makeCondition(
+            [
+                factory().makeCondition("requestCategoryId", "is-null", null),
+                factory().makeCondition("requestCategoryId", "not-in", closed)
+            ],
+            "or"
+        )
+        conditions.push(closed.length ? factory().makeCondition([assigned, open], "and") : assigned)
+    }
     return conditions.length ? factory().makeCondition(conditions, "or") : factory().makeCondition("requestId", "equals", "_NA_")
 }
 // The case ids with a current party in a role (an assignee, a customer), for a filter.

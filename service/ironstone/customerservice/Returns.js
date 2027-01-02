@@ -58,6 +58,22 @@ const viewLabels = {
     closed: "Closed",
     all: "All"
 }
+// The customers of the returns the list may have, for Mantle to count by: those the user serves, or null when that is each
+// customer with a return of the user's organizations.
+function returnCustomerIds(userScope) {
+    const partyIds = Array.from(
+        lib
+            .find(HEADER)
+            .condition("vendorPartyId", "in", cs.vendorIds(userScope).concat(["_NA_"]))
+            .selectField("customerPartyId")
+            .distinct(true)
+            .list()
+    )
+        .map(row => row.customerPartyId)
+        .filter(Boolean)
+    const served = cs.customersServed(userScope, partyIds)
+    return served.size === partyIds.length ? null : Array.from(served)
+}
 function findReturns(p) {
     const userScope = returnsScope()
     const view = Object.hasOwn(viewLabels, p.view || "") ? p.view : "awaiting"
@@ -65,6 +81,7 @@ function findReturns(p) {
         view,
         text: p.text || null,
         customerPartyId: p.customerPartyId || null,
+        customerPartyIds: returnCustomerIds(userScope),
         orderId: p.orderId || null,
         statusId: p.statusId || null,
         assigneePartyId: p.assigneePartyId || null,
@@ -448,7 +465,7 @@ function awaitingReturns(p) {
     const userScope = cs.required()
     const can = userScope.capabilities
     if (!(can.returnAuthorize || can.returnExceptionApprove)) return {approvalRows: [], approvalCount: 0}
-    const found = call(P + "find#ReturnApprovals", {limit: p.limit || 8})
+    const found = call(P + "find#ReturnApprovals", {customerPartyIds: returnCustomerIds(userScope), limit: p.limit || 8})
     const approvalRows = keepServed(userScope, Array.from(found.approvalRows || [])).map(row =>
         Object.assign(row, {url: urlOf(row.returnId)})
     )

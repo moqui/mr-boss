@@ -545,6 +545,17 @@ function inScope(userScope, found, serves) {
         (found.queueId === undefined || caseVisible(userScope, found))
     )
 }
+// Those of the parties that are customers the user serves, by the rule of customerOf, read together.
+function customersServed(userScope, partyIds) {
+    const served = new Set()
+    if (!partyIds.length) return served
+    for (const row of customerFind(userScope).condition("partyId", "in", partyIds).selectField("partyId").list())
+        served.add(row.partyId)
+    // an internal organization is no customer
+    for (const row of find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).condition("partyId", "in", partyIds).list())
+        served.delete(row.partyId)
+    return served
+}
 // The cases of a page the user may work with, by the rule of recordOf, read together: one checked find of the cases, their
 // parties, and one checked find of their customers.
 function casesInScope(userScope, requestIds) {
@@ -557,13 +568,7 @@ function casesInScope(userScope, requestIds) {
     const roleOf = (requestId, roleTypeId) =>
         parties.find(row => row.requestId === requestId && row.roleTypeId === roleTypeId)?.partyId || null
     const customerIds = Array.from(new Set(cases.map(row => roleOf(row.requestId, "Customer")).filter(Boolean)))
-    const served = new Set()
-    if (customerIds.length) {
-        for (const row of customerFind(userScope).condition("partyId", "in", customerIds).selectField("partyId").list()) served.add(row.partyId)
-        // an internal organization is no customer
-        for (const row of find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).condition("partyId", "in", customerIds).list())
-            served.delete(row.partyId)
-    }
+    const served = customersServed(userScope, customerIds)
     return new Set(
         cases
             .filter(row => {
@@ -1350,6 +1355,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     shipmentSources,
     customerOf,
     customerFind,
+    customersServed,
     recordOf,
     caseEditable,
     requireCaseEdit,

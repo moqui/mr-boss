@@ -99,6 +99,10 @@ feature("Returns: the user's organizations and customers only, and closed to the
     then({agent, services, reader, awaiting}) {
         agent.returnRows.some(row => row.returnId == state.returnId && row.customerReference == "JQP-CSRS-1")
         !services.returnRows.some(row => row.returnId == state.returnId)
+        // the count is of the returns listed
+        agent.returnRowsCount == agent.returnRows.length
+        services.returnRowsCount == services.returnRows.length
+        awaiting.approvalCount >= awaiting.approvalRows.length
         reader.includes("PERMISSION_DENIED")
         awaiting.approvalRows.some(row => row.returnId == state.returnId && row.previewExpireText)
     }

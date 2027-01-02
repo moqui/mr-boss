@@ -83,6 +83,38 @@ feature(
     }
 )
 
+feature("a list's count has the cases its pages show: one of a restricted queue is its team's, whoever it is assigned to", {
+    when() {
+        const agent = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.agent).one())
+        const assignee = {requestPartyId: "CSCA_ASSIGNEE", requestId: ids.privacyCaseId, roleTypeId: "Assignee"}
+        // past the rule that Customer Service alone assigns a case
+        const fixture = action =>
+            system(() => {
+                ec.artifactExecution.disableEntityEca()
+                try {
+                    return action()
+                } finally {
+                    ec.artifactExecution.enableEntityEca()
+                }
+            })
+        fixture(() =>
+            ec.entity
+                .makeValue("mantle.request.RequestParty")
+                .setAll({...assignee, partyId: agent.partyId, fromDate: new Date(Date.now() - 60000)})
+                .create()
+        )
+        const found = asUser(users.agent, () => invoke(cases + "find#Cases", {view: "all", pageSize: 100}))
+        fixture(() =>
+            ec.entity.find("mantle.request.RequestParty").condition("requestPartyId", assignee.requestPartyId).deleteAll()
+        )
+        return {count: found.casesCount, shown: caseIds(found)}
+    },
+    then({count, shown}) {
+        count == shown.length
+        !shown.includes(ids.privacyCaseId)
+    }
+})
+
 feature("case tag filters include current bounded tags and exclude scheduled returns", {
     when() {
         const requestId = ids.thermostatCaseId
