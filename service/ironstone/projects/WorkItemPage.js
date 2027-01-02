@@ -337,13 +337,14 @@ function time(workEffortId, app, vis) {
     return answer
 }
 
-// The requests the item serves; a confidential case is not shown on its task.
+// The requests the item serves, of those the user may open (RequestScope.js visible); a confidential case is not shown on its task.
 function requestsOf(workEffortId) {
     const ids = unique(Array.from(find("mantle.request.RequestWorkEffort", {workEffortId}).list(), link => link.requestId))
     if (!ids.length) return []
     const cases = ec.resource.script("component://mr-mantle/service/mantle/request/PeopleCases.js").caseIds(ids)
+    const scope = ec.resource.script("component://mr-mantle/service/mantle/request/RequestScope.js")
     return Array.from(find("mantle.request.Request").condition("requestId", "in", ids).orderBy("requestId").list())
-        .filter(({requestId}) => !cases.includes(requestId))
+        .filter(row => !cases.includes(row.requestId) && scope.visible(row))
         .map(({requestId, requestName, statusId}) => ({
             requestId,
             text: requestId + " " + (requestName || ""),
