@@ -998,7 +998,7 @@ request, assets by id, the destination location.
 `mantle.request.RequestServices`: with the operation policy's `inventoryRequestCheck` (WarehousePolicy, off by default; on for
 ORG_ZIZI_RETAIL in the demo), `create#Request` of RqtInventory, and `update#Request` making a request one or moving one to another
 facility, need a facility of the user's organizations (FACILITY_REQUIRED, RECORD_UNAVAILABLE), and create makes its owner the
-OrgInternal party; `add#InventoryRequestItem` (a stocked product
+OrgInternal party; `add#InventoryRequestItem` (by who raised the request or plans the stock: a stocked product
 and quantity on a draft or submitted request: REQUEST_CLOSED, NOT_STOCK, QUANTITY_INVALID); `approve#InventoryRequest`
 (InventoryRequestApprove, `STOCK_POLICY_PLAN`: each item an approved RqTpInventory Requirement linked by RequirementRequestItem,
 the request ReqInProgress; NOT_SUBMITTED, NO_ITEMS, ITEM_INVALID); `get#InventoryRequestProgress` (per item requested,

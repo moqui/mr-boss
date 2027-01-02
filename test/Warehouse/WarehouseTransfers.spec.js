@@ -72,7 +72,8 @@ feature("a stock request's detail shows its progress, approval for the stock pol
     then({mover, planner, reader, home}) {
         // the mover raised it: who did, or plans the stock, cancels it
         mover.stockRequest.canCancel && planner.stockRequest.canCancel
-        reader.requestFound && !reader.stockRequest.canCancel
+        reader.requestFound && !reader.stockRequest.canCancel && !reader.stockRequest.canAddItem
+        mover.stockRequest.canAddItem && planner.stockRequest.canAddItem
         mover.requestFound
         mover.itemRows[0].requested == "4" && mover.itemRows[0].approved == "0"
         !mover.stockRequest.canApprove && !mover.stockRequest.canAllocate
@@ -95,7 +96,7 @@ feature("the product choices of a transfer are those of the user's organizations
     }
 })
 
-feature("a stock request's item is added at a RequestDetail mount only by a Warehouse user of its facility (SEC-BAP-116)", {
+feature("a stock request's item is added at Warehouse's RequestDetail only by who raised it or plans the stock (SEC-BAP-116)", {
     when() {
         const requestId = asUser("john.doe", () =>
             invoke("mantle.request.RequestServices.create#Request", {
@@ -123,10 +124,13 @@ feature("a stock request's item is added at a RequestDetail mount only by a Ware
         add("purchasing.requester", "Commons")
         const afterCommons = items()
         add("warehouse.move", "Warehouse")
-        return {afterCommons, afterWarehouse: items()}
+        const afterColleague = items()
+        add("warehouse.planner", "Warehouse")
+        return {afterCommons, afterColleague, afterPlanner: items()}
     },
-    then({afterCommons, afterWarehouse}) {
+    then({afterCommons, afterColleague, afterPlanner}) {
         afterCommons == 0
-        afterWarehouse == 1
+        afterColleague == 0
+        afterPlanner == 1
     }
 })

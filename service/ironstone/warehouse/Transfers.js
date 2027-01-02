@@ -708,15 +708,6 @@ function requestPage(paged, pageRows) {
     })
     return out
 }
-// Whether the user raised the request: filed it, or is its Reporter now (Commons' rule, RequestServices.xml check#RequestAccess)
-function raisedByUser(request) {
-    const partyId = ec.user.userAccount?.partyId
-    if (!partyId) return false
-    if (request.filedByPartyId === partyId) return true
-    return rows("mantle.request.RequestParty", {requestId: request.requestId, partyId, roleTypeId: "Reporter"}).some(row =>
-        lib.active(row)
-    )
-}
 function requestDetail(p) {
     const request = p.requestId ? one("mantle.request.Request", {requestId: p.requestId}) : null
     if (!request || request.requestTypeEnumId !== "RqtInventory") return {requestFound: false}
@@ -739,9 +730,9 @@ function requestDetail(p) {
             requirementText: Array.from(row.requirementIds || []).join(", ")
         })
     )
-    // who raised it sends and cancels it, as does who plans the stock; who moves stock, or plans it, says that it is complete
+    // who raised it changes, sends and cancels it, as does who plans the stock; who moves stock, or plans it, says that it is complete
     const plans = !!caps.policyPlan
-    const mine = plans || raisedByUser(request)
+    const mine = plans || ec.resource.script("component://mr-mantle/service/mantle/request/InventoryRequests.js").raisedByUser(request)
     const allReceived = itemRows.length > 0 && itemRows.every(row => number(row.remaining) === 0)
     // the facilities stock may come from: the request's facility (a move) and its owner's other facilities in scope
     const fromFacilities = Array.from(
@@ -769,7 +760,7 @@ function requestDetail(p) {
                 ? warehouse.facilityDay(request.responseRequiredDate, facility.facilityId)
                 : "not set",
             requestDateText: dateText(request.requestDate),
-            canAddItem: ["ReqDraft", "ReqSubmitted"].includes(request.statusId),
+            canAddItem: ["ReqDraft", "ReqSubmitted"].includes(request.statusId) && mine,
             canSubmit: draft && itemRows.length > 0 && mine,
             canApprove: ["ReqSubmitted", "ReqReviewed"].includes(request.statusId) && plans,
             canAllocate: inProgress && !!caps.move,
