@@ -361,6 +361,7 @@ page is told when its text was saved again. Mantle has the topics, and BOSS's se
 this order:
 
 ```
+moqui load types=seed
 moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Purchasing.xml
 moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Accounting.xml
 moqui load location=runtime/components/addon/mr-boss/data/BossSetupData05PurchasingAndCustomerService.xml
@@ -368,4 +369,6 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 moqui load location=runtime/components/addon/mr-boss/data/BossSetupMarketingData.xml
 ```
 
-They write their topics, jobs, settings and grants as shipped, so redo a deployment's own changes to them afterwards.
+The seed load brings the topic of the ended review: with BOSS's link alone that notice reaches nobody. The files write their topics,
+jobs, settings and grants as shipped, so redo a deployment's own changes to them afterwards. Mantle's Accounting.xml also starts the job
+that removes the gateway cards of ended payment methods, those that ended long ago in its first run: mr-mantle `docs/Upgrading.md`.
