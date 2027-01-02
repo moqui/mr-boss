@@ -495,7 +495,8 @@ function previewMove(p) {
 }
 function moveEvent(p) {
     const made = planMove(p), {event, span, scope, recurring} = made
-    const out = held(() => made.place.move({workEffortId: event.workEffortId, instanceStart: recurring && !event.isInstance ? event.instanceStart : null, scope, ...wallSpan(span), notify: made.tell ? 'Y' : 'N', allowConflicts: !!p.allowClash}))
+    const out = held(() => made.place.move({workEffortId: event.workEffortId, instanceStart: recurring && !event.isInstance ? event.instanceStart : null, scope, ...wallSpan(span),
+        ...(span.startMs ? {startDate: new Date(span.startMs), endDate: new Date(span.endMs)} : {}), notify: made.tell ? 'Y' : 'N', allowConflicts: !!p.allowClash}))
     const clashes = [...new Set(list(out.conflictList).map((clash) => plain(clash.resourceName, 80)))]
     return {eventId: out.targetWorkEffortId, when: inZone(span), ...(recurring ? {moved: SCOPES[scope], ...(scope !== 'this' ? {instanceStart: wallSpan(span).start} : {})} : {}), told: list(out.toldPartyIdList).length, ...(list(out.skippedList).length ? {notTold: list(out.skippedList).map((one) => ({name: made.people.find((person) => person.partyId === one.partyId)?.name || idOf(one.partyId), why: plain(one.reason, 200)}))} : {}), ...(clashes.length ? {bookedTwice: clashes} : {}),
         ...warningsOf(out), screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}

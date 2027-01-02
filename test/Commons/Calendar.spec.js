@@ -423,6 +423,19 @@ feature("the shared project calendar sends mutation scope in the body and keeps 
         vm.pop.event = { workEffortId: "meeting" }
         vm.respond("accept")
         vm.doChange("cancel", { workEffortId: "meeting" }, "this", "N")
+        // a drag asks to keep the event's length, and a drag of its edge does not
+        const asked = []
+        vm.askMove = (item, values) => asked.push(values.keepLength)
+        vm.unlisten = () => {}
+        for (const mode of ["move", "resize"]) {
+            vm.drag = { mode, started: true, item: { sAbs: 0, eAbs: 60 } }
+            vm.preview = { day: "2027-11-07", start: 60, end: 150 }
+            vm.onPointerUp({})
+        }
+        vm.drag = { mode: "moveDays", started: true, item: { sAbs: 0, eAbs: 60 } }
+        vm.chipPreview = { delta: 1 }
+        vm.onPointerUp({})
+        asked == ["Y", "N", "Y"]
         calls.length == 4
         calls.every((call) => call.options.method === "POST" && !call.url.includes("?") && call.options.params.workEffortId === "IRON")
         calls[0].options.params.eventWorkEffortId == "meeting"
@@ -479,10 +492,22 @@ feature("a single event moves and resizes; with notify the attendee gets the upd
         const allDay = post("moveEvent", { workEffortId: made.single, start: day(7), end: day(8), allDay: "Y" })
         const afterAllDay = one("mantle.work.effort.WorkEffort", { workEffortId: made.single })
         const backTimed = post("moveEvent", { workEffortId: made.single, start: day(6) + " 13:30", end: day(6) + " 15:00", allDay: "N" })
-        return { moved, resized, allDay, backTimed, afterMove, afterResize, afterAllDay, updates: notices("ORG_ZIZI_JD", "EventInvitation").length - before,
+        // dragged into the night that the clocks go back: the page's end is by the wall, and the event keeps its hour and a half
+        const clocks = (() => {
+            const own = ec.user.timeZone
+            ec.user.setTimeZone("America/Chicago")
+            try {
+                const dragged = post("moveEvent", { workEffortId: made.single, start: "2027-11-07 01:00", end: "2027-11-07 02:30", allDay: "N", keepLength: "Y" })
+                const row = one("mantle.work.effort.WorkEffort", { workEffortId: made.single })
+                const [start, end] = [row.estimatedStartDate, row.estimatedCompletionDate].map(ec.resource.script("component://framework/service/org/moqui/ScriptLib.js").toMillis)
+                return { errors: dragged.errors, length: (end - start) / 60000, start: new Date(start).toISOString() }
+            } finally { ec.user.setTimeZone(own) }
+        })()
+        post("moveEvent", { workEffortId: made.single, start: day(6) + " 13:30", end: day(6) + " 15:00", allDay: "N" })
+        return { moved, resized, allDay, backTimed, clocks, afterMove, afterResize, afterAllDay, updates: notices("ORG_ZIZI_JD", "EventInvitation").length - before,
             week: byId(events(day(5), day(9)), made.single) }
     },
-    then({ moved, resized, allDay, backTimed, afterMove, afterResize, afterAllDay, updates, week }) {
+    then({ moved, resized, allDay, backTimed, clocks, afterMove, afterResize, afterAllDay, updates, week }) {
         moved.errors == ""
         message(moved).includes("1 attendees told")
         userText(afterMove.estimatedStartDate) == day(6) + " 13:30"
@@ -495,6 +520,7 @@ feature("a single event moves and resizes; with notify the attendee gets the upd
         dateOf(afterAllDay.allDayEnd) == day(8)
         afterAllDay.estimatedStartDate == null
         backTimed.errors == ""
+        clocks == { errors: "", length: 90, start: "2027-11-07T06:00:00.000Z" }
         week.length == 1
         week[0].start == day(6) + " 13:30"
         week[0].end == day(6) + " 15:00"
