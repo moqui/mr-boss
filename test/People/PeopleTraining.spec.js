@@ -108,16 +108,29 @@ feature("Training as the learning administrator: the session, Schedule session a
     }
 })
 
-// People follow-up 3 (impl-maintenance F356, F357): the session takes Room 103 through the resource booking; Commons' room calendar
+// People follow-up 3 (impl-maintenance F356, F357): the session takes a room through the resource booking; Commons' room calendar
 // shows it as the scheduler's booking, which as the session's organizer they may cancel there (check#EventAccess canBook)
-feature("the session in Room 103: booked for it, the rooms choice; Commons' room calendar shows it as its organizer's", {
+feature("the session in its employer's room: booked, in the rooms choice, and on Commons' room calendar as its organizer's", {
     when() {
-        const room = "BOSS_MNT_ROOM_103"
+        const room = "TRAIN_SPEC_ROOM"
+        system(() =>
+            call("create#mantle.facility.Facility", {
+                facilityId: room,
+                facilityTypeEnumId: "FcTpRoom",
+                facilityName: "Training spec room",
+                bookable: "Y",
+                ownerPartyId: ids.organizationId
+            })
+        )
         const read = () =>
             asUser(users.develop, () => system(() => invoke(D + "get#Training", {workEffortId: state.sessionId}))).session
         const stored = asUser(users.develop, () =>
             system(() =>
-                invoke(D + "store#Training", {workEffortId: state.sessionId, facilityId: room, expectedRevision: read().revision})
+                invoke(D + "store#Training", {
+                    workEffortId: state.sessionId,
+                    facilityId: room,
+                    expectedRevision: read().revision
+                })
             )
         )
         const rooms = asUser(users.develop, () =>
@@ -142,8 +155,8 @@ feature("the session in Room 103: booked for it, the rooms choice; Commons' room
     },
     then({stored, session, rooms, booking}) {
         stored.workEffortId == state.sessionId
-        session.roomName == "Room 103 Focus" && session.roomStatus == "booked" && session.location == "Room 103 Focus"
-        rooms == ["BOSS_MNT_ROOM_103"]
+        session.roomName == "Training spec room" && session.roomStatus == "booked" && session.location == "Training spec room"
+        rooms == ["TRAIN_SPEC_ROOM"]
         booking.mine == true && booking.canCancel == true
     }
 })

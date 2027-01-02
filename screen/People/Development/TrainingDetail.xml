@@ -214,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <default-field title="Room" tooltip="A bookable meeting room, booked for the session; empty for a place off site">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                            parameter-map="{choice:'rooms', selected:training.facilityId}"/>
+                                                            parameter-map="{choice:'rooms', choiceOrganizationPartyId:training.organizationPartyId, selected:training.facilityId}"/>
                                                 </drop-down>
                                             </default-field>
                                         </field>

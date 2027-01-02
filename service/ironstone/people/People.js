@@ -1020,12 +1020,18 @@ choiceSources.trainingForms = (userScope, term, selected, p) => {
     return options.slice(0, choiceLimit)
 }
 
+// the rooms looked through for a choice: whose a room is may be said by its building
+const roomLimit = 1000
 // People follow-up 3: the meeting rooms a training session or an interview books (Mantle's EventRooms.js: through Maintenance's
 // resource booking, its policy, clashes and blackouts), as Commons' Schedules lists them: a room (FcTpRoom) bookable and not
-// closed, by name or its site's, for a development reader or a recruiter
-choiceSources.rooms = (userScope, term, selected) => {
+// closed, by name or its site's, for a development reader or a recruiter: those that an event of the employer (organizationPartyId,
+// else of any employer the user reads) may take (EventRooms.js servesEmployers)
+choiceSources.rooms = (userScope, term, selected, p) => {
     if (!userScope.capabilities.developView && !userScope.capabilities.recruitView) return []
     const factory = ec.entity.conditionFactory
+    const employers = employerIds(userScope).filter(partyId => !p?.organizationPartyId || partyId === p.organizationPartyId)
+    const {servesEmployers} = ec.resource.script("component://mr-mantle/service/mantle/humanres/EventRooms.js")
+    const serves = room => servesEmployers(room, employers)
     const base = () =>
         find("mantle.facility.Facility")
             .condition("facilityTypeEnumId", "FcTpRoom")
@@ -1037,7 +1043,7 @@ choiceSources.rooms = (userScope, term, selected) => {
                     factory.makeCondition("closedDate", "greater", ec.user.nowTimestamp)
                 )
             )
-    let query = base().orderBy("^facilityName").limit(choiceLimit)
+    let query = base().orderBy("^facilityName").limit(roomLimit)
     if (term)
         query = query.condition(
             factory.makeCondition(
@@ -1045,7 +1051,7 @@ choiceSources.rooms = (userScope, term, selected) => {
                 "or"
             )
         )
-    const rooms = Array.from(query.list())
+    const rooms = Array.from(query.list()).filter(serves).slice(0, choiceLimit)
     const sites = new Map(
         rooms.some(row => row.parentFacilityId)
             ? Array.from(
@@ -1061,7 +1067,7 @@ choiceSources.rooms = (userScope, term, selected) => {
     return withSelected(
         rooms.map(row => ({value: row.facilityId, label: label(row)})),
         selected,
-        facilityId => base().condition("facilityId", facilityId).count() > 0,
+        facilityId => Array.from(base().condition("facilityId", facilityId).list()).some(serves),
         facilityId => one("mantle.facility.Facility", {facilityId})?.facilityName || facilityId
     )
 }
