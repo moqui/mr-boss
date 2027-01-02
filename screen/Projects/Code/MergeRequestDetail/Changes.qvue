@@ -70,12 +70,20 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="col" style="min-width:0">
                 <div v-if="!changes.fileList.length" class="q-pa-lg text-center m-muted">{{t('No changes: the source has nothing the target lacks.')}}</div>
                 <div v-if="composerLost" class="q-mb-md" style="max-width: 820px" data-composer-lost>
-                    <div class="text-caption q-mb-xs">{{t('The line of this comment is not in the changes any more')}}: <span class="text-mono">{{composer.path}}</span> {{composer.newLine != null ? composer.newLine : composer.oldLine}}</div>
+                    <div class="text-caption q-mb-xs">{{t('The line of this comment was not found in the changes as they are now. Press + at a line to put the comment there.')}} <span class="text-mono">{{composer.path}}</span></div>
                     <div class="text-caption m-muted q-mb-xs text-mono">{{composer.lineText}}</div>
                     <m-text-area id="boss-mr-comment" name="commentBody" v-model="composer.body" editor-type="md" rows="3" :label="t('Comment (markdown)')"></m-text-area>
                     <div class="row justify-end q-gutter-sm q-mt-xs">
                         <q-btn flat dense no-caps :label="t('Cancel')" @click="composer.key = null"></q-btn>
-                        <q-btn unelevated dense no-caps color="primary" :label="t('Comment')" :loading="busy" :disable="!String(composer.body || '').trim()" @click="sendComment"></q-btn>
+                    </div>
+                </div>
+                <div v-if="replyLost" class="q-mb-md" style="max-width: 820px" data-reply-lost>
+                    <div class="text-caption q-mb-xs">{{t('The file of this reply is not in the changes any more')}}: <span class="text-mono">{{replyThread.path}}</span></div>
+                    <div class="text-caption m-muted q-mb-xs text-mono">{{replyThread.lineText}}</div>
+                    <m-text-area :id="'boss-mr-reply-' + replyTo" name="replyBody" v-model="replyBody" editor-type="md" rows="3" :label="t('Reply (markdown)')"></m-text-area>
+                    <div class="row justify-end q-gutter-sm q-mt-xs">
+                        <q-btn flat dense no-caps :label="t('Cancel')" @click="replyTo = null"></q-btn>
+                        <q-btn unelevated dense no-caps color="primary" :label="t('Reply')" :loading="busy" :disable="!String(replyBody || '').trim()" @click="sendReply(replyThread)"></q-btn>
                     </div>
                 </div>
                 <q-card v-for="file in files" :key="file.path" flat bordered class="q-mb-md" :id="fileDomId(file.path)">
@@ -230,7 +238,7 @@ module.exports = {
         return {
             loading: false, notFound: false, changes: null, seq: 0, contextSeq: 0, disposed: false, purifyReady: false,
             layout: 'unified', viewed: {}, collapsed: {}, expanded: {}, hoverKey: null, focusKey: null,
-            composer: { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' }, replyTo: null, replyBody: '', replyKey: null, busy: false,
+            composer: { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' }, replyTo: null, replyThread: null, replyBody: '', replyKey: null, busy: false,
             review: { open: false, decision: 'comment', note: '', busy: false }, selectedPath: null, reviewAsked: false
         };
     },
@@ -298,8 +306,10 @@ module.exports = {
                 return Object.assign({}, file, { rows, orphanThreads: threads.filter((thread) => !placed.has(thread)) });
             });
         },
-        // the line of the comment being written is not in the changes any more, as after a later push
+        // the line of the comment being written was not found again (findLine), as after a later push
         composerLost() { return !!this.composer.key && !this.files.some((file) => file.rows.some((row) => row.kind === 'line' && this.composerOn(file, row))); },
+        // the reply being written is to a thread of a file that the changes have no more
+        replyLost() { return !!this.replyTo && !this.files.some((file) => this.changes.threadList.some((thread) => thread.path === file.path && thread.communicationEventId === this.replyTo)); },
         // the file tree: directories (folded to one node while they hold one directory) and files
         treeNodes() {
             if (!this.changes) return [];
@@ -365,6 +375,7 @@ module.exports = {
                 this.loading = false;
                 if (!changes) { this.notFound = true; this.changes = null; return; }
                 this.notFound = false;
+                if (this.composer.key && this.changes) this.findLine(this.changes, changes);
                 this.changes = changes;
                 // a reply being written in a thread that is resolved meanwhile stays open
                 if (this.replyTo) this.expanded = Object.assign({}, this.expanded, { [this.replyTo]: true });
@@ -414,8 +425,31 @@ module.exports = {
         threadClass(thread) { return (this.dark ? 'bg-grey-9' : 'bg-blue-grey-1') + (thread.resolved ? ' m-muted' : ''); },
         commentStyle(key) { return { position: 'absolute', left: '-10px', top: 0, opacity: this.touch || this.hoverKey === key || this.focusKey === key ? 1 : 0 }; },
         composerOn(file, row) {
-            return this.composer.key && this.composer.path === file.path && row.keys.includes(this.composer.key) &&
-                [row.line, row.left, row.right].some((line) => line && String(line.text || '').substring(0, 255) === this.composer.lineText);
+            return this.composer.key && this.composer.path === file.path && row.keys.includes(this.composer.key);
+        },
+        // The line of the comment being written, in the changes as they are now: the one with its text between the same two lines, else the
+        // only one with its text where there was only one, beside one of the two. Where that is none or more than one, the comment
+        // has no line (composerLost) and is not sent, as it would be to whatever has its number now.
+        findLine(before, now) {
+            const draft = this.composer;
+            const isOld = draft.oldLine != null;
+            const linesOf = (changes) => {
+                const file = changes.fileList.find((one) => one.path === draft.path);
+                return file ? file.hunkList.map((hunk) => hunk.lineList.filter((line) => line.tag === 'equal' || (line.tag === 'delete') === isOld)) : [];
+            };
+            const [old, lines] = [linesOf(before), linesOf(now)];
+            if (JSON.stringify(old) === JSON.stringify(lines)) return;
+            const cut = (line) => (line ? String(line.text || '').substring(0, 255) : null);
+            const sameOf = (hunks) => hunks.flatMap((hunk) => hunk.map((line, at) => ({ line, beside: [cut(hunk[at - 1]), cut(hunk[at + 1])] })))
+                .filter((one) => (one.line.tag === 'delete') === isOld && cut(one.line) === draft.lineText);
+            const [was, are] = [sameOf(old), sameOf(lines)];
+            const own = was.find((one) => (isOld ? one.line.oldNo === draft.oldLine : one.line.newNo === draft.newLine));
+            const beside = (one) => (own ? one.beside.filter((text, at) => text === own.beside[at]) : []);
+            const between = are.filter((one) => beside(one).length === 2);
+            const found = between.length || was.length !== 1 || are.length !== 1 ? between : are.filter((one) => beside(one).some((text) => text !== null));
+            const line = found.length === 1 ? found[0].line : null;
+            Object.assign(draft, line ? { key: (isOld ? 'o' : 'n') + (isOld ? line.oldNo : line.newNo), [isOld ? 'oldLine' : 'newLine']: isOld ? line.oldNo : line.newNo }
+                : { key: 'lost', oldLine: null, newLine: null });
         },
         // a post's body: html the server cleaned (Mantle, then CodeServices, which also takes its images out); cleaned here
         // once more, and shown only once the cleaner is loaded (purifyReady)
@@ -424,13 +458,15 @@ module.exports = {
         draftKey() { return 'mrc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); },
         startComment(file, line) {
             this.replyTo = null;
+            // a comment whose line was not found goes on at this one
+            const body = this.composerLost ? this.composer.body : '';
             this.composer = { key: line.tag === 'delete' ? 'o' + line.oldNo : 'n' + line.newNo, path: file.path, oldLine: line.tag === 'delete' ? line.oldNo : null,
-                newLine: line.tag === 'delete' ? null : line.newNo, lineText: String(line.text || '').substring(0, 255), body: '', operationKey: this.draftKey() };
+                newLine: line.tag === 'delete' ? null : line.newNo, lineText: String(line.text || '').substring(0, 255), body, operationKey: this.draftKey() };
             this.$nextTick(() => { const el = document.getElementById('boss-mr-comment'); if (el && el.focus) el.focus(); });
         },
         sendComment() {
             const body = String(this.composer.body || '').trim();
-            if (!body || this.busy) return;
+            if (!body || this.busy || this.composerLost) return;
             const context = this.context();
             const draft = this.composer;
             const snapshot = Object.assign({}, draft);
@@ -442,7 +478,7 @@ module.exports = {
                 if (!json.communicationEventId) return;
                 // posted: the draft's key is spent, so text typed meanwhile and sent next is a comment of its own
                 if (this.composer === draft) draft.operationKey = this.draftKey();
-                if (this.composer === draft && Object.keys(snapshot).every((key) => key === 'operationKey' || this.composer[key] === snapshot[key]))
+                if (this.composer === draft && draft.body === snapshot.body)
                     this.composer = { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' };
                 this.load();
             }, () => { if (this.isCurrent(context)) this.busy = false; });
@@ -450,6 +486,7 @@ module.exports = {
         startReply(thread) {
             this.composer.key = null;
             this.replyTo = thread.communicationEventId;
+            this.replyThread = thread;
             this.replyBody = '';
             this.replyKey = this.draftKey();
             this.$nextTick(() => { const el = document.getElementById('boss-mr-reply-' + thread.communicationEventId); if (el && el.focus) el.focus(); });

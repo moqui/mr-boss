@@ -658,15 +658,45 @@ feature("A merge request's changes are read again, and the comment and the reply
             screenVm.startComment(screenVm.changes.fileList[0], lines()[0])
             screenVm.composer.body = "Half a comm"
             await apply(["changes"])
-            const there = [typed("#boss-mr-comment"), !!document.querySelector("[data-composer-lost]")]
-            // another line has its number now
-            Object.assign(answers.changes.changes, {headCommitId: "H2"})
-            answers.changes.changes.fileList[0].hunkList[0].lineList[0].text = "another"
-            await apply(["changes"])
-            const gone = [typed("#boss-mr-comment"), !!document.querySelector("[data-composer-lost]")]
+            const lost = () => !!document.querySelector("[data-composer-lost]")
+            const there = [typed("#boss-mr-comment"), lost()]
+            // a push puts a line above it and changes the one below: the comment goes on with its line
+            const push = (...texts) => {
+                changes().headCommitId = "H" + texts.length
+                changes().fileList[0].hunkList[0].lineList = texts.map((text, at) => line(at + 1, text))
+                return apply(["changes"])
+            }
+            const changes = () => answers.changes.changes
+            await push("one", "two", "three")
+            screenVm.startComment(screenVm.changes.fileList[0], lines()[1])
+            screenVm.composer.body = "Half a comm"
+            await push("zero", "one", "two", "3")
+            const comment = async () => {
+                calls.length = 0
+                screenVm.sendComment()
+                await settle()
+                return calls.filter(call => call.name === "comment").map(({params}) => [params.body, params.newLine, params.lineText])
+            }
+            const moved = [typed("#boss-mr-comment"), lost(), await comment()]
+            // another line has its number now, or the same text is there twice: it is not sent, and its text stays
+            await push("zero", "one", "2", "3")
+            const gone = [typed("#boss-mr-comment"), lost(), await comment()]
+            screenVm.startComment(screenVm.changes.fileList[0], lines()[1])
+            await settle()
+            const again = [typed("#boss-mr-comment"), lost(), await comment()]
+            await push("a", "one", "b", "one", "c")
+            const twice = [typed("#boss-mr-comment"), lost(), await comment()]
             window.down = true
             await apply(["changes"])
-            return {asked, reply, there, gone, kept: [screenVm.notFound, !!screenVm.changes, typed("#boss-mr-comment"), problems]}
+            const kept = [screenVm.notFound, !!screenVm.changes, typed("#boss-mr-comment"), problems]
+            window.down = false
+            // the file of a reply goes out of the changes
+            screenVm.startReply(screenVm.changes.threadList[0])
+            screenVm.replyBody = "Half a reply"
+            changes().fileList = []
+            await apply(["changes"])
+            const replyLost = [typed('[name="replyBody"]'), !!document.querySelector("[data-reply-lost]")]
+            return {asked, reply, there, moved, gone, again, twice, kept, replyLost}
         })
         page.close()
         return {follow, out}
@@ -674,6 +704,8 @@ feature("A merge request's changes are read again, and the comment and the reply
     then({follow, out}) {
         follow.names == ["changes"]
         follow.there == true
-        out == {asked: ["changes"], reply: "Half a reply", there: ["Half a comm", false], gone: ["Half a comm", true], kept: [false, true, "Half a comm", 1]}
+        out == {asked: ["changes"], reply: "Half a reply", there: ["Half a comm", false],
+            moved: ["Half a comm", false, [["Half a comm", 3, "two"]]], gone: ["Half a comm", true, []], again: ["Half a comm", false, [["Half a comm", 2, "one"]]],
+            twice: ["Half a comm", true, []], kept: [false, true, "Half a comm", 1], replyLost: ["Half a reply", true]}
     }
 })
