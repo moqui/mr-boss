@@ -431,6 +431,9 @@ feature("the support summary holds the readable checks, protocols and settings; 
             .length > 0
         adminRedacted.settings.settings.filter(row => /\.(host|listenHost|mediaHost|allowedAddresses)$|File$/.test(row.settingKey))
             .every(row => row.internal && row.value == null)
+        // nor Agent Code's directories, device hosts and project scripts
+        adminRedacted.settings.settings.filter(row => /^code\.server\.(.*(Directory|Directories|Hosts)|defaultProjectScripts|projectScriptOverrides)$/.test(row.settingKey))
+            .every(row => row.internal && row.value == null)
         plain.settings.settings.every(row => !row.internal)
         plain.redacted == false
         plain.instance.preparedBy != null
