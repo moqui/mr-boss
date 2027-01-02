@@ -57,7 +57,7 @@
 </div></template>
 <script>
 module.exports = {
-    data(){return {form:{productId:'',productTypeEnumId:'PtAsset',groups:[],copyFields:null,copyCategoryMembers:'N'},sourceOptions:[],groupOptions:[],copyFieldOptions:[],variantTypes:[{value:'PtAsset',label:'Asset'}],categoryCopyAllowed:false,filters:{},axes:[],axisX:'',axisY:'',rows:[],selected:[],revision:'',totalCount:0,pageIndex:0,pageSize:50,batchLimit:1000,busy:false,due:false,error:'',listView:false,results:[],summary:'',operationKey:'',pendingCount:0,operationTotal:0,resultPage:0,requestSeq:0,requestKind:'',disposed:false,requestPath:null}},
+    data(){return {form:{productId:'',productTypeEnumId:'PtAsset',groups:[],copyFields:null,copyCategoryMembers:'N'},sourceOptions:[],groupOptions:[],copyFieldOptions:[],variantTypes:[{value:'PtAsset',label:'Asset'}],categoryCopyAllowed:false,filters:{},axes:[],axisX:'',axisY:'',rows:[],selected:[],revision:'',totalCount:0,pageIndex:0,pageSize:50,batchLimit:1000,busy:false,due:false,error:'',errorTaken:false,listView:false,results:[],summary:'',operationKey:'',pendingCount:0,operationTotal:0,resultPage:0,requestSeq:0,requestKind:'',disposed:false,requestPath:null}},
     computed:{screenPath(){return this.$root.basePath+'/'+this.$root.currentPathList.join('/')},phone(){return this.$q.screen.lt.sm},axisChoices(){return this.axes.map(a=>({value:a.enumId,label:a.description}))},extraAxes(){return this.axes.filter(a=>a.enumId!==this.axisX&&a.enumId!==this.axisY)},existingOnPage(){return this.rows.filter(r=>r.existingProductId).length}},
     methods:{
         async request(name,params,post,path){
@@ -69,7 +69,7 @@ module.exports = {
         },
         parameters(){const p={productId:this.form.productId,productTypeEnumId:this.form.productTypeEnumId,productFeatureGroupIds:JSON.stringify(this.form.groups||[]),copyCategoryMembers:this.form.copyCategoryMembers==='Y',filterFeatureIdsJson:JSON.stringify(Object.values(this.filters).filter(Boolean))};if(this.form.copyFields!==null)p.copyFieldsJson=JSON.stringify(this.form.copyFields);return p},
         // Every continuation, including failure and cleanup, belongs to the source and request that started it.
-        begin(kind){const owner={seq:++this.requestSeq,path:this.requestPath,productId:this.form.productId};this.requestKind=kind||'';this.busy=true;this.error='';return owner},
+        begin(kind){const owner={seq:++this.requestSeq,path:this.requestPath,productId:this.form.productId};this.requestKind=kind||'';this.busy=true;this.error='';this.errorTaken=false;return owner},
         current(owner){return !this.disposed&&owner.seq===this.requestSeq&&owner.path===this.screenPath&&owner.productId===this.form.productId},
         cancelRequests(){this.requestSeq++;this.busy=false;this.error=''},
         clearResults(){this.results=[];this.summary='';this.pendingCount=0;this.operationTotal=0;this.resultPage=0},
@@ -80,13 +80,17 @@ module.exports = {
         hidePreview(){this.revision='';if(moqui.watch)moqui.watch.unshown(this,['preview'])},
         // Others' changes: the preview as it is now, with what is ticked. Not while a request of the user's is on its way, which it would end.
         takeChanges(){if(!this.revision)return;this.due=this.busy;if(!this.busy)return this.load(this.pageIndex,true,true)},
+        // Whether a ticked combination is still one of the product's, on any page: a feature of each type and of no other.
+        isThere(key,axes){const ids=JSON.parse(key);return ids.length===axes.length&&axes.every(a=>a.featureInfoList.some(f=>ids.includes(f.productFeatureId)))},
         sourceChanged(){this.invalidate();this.clearResults();this.operationKey='';this.rows=[];this.totalCount=0;this.sourceOptions=[];this.axes=[];this.groupOptions=[];this.copyFieldOptions=[];this.form.copyFields=null;this.form.groups=[];this.form.copyCategoryMembers='N';this.filters={};this.axisX='';this.axisY=''},
         async load(page,keep,taken){
             if(this.disposed||this.requestPath!==this.screenPath)return false;
-            const owner=this.begin(),old=this.revision,params=Object.assign(this.parameters(),{pageIndex:page,pageSize:this.pageSize});
+            // what a request of the user's was refused with stays while others' changes are taken in
+            const said=taken&&!this.errorTaken?this.error:'',owner=this.begin();this.error=said;
+            const old=this.revision,params=Object.assign(this.parameters(),{pageIndex:page,pageSize:this.pageSize});
             try{
                 const out=await this.request('preview',params,false,owner.path);if(!this.current(owner))return false;
-                if(taken)this.selected=this.selected.filter(key=>!(out.rows||[]).some(r=>r.featureKey===key&&!r.allowed));
+                if(taken)this.selected=this.selected.filter(key=>this.isThere(key,out.featureTypeInfoList||[])&&!(out.rows||[]).some(r=>r.featureKey===key&&!r.allowed));
                 else if(!keep||old!==out.previewRevision)this.selected=[];
                 this.sourceOptions=[{value:out.product.productId,label:out.product.productName+' ('+out.product.productId+')'}];
                 this.rows=out.rows||[];this.axes=out.featureTypeInfoList||[];this.groupOptions=out.groupOptions||[];this.copyFieldOptions=out.copyFieldOptions||[];
@@ -94,7 +98,7 @@ module.exports = {
                 this.totalCount=out.totalCount||0;this.pageIndex=out.pageIndex||0;this.revision=out.previewRevision;this.batchLimit=out.batchLimit;
                 this.axisX=this.axes.some(a=>a.enumId===this.axisX)?this.axisX:this.axes[0]?.enumId||'';this.axisY=this.axes.some(a=>a.enumId===this.axisY)?this.axisY:this.axes[1]?.enumId||'';
                 return true;
-            }catch(e){if(this.current(owner)){this.error=String(e.message||e);if(!taken)this.hidePreview()}return false}
+            }catch(e){if(this.current(owner)){if(!said){this.error=String(e.message||e);this.errorTaken=!!taken}if(!taken)this.hidePreview()}return false}
             finally{if(this.current(owner))this.busy=false}
         },
         axisOptions(axis){return axis.featureInfoList.map(f=>({value:f.productFeatureId,label:f.description}))},axisLabel(id){return this.axes.find(a=>a.enumId===id)?.description||id},axisChanged(which){if(this.axisX===this.axisY){const other=this.axes.find(a=>a.enumId!==(which==='x'?this.axisX:this.axisY))?.enumId||'';if(which==='x')this.axisY=other;else this.axisX=other}this.filters={};this.load(0,true)},

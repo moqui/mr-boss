@@ -600,8 +600,10 @@ feature("Variant builder takes the changes in with the ticks, after what the use
         page.waitFor(() => screenVm.revision === "R1")
         const follow = followed(page)
         const out = page.evaluate(async () => {
-            screenVm.selected = screenVm.rows.map(row => row.featureKey)
+            // the third is on another page, and its feature goes
+            screenVm.selected = screenVm.rows.map(row => row.featureKey).concat('["F3"]')
             Object.assign(answers.preview, {previewRevision: "R2"})
+            answers.preview.featureTypeInfoList = [{enumId: "T", description: "Color", featureInfoList: [{productFeatureId: "F1"}, {productFeatureId: "F2"}]}]
             answers.preview.rows[1].allowed = false
             const asked = await apply(["preview"])
             const taken = [screenVm.revision, screenVm.selected.length]
@@ -610,6 +612,13 @@ feature("Variant builder takes the changes in with the ticks, after what the use
             await apply(["preview"])
             window.down = false
             const kept = [screenVm.revision, screenVm.selected.length, !!screenVm.error]
+            // what the user's request was refused with stays over the refresh that waited for it
+            answers.generate = {errors: "Too many"}
+            moqui.confirmAction = async () => { screenVm.takeChanges(); return true }
+            calls.length = 0
+            await screenVm.generate()
+            await settle()
+            const refused = [calls.map(call => call.name), screenVm.error]
             // the user's own request is on its way: after it
             let come
             window.slow = {batch: new Promise(resolve => { come = resolve })}
@@ -623,7 +632,7 @@ feature("Variant builder takes the changes in with the ticks, after what the use
             // a choice puts the preview aside
             unshown.length = 0
             screenVm.invalidate()
-            return {asked, taken, kept, during, after, aside: await apply(["preview"]), unshown}
+            return {asked, taken, kept, refused, during, after, aside: await apply(["preview"]), unshown}
         })
         page.close()
         return {follow, out}
@@ -631,7 +640,7 @@ feature("Variant builder takes the changes in with the ticks, after what the use
     then({follow, out}) {
         follow.names == ["preview"]
         follow.there == true
-        out == {asked: ["preview"], taken: ["R2", 1], kept: ["R2", 1, true], during: [], after: [["preview"], 1, 1], aside: [], unshown: ["preview"]}
+        out == {asked: ["preview"], taken: ["R2", 1], kept: ["R2", 1, true], refused: [["generate", "preview"], "Too many"], during: [], after: [["preview"], 1, 1], aside: [], unshown: ["preview"]}
     }
 })
 
