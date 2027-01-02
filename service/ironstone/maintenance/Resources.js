@@ -298,13 +298,18 @@ function bookOf(assetId) {
 function assignedEquipment(p) {
     const userScope = maintenanceAccess.scope()
     if (!userScope.capabilities.resourceRead || !p.partyId) return {equipmentList: []}
-    const holdings = Array.from(
-        find("mantle.product.asset.AssetPartyAssignment", {partyId: p.partyId})
-            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .orderBy("-fromDate")
-            .limit(100)
-            .list()
-    )
+    // what is theirs at home takes no place among the 100
+    const holdings = ec.resource
+        .script("component://mr-mantle/service/mantle/facility/HouseholdResources.js")
+        .atWork(
+            Array.from(
+                find("mantle.product.asset.AssetPartyAssignment", {partyId: p.partyId})
+                    .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
+                    .orderBy("-fromDate")
+                    .list()
+            )
+        )
+        .slice(0, 100)
     const rows = []
     for (const holding of holdings) {
         if (!readable("asset", holding.assetId, userScope)) continue
