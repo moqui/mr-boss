@@ -473,7 +473,7 @@ const declaredUnder = {
     Accounting: ["BillApproval", "InvoiceApproval", "BillHoldRelease", "BudgetOverride", "BudgetRevisionApproval", "BudgetRevisionEnded", "PaymentApproval", "PaymentRunApproval", "PaymentValidation", "PaymentValidationRefused", "PeriodClose"],
     Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval", "PurchaseApprovalRefused"],
     Projects: ["MilestoneApproval", "MilestoneDecision"],
-    Marketing: ["MarketingPageReview"],
+    Marketing: ["MarketingPageReview", "MarketingPageReviewEnded"],
     Sales: ["OrderHighPriority", "SalesQuoteDecision"],
     People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals", "PeopleTermEnding"],
     Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan", "VaultMember", "ReportAlert", "LocationShared", "LocationSharedXmpp", "LocationAudienceJoined", "LocationOngoingReminder"],

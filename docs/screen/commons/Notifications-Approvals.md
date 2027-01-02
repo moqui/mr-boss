@@ -59,8 +59,8 @@ that needs several approvers sends a request to each.
 Apps with approvals of their own (Accounting, Purchasing, People, Customer Service, Manufacturing, Sales quotes and
 Marketing campaigns) have an **Approvals** screen that is this same list narrowed to that app's kinds of approval.
 **Approve here** holds the unread requests you decide on the spot, with the same Approve, Refuse and Approve selected
-("Nothing to approve here" when there are none); a landing page to review is among Marketing's, with See the change in
-place of Approve. **Other notifications of these kinds** below holds the rest: the requests decided on their own record
+("Nothing to approve here" when there are none). In Marketing it is titled **Approvals waiting**, as a landing page to review is
+among them, with See the change in place of Approve. **Other notifications of these kinds** below holds the rest: the requests decided on their own record
 (a bill, a payment run, an order held for credit), each opening that record, the ones you have read or already decided,
 and the notices of their outcome. The screen has no Mark all read or Notification settings. When nothing waits there
 but approvals wait in other apps, it says how many, with **Open all approvals** to the full list. Who may decide is

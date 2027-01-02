@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- PageReview, the review of a page's text by who may decide it (PageDetail's See the change; the registration's review, Marketing's
     landing pages): what the version asked about changes against the one on the site, or against the one before it when none is
     (ironstone.commons.KnowledgeServices.get#PageCompare, template/PageVersions.xml), with Approve and Refuse beside it. There are none
-    when the change cannot be shown. The decision names the text version read, so one saved meanwhile is refused. -->
+    when the change cannot be shown. The decision names the text version read, so one saved meanwhile is refused, and an approval the
+    version it was compared with, so one is refused when another was published meanwhile. -->
 <!-- hemp: mr-boss:outline/SitePageRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-include="false">
@@ -27,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             pageReview = found.review
             canDecide = !!found.capabilities?.canDecide
             if (!canDecide) return
-            const published = sitePage.state === 'published' ? sitePage.versionName : null
+            const published = pageReview.comparedVersionName === 'none' ? null : pageReview.comparedVersionName
             const change = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageCompare').parameters({wikiPageId: sitePage.wikiPageId,
                 toVersionName: pageReview.versionName, fromVersionName: published !== pageReview.versionName ? published : null}).call()?.pageChange
             if (ec.message.hasError() || !change) return
@@ -45,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="ApproveReview" transition="../decidePageReview">
                     <field name="sitePageId"><default-field><hidden/></default-field></field>
                     <field name="targetRevision" from="pageReview.revision"><default-field><hidden/></default-field></field>
+                    <field name="comparedVersionName" from="pageReview.comparedVersionName"><default-field><hidden/></default-field></field>
                     <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                 </form-single>
