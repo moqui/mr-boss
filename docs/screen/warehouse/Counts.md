@@ -59,7 +59,9 @@ what is there now. **Recount conflicts** sends every such line back to be counte
 **Post approved lines** posts each stock difference once, on the **Effective date**. Lines not counted or with stock
 moved change nothing. Each piece of stock posts on its own: a line that fails is named and the others go on, and posting
 again retries only what failed. A closed fiscal period refuses the post. The count is Complete when every line is posted
-or skipped. **Posted adjustments** lists what was posted.
+or skipped. Its locations then show it as their last count, if it was of the whole location: a count of one product, of a lot or
+of chosen stock, or one with a line not counted there, leaves the location's date and when its next count is due.
+**Posted adjustments** lists what was posted.
 
 ### Who may do what
 

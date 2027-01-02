@@ -20,7 +20,8 @@ function move(p) {
     call(CALENDAR + 'get#EventAccessInfo', {workEffortId: id, need: 'edit'})
     if (ec.message.hasError()) return {}
     return call('mantle.work.EventServices.update#EventOccurrence', {workEffortId: id, instanceStart: p.instanceStart || null, scope,
-        start: p.start || null, end: p.end || null, allDay: p.allDay || null, notify: p.notify || 'N',
+        start: p.start || null, end: p.end || null, startDate: p.startDate || null, endDate: p.endDate || null,
+        keepLength: p.keepLength === true || p.keepLength === 'Y', allDay: p.allDay || null, notify: p.notify || 'N',
         eventUrl: appPaths.stored('event', at(id, scope !== 'all' ? p.instanceStart : null)), allowConflicts: p.allowConflicts === true || p.allowConflicts === 'Y' || p.allowConflicts === 'true'})
 }
 // what a move warns of (equipment the user could not book any more), as a page's messages

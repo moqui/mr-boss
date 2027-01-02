@@ -359,6 +359,7 @@ along with this software (see the LICENSE.md file). If not, see
         MarketingPageReview with its decision services) opens its PageDetail with the change shown (its PageReviewDialog) -->
     <moqui.security.user.NotificationTopic topic="MarketingPageReview" digestDefault="Y"
             linkTemplate="/qapps/Marketing/Content/PageDetail?sitePageId=${sitePageId}&amp;_openDialog=PageReviewDialog"/>
+    <moqui.security.user.NotificationTopic topic="MarketingPageReviewEnded" linkTemplate="/qapps/Marketing/Content/PageDetail?sitePageId=${sitePageId}"/>
     <!-- ===== end of Marketing P15 ===== -->
 
     <!-- ===== Marketing P18: check-in and the shared door tablet (impl-marketing P18, §4 Nov 13, §5 Q7; F83; design-marketing §9 CheckIn,

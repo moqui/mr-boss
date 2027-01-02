@@ -353,3 +353,22 @@ afterwards.
 
 A form that asks for a CAPTCHA now refuses requests while the `reCAPTCHA.site.key` preference is set and `reCAPTCHA.secret.key` is
 not. Set both, or neither (the CAPTCHA is then not asked). Projects, Settings, Intake says when a key is missing.
+
+## The notices of a refused purchase approval and payment, and of an ended page review, open the record (January 2027)
+
+Who asked is told that the approval of a purchase or the validation of a payment was refused, and why; who was asked to review a landing
+page is told when its text was saved again. Mantle has the topics, and BOSS's setup data their links. With the server stopped, load, in
+this order:
+
+```
+moqui load types=seed
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Purchasing.xml
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Accounting.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData05PurchasingAndCustomerService.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupMarketingData.xml
+```
+
+The seed load brings the topic of the ended review: with BOSS's link alone that notice reaches nobody. The files write their topics,
+jobs, settings and grants as shipped, so redo a deployment's own changes to them afterwards. Mantle's Accounting.xml also starts the job
+that removes the gateway cards of ended payment methods, those that ended long ago in its first run: mr-mantle `docs/Upgrading.md`.

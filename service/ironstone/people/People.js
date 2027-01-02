@@ -1636,7 +1636,9 @@ function employee360(p) {
         overview: found.overview,
         personalInfo: regions.includes("personalInfo") ? found.personalInfo : null,
         partyRelationshipId: found.partyRelationshipId || null,
-        hostEmploymentId: regions.includes("filesAndActivity") ? found.hostEmploymentId : null
+        hostEmploymentId: regions.includes("filesAndActivity") ? found.hostEmploymentId : null,
+        // the end of a fixed term, with the revision that moves it (Mantle answers it to an HR editor who may)
+        termEnd: found.termEnd || null
     }
     // P23: the opened employment's compensation, read by Mantle for a payroll reader alone (absent from this answer otherwise)
     if (regions.includes("compensation"))

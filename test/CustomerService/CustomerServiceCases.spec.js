@@ -115,6 +115,50 @@ feature("a list's count has the cases its pages show: one of a restricted queue 
     }
 })
 
+feature("the agent's own cases are those with a current assignment of theirs; cases of one time keep one order over the pages", {
+    when() {
+        const agent = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.agent).one()).partyId
+        const at = days => new Date(Date.now() + days * 86400000)
+        const requestIds = ["CSCA_OWN3", "CSCA_OWN1", "CSCA_OWN2", "CSCA_ENDED", "CSCA_LATER", "CSCA_WATCH"]
+        // in no queue, so that the assignment alone shows them; past the rule that Customer Service alone assigns a case
+        const fixture = action =>
+            system(() => {
+                ec.artifactExecution.disableEntityEca()
+                try {
+                    return action()
+                } finally {
+                    ec.artifactExecution.enableEntityEca()
+                }
+            })
+        const requestDate = at(30)
+        const make = (entity, values) => ec.entity.makeValue("mantle.request." + entity).setAll(values).create()
+        fixture(() => {
+            for (const requestId of requestIds) {
+                make("Request", {requestId, requestTypeEnumId: "RqtSupport", statusId: "ReqInProgress", requestName: requestId,
+                    organizationPartyId: ids.organizationId, requestDate})
+                make("support.CaseProfile", {requestId})
+                make("RequestParty", {requestPartyId: requestId, requestId, partyId: agent,
+                    roleTypeId: requestId === "CSCA_WATCH" ? "Watcher" : "Assignee",
+                    fromDate: at(requestId === "CSCA_LATER" ? 1 : -2), thruDate: requestId === "CSCA_ENDED" ? at(-1) : null})
+            }
+        })
+        const pages = view => [0, 1, 2].map(pageIndex =>
+            asUser(users.agent, () => caseIds(invoke(cases + "find#Cases", {view, pageSize: 1, pageIndex})))).flat()
+        const found = {mine: pages("mine"), all: pages("all"),
+            every: asUser(users.agent, () => caseIds(invoke(cases + "find#Cases", {view: "all", pageSize: 100})))}
+        fixture(() => {
+            for (const entity of ["RequestParty", "support.CaseProfile", "Request"])
+                ec.entity.find("mantle.request." + entity).condition("requestId", "in", requestIds).deleteAll()
+        })
+        return found
+    },
+    then({mine, all, every}) {
+        mine == ["CSCA_OWN1", "CSCA_OWN2", "CSCA_OWN3"]
+        all == mine
+        !every.some(requestId => ["CSCA_ENDED", "CSCA_LATER", "CSCA_WATCH"].includes(requestId))
+    }
+})
+
 feature("case tag filters include current bounded tags and exclude scheduled returns", {
     when() {
         const requestId = ids.thermostatCaseId

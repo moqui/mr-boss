@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PositionServices.request#PositionApproval" out-map="requested"
                     in-map="{emplPositionId:emplPositionId, expectedRevision:(expectedRevision || null), effectiveDate:(effectiveDate || null),
                         justification:(justification || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${requested.unresolved ? 'Activation asked for; no one may decide it yet, so it waits' : 'Activation asked for'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${requested.unresolved ? 'Activation asked for; no one may decide it yet, so it waits until HR names a manager or an HR fallback in Approval rules' : 'Activation asked for'}</message></if>
         </actions>
         <default-response url="."><parameter name="emplPositionId"/></default-response>
         <error-response url="."><parameter name="emplPositionId"/></error-response>

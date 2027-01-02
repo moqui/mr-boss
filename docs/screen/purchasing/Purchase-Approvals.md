@@ -61,6 +61,8 @@ The approval section says so when the last approval is not yours to give.
 - **Award**: the approval places the quotes as purchase orders; a refusal leaves the quotes as they were.
 - **Supplier**: Approved or Rejected.
 
+Who asked for the approval gets a notification of a refusal, with its reason.
+
 ### Budgets
 
 Where the lines are under an approved budget, the approval checks it. Approvers see each account's budget, what this

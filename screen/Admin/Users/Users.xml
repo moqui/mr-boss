@@ -296,7 +296,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
                 <label type="p" style="q-pa-md m-muted" condition="!users.length &amp;&amp; filtered" text="No user matches."/>
                 <label type="p" style="q-pa-md m-muted" condition="!users.length &amp;&amp; !filtered &amp;&amp; !failure" text="No staff in the organizations you administer."/>
-                <label type="p" style="q-px-md q-pb-md m-muted" condition="userListCount &gt; users.length" text="Showing ${users.length} of ${userListCount}; narrow the search to see others."/>
+                <label type="p" style="q-px-md q-pb-md m-muted" condition="userListCount &gt; users.length &amp;&amp; !found?.truncated" text="Showing ${users.length} of ${userListCount}; narrow the search to see others."/>
+                <label type="p" style="q-px-md q-pb-md m-muted" condition="found?.truncated" text="Not every user was looked through: narrow the search by name or email to find the others."/>
             </box-body-nopad>
         </container-box>
     </widgets>

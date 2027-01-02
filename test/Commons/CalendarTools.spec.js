@@ -304,6 +304,31 @@ feature("a page of description and forty people outside are asked for on a card 
     },
 })
 
+feature("a move that tells more people than a card can name is asked for on a card told in short, with the counts", {
+    when() {
+        const long = (kind, i) => ({ firstName: `${kind}${i} of the Company`, lastName: "Longname-Wentworth" })
+        const { eventId } = tool("event_create", { title: "CT assembly", start: day(14) + " 10:00" })
+        sys(() => {
+            for (let i = 1; i <= 50; i++) {
+                const kind = i <= 20 ? "Guest" : i <= 35 ? "Silent" : "Worker", partyId = "CT_MOVE_" + String(i).padStart(2, "0")
+                call("mantle.party.PartyServices.create#Person", { partyId, ...long(kind, i) })
+                if (kind === "Guest") call("mantle.party.ContactServices.create#EmailAddress", { partyId, emailAddress: `guest${i}.longname-wentworth@assembly.outside.example.com`,
+                    contactMechPurposeId: "EmailPrimary" })
+                if (kind === "Worker") call("create#moqui.security.UserAccount", { userId: partyId, username: partyId.toLowerCase(), partyId })
+                call("create#mantle.work.effort.WorkEffortParty", { workEffortId: eventId, partyId, roleTypeId: "Attendee", statusId: "WeptOffered", fromDate: ec.user.nowTimestamp })
+            }
+        })
+        return { text: told("event_move", { eventId, start: day(14) + " 15:00" }), moved: tool("event_move", { eventId, start: day(14) + " 15:00", tell: false }) }
+    },
+    then({ text, moved }) {
+        text.length <= 3800 && text.startsWith('Moves the event "CT assembly":')
+        text.includes("This card is too long to show whole, so it is told in short: the whole of what is asked is under Details.")
+        text.includes("Told of the new time by email, 20 people: ") && text.includes(" and 15 more.")
+        text.includes("Not told, as they have no user and no email address, 15 people: ")
+        !moved.refused
+    },
+})
+
 feature("a move of an event whose equipment can no longer be booked is made, and its answer warns of it as the card did", {
     when() {
         const bookable = (value) => sys(() => call("update#mantle.product.asset.Asset", { assetId: "BOSS_DEMO_PROJECTOR", bookable: value }))

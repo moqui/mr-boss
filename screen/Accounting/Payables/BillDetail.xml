@@ -226,6 +226,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     link-type="hidden-form"
                                     icon="sym_o_task_alt"
                                     condition="approvePrimary"
+                                    disable-condition="billActions.approveRefusal"
+                                    disable-message="${billActions.approveRefusal ? ec.l10n.localize(billActions.approveRefusal) : ''}"
                                     confirmation="Approve bill ${invoiceId} for ${bill.totalText}?"
                                     parameter-map="statusParameters"/>
                             <container-dialog id="BillHold"
@@ -290,6 +292,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Approve bill"
                                         link-type="hidden-form"
                                         condition="billActions.canApprove &amp;&amp; !approvePrimary"
+                                        disable-condition="billActions.approveRefusal"
+                                        disable-message="${billActions.approveRefusal ? ec.l10n.localize(billActions.approveRefusal) : ''}"
                                         confirmation="Approve bill ${invoiceId} for ${bill.totalText}?"
                                         parameter-map="statusParameters"/>
                                 <!-- a budget Stop refuses the approval; a BUDGET_OVERRIDE holder passes it with a reason -->
@@ -299,7 +303,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="560"
                                         type="default"
                                         icon="sym_o_report"
-                                        condition="billActions.canApprove &amp;&amp; accounting.capabilities.budgetOverride">
+                                        condition="billActions.canApprove &amp;&amp; accounting.capabilities.budgetOverride"
+                                        disable-condition="billActions.approveRefusal"
+                                        disable-message="${billActions.approveRefusal ? ec.l10n.localize(billActions.approveRefusal) : ''}">
                                     <label text="Use this when a budget control stops the approval. The reason is kept with the
                                             bill's budget commitment."
                                             type="p"/>

@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
             for (const version of imported.versionRows || []) {
                 const detail = version.messages.join('; ')
-                if (version.status === 'failed') ec.message.addError(ec.resource.expand('${name} not imported: ${detail}', '', {name: version.routingName, detail: detail}))
+                if (version.status === 'failed') ec.message.addError('ROUTING_NOT_IMPORTED: ' + ec.resource.expand('${name} not imported: ${detail}', '', {name: version.routingName, detail: detail}))
                 else if (version.status === 'ready') ec.message.addMessage(ec.resource.expand('${name} is ready: ${count} operations', '', {name: version.routingName, count: version.lineCount}))
                 else ec.message.addMessage(ec.resource.expand('${name} imported as draft operations: ${count} operations', '', {name: version.routingName, count: version.lineCount}))
             }

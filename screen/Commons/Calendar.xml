@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveEvent" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
-            const out = places.commons.move({workEffortId, instanceStart, scope, start, end, allDay, notify, allowConflicts})
+            const out = places.commons.move({workEffortId, instanceStart, scope, start, end, keepLength, allDay, notify, allowConflicts})
             if (ec.message.hasError()) { ec.web.sendJsonResponse({bookingClash: / is booked then: /.test(ec.message.getErrorsString())}); return }
             const clashes = Array.from(out.conflictList || [])
             ec.web.sendJsonResponse({targetWorkEffortId: out.targetWorkEffortId, messageInfos: [{type: 'success', message: out.message}].concat(clashes.length
