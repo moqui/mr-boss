@@ -28,7 +28,8 @@ action that follows the status:
 - **Send for approval** on an incoming bill: it becomes received and the finance approvers are notified.
   With no one else in the organization who may approve it, the page says that no one was told: the bill waits, so ask
   someone who may.
-- **Approve bill** on a received bill, for a finance approver: the bill is approved for payment.
+- **Approve bill** on a received bill, for a finance approver: the bill is approved for payment. It is dimmed, with the reason, for
+  an approver who made or changed the bill, unless the organization allows approving one's own.
 
 Place hold sits beside it. More holds Print, Download PDF, Edit bill, Cancel bill (with a reason), Allocate landed cost
 and, for those allowed to pass a budget stop, Approve over budget with a reason.
