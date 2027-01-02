@@ -1,4 +1,4 @@
-// The data BOSS's security proofs (test/proofs, moqui test-client mr-boss --proofs) need beyond the demo data, made on the
+// The data BOSS's security proofs (test/proofs, moqui test-client mr-boss --proofs --serve) need beyond the demo data, made on the
 // --serve server before them: two BOSS users of Commons whose state the proofs change, a bank account of one of them, and a
 // published calendar link with a password. boss.pw.proof's password (V6Authentication 6.2.2 changes it) and boss.factor.proof's password and second
 // factors (V7SessionManagement 7.4.3 adds and removes one) are set again on every run, their failed sign-ins cleared, so a
