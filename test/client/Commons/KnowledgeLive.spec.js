@@ -265,3 +265,36 @@ feature("a review is compared by the server's word on what an approval takes awa
         refused == {approve: false, told: false}
     }
 })
+
+feature("the markdown text opens with the caret at its start and the page where it was, however long it is", {
+    when() {
+        return page.evaluate(async () => {
+            const screen = vm.$refs.screen, {text, canUpdate} = screen.page
+            screen.page.canUpdate = true
+            screen.coeditOff = true
+            screen.page.text = "A line of the page\n".repeat(400)
+            window.scrollTo(0, 0)
+            screen.startEdit()
+            // the code editor, or the text area until it is here: each at the start
+            const caret = (area) => area.tagName === "TEXTAREA" ? area.selectionStart : area.contains(getSelection().focusNode) && document.querySelector(".cm-line").contains(getSelection().focusNode) ? getSelection().focusOffset : -1
+            const read = async () => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+                const area = document.getElementById("boss-knowledge-editor")
+                return {focused: document.activeElement === area, caret: caret(area), scrolled: window.scrollY}
+            }
+            await settle()
+            const area = await read()
+            for (let at = 0; at < 200 && !document.querySelector(".cm-content"); at++) await new Promise(resolve => setTimeout(resolve, 25))
+            const code = document.querySelector(".cm-content") && await read()
+            screen.editing = false
+            screen.coeditOff = false
+            Object.assign(screen.page, {text, canUpdate})
+            await settle()
+            return {area, code}
+        })
+    },
+    then({area, code}) {
+        area == {focused: true, caret: 0, scrolled: 0}
+        code == {focused: true, caret: 0, scrolled: 0}
+    }
+})
