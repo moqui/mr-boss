@@ -472,14 +472,23 @@ function seriesWords({event, was, span, scope, keyMs}) {
     if (theirs || changes.length) lines.push(`By the user's clock that is ${at(start)}${changes.slice(0, 3).map((one) => `, from ${one.day} on ${one.time}`).join('')}${changes.length > 3 ? ', and so on' : ''}.`)
     return lines
 }
+// The card of a move, whole when it fits, else in short as a new event's is: the first few of each kind of people and how many there are.
 function previewMove(p) {
-    const made = planMove(p), {event, was, span, scope, recurring, people, apart} = made
-    const lines = [`Moves the event ${quoted(event.name, 120)}${recurring ? ` (it repeats: ${quoted(event.recurrenceText || 'by a rule', 100)}), ${SCOPES[scope]}` : ''}:`, `from ${inZone(was)}`, `to ${inZone(span)}.`]
+    const made = planMove(p), booked = bookingWords(made, p.allowClash)
+    const whole = moveLines(made, booked, null), lines = whole.join('\n').length <= CARD ? whole : moveLines(made, booked, FEW)
+    // which ones of a series, and a booking kept over another, are told only where there are such
+    return {words: card(lines), tells: ['eventId', 'start', 'end', 'zone', 'allDay', 'tell', ...(made.recurring ? ['instanceStart', 'scope'] : []), ...(booked.some((line) => line.endsWith('kept for both.')) ? ['allowClash'] : [])]}
+}
+// The lines of the card of a move; `few` names that many of each kind of people and says the card is short.
+function moveLines(made, booked, few) {
+    const {event, was, span, scope, recurring, people, apart} = made
+    const lines = [`Moves the event ${quoted(event.name, 120)}${recurring ? ` (it repeats: ${quoted(event.recurrenceText || 'by a rule', 100)}), ${SCOPES[scope]}` : ''}:`, `from ${inZone(was)}`, `to ${inZone(span)}.`,
+        ...(few ? ['This card is too long to show whole, so it is told in short: the whole of what is asked is under Details.'] : [])]
     if (made.tell) {
-        const told = toldWords(people, 'Told of the new time', sender(event.organizer?.partyId))
+        const told = toldWords(people, 'Told of the new time', sender(event.organizer?.partyId), few)
         lines.push(...told.lines)
         if (scope === 'following' && told.mails && made.keyMs > spanStart(factsSpan(held(() => made.place.summary(event.seriesId, null))))) lines.push('Those told by email get one more, that the old series ends.')
-    } else if (people.length) lines.push(`Nobody is told: ${some(people.map((person) => quoted(person.name, 40)), 10)} ${people.length === 1 ? 'is' : 'are'} on it${event.isOrganizer ? '' : ', and neither is its organizer'}.`)
+    } else if (people.length) lines.push(`Nobody is told: ${some(people.map((person) => quoted(person.name, 40)), few || 10)} ${people.length === 1 ? 'is' : 'are'} on it${event.isOrganizer ? '' : ', and neither is its organizer'}.`)
     else lines.push('Nobody else is on it.')
     if (!event.isOrganizer) lines.push(`It is the event of ${quoted(event.organizer?.name || 'another', 80)}, which you may change as an editor of its calendar.`)
     if (recurring && scope !== 'this') {
@@ -488,10 +497,7 @@ function previewMove(p) {
         const changed = eventRows().find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('seriesWorkEffortId', event.seriesId).count()
         if (changed > (apart ? 1 : 0)) lines.push('Those that were changed on their own stay at their own time.')
     }
-    const booked = bookingWords(made, p.allowClash)
-    lines.push(...pastWords(span), ...elsewhereWords(people, span, setupOf().secondTimeZone), ...booked, ...busyWords(people, span, event.seriesId))
-    // which ones of a series, and a booking kept over another, are told only where there are such
-    return {words: card(lines), tells: ['eventId', 'start', 'end', 'zone', 'allDay', 'tell', ...(recurring ? ['instanceStart', 'scope'] : []), ...(booked.some((line) => line.endsWith('kept for both.')) ? ['allowClash'] : [])]}
+    return [...lines, ...pastWords(span), ...elsewhereWords(people, span, setupOf().secondTimeZone), ...booked, ...busyWords(people, span, event.seriesId)]
 }
 function moveEvent(p) {
     const made = planMove(p), {event, span, scope, recurring} = made
