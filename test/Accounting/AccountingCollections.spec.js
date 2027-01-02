@@ -105,6 +105,35 @@ feature("the work list names Granite Peak's overdue, next action and collector, 
     }
 })
 
+feature("AR records a contact on Collections with its next action for a colleague", {
+    when() {
+        const name = "Spec: call Granite Peak again"
+        const posted = lib().asUser("finance.ar", () =>
+            lib().page("Receivables/Collections/recordActivity", {
+                organizationPartyId: org,
+                customerPartyId: "BOSS_ACCT_COLLECT",
+                outcomeEnumId: "CaoReached",
+                nextActionDate: new Date(Date.now() + 9 * 86400000),
+                nextActionName: name,
+                assignToPartyId: "BOSS_ACCT_APPROVE"
+            })
+        )
+        const tasks = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortName", name).disableAuthz().list()
+        const assigned = tasks.length
+            ? ec.entity
+                  .find("mantle.work.effort.WorkEffortParty")
+                  .condition({workEffortId: tasks[0].workEffortId, roleTypeId: "Assignee"})
+                  .disableAuthz()
+                  .list()
+            : []
+        return {posted, assigned: assigned.map(row => row.partyId)}
+    },
+    then({posted, assigned}) {
+        posted.errors == []
+        assigned == ["BOSS_ACCT_APPROVE"]
+    }
+})
+
 feature("AR previews a reminder run that leaves out the disputed invoice and names why", {
     when() {
         const previewed = lib().asUser("finance.ar", () =>
