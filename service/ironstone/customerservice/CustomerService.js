@@ -1151,12 +1151,21 @@ choiceSources.returnOrders = (userScope, term, selected, p) => {
             options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})
     return options
 }
-choiceSources.returnAssignees = (userScope, term, selected) => {
+choiceSources.returnAssignees = (userScope, term, selected, p = {}) => {
     const ids = new Set(userScope.partyId ? [userScope.partyId] : [])
     for (const teamId of userScope.teamIds)
         for (const row of rows("mantle.party.PartyRelationship", {toPartyId: teamId, relationshipTypeEnumId: "PrtServiceTeam"}))
             if (lib.active(row)) ids.add(row.fromPartyId)
-    if (selected) ids.add(selected)
+    // who has the return at hand already, in the team still or not
+    if (selected && p.returnId && !ids.has(selected)) {
+        recordOf(userScope, "return", p.returnId)
+        const isAssignee = rows("mantle.order.return.ReturnParty", {
+            returnId: p.returnId,
+            partyId: selected,
+            roleTypeId: "Assignee"
+        })
+        if (isAssignee.some(row => lib.active(row))) ids.add(selected)
+    }
     return Array.from(ids)
         .map(partyId => ({value: partyId, label: partyName(partyId)}))
         .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
@@ -1221,7 +1230,18 @@ choiceSources.currencies = (userScope, term, selected) => {
 }
 choiceSources.returnCategories = (userScope, term) => {
     const factory = ec.entity.conditionFactory
+    // the categories of the user's organizations, and those of none
     let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
+    if (userScope.ownerIds)
+        query = query.condition(
+            factory.makeCondition(
+                [
+                    factory.makeCondition("ownerPartyId", "in", vendorIds(userScope).concat(["_NA_"])),
+                    factory.makeCondition("ownerPartyId", "is-null", null)
+                ],
+                "or"
+            )
+        )
     if (term) query = query.condition(factory.makeCondition("categoryName", "contains", term).ignoreCase())
     return Array.from(query.list()).map(row => ({value: row.productCategoryId, label: row.categoryName || row.productCategoryId}))
 }

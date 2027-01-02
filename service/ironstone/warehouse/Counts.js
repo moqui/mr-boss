@@ -242,8 +242,17 @@ function choices(p) {
             }
             return options
         },
+        // the categories of the user's organizations, and those of none
         categories: () => {
+            const owners = userScope.unrestricted ? null : [...userScope.organizationPartyIds, "_NA_"]
             let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
+            if (owners)
+                query = query.condition(
+                    anyOf([
+                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "in", owners),
+                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "is-null", null)
+                    ])
+                )
             if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({
                 value: row.productCategoryId,
@@ -251,7 +260,7 @@ function choices(p) {
             }))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.product.category.ProductCategory", {productCategoryId: p.selected})
-                if (selected)
+                if (selected && (!owners || !selected.ownerPartyId || owners.includes(selected.ownerPartyId)))
                     options.push({value: selected.productCategoryId, label: selected.categoryName || selected.productCategoryId})
             }
             return options

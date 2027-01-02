@@ -239,7 +239,11 @@ function approverChoices(userScope, term, selected) {
         .filter(option => !term || option.label.toLowerCase().includes(lower) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
-    if (selected && !options.some(option => option.value === selected) && accounts.some(row => row.userId === selected))
+    if (
+        selected &&
+        !options.some(option => option.value === selected) &&
+        accounts.some(row => row.userId === selected && members.has(row.partyId))
+    )
         options.push({value: selected, label: userName(selected)})
     return options
 }
@@ -260,10 +264,18 @@ function approverGroupChoices(term, selected) {
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
 }
-// The product categories a step may be limited to, by name or id.
-function categoryChoices(term, selected) {
+// The product categories a step may be limited to, by name or id: those of the user's organizations, and those of none.
+function categoryChoices(userScope, term, selected) {
     const factory = ec.entity.conditionFactory
+    const owners = userScope.ownerIds && [...userScope.ownerIds, "_NA_"]
     let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
+    if (owners)
+        query = query.condition(
+            factory.makeCondition(
+                [factory.makeCondition("ownerPartyId", "in", owners), factory.makeCondition("ownerPartyId", "is-null", null)],
+                "or"
+            )
+        )
     if (term)
         query = query.condition(
             factory.makeCondition(
@@ -279,7 +291,8 @@ function categoryChoices(term, selected) {
     }))
     if (selected && !options.some(option => option.value === selected)) {
         const row = one("mantle.product.category.ProductCategory", {productCategoryId: selected})
-        if (row) options.push({value: selected, label: row.categoryName || selected})
+        if (row && (!owners || !row.ownerPartyId || owners.includes(row.ownerPartyId)))
+            options.push({value: selected, label: row.categoryName || selected})
     }
     return options
 }

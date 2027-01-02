@@ -166,6 +166,56 @@ feature("ReturnDetail's audience: settlement for F only, receipt for W only, the
     }
 })
 
+feature("a return's assignees are the user's teams, and who has the return at hand already", {
+    when() {
+        const choices = parameters =>
+            asUser(users.agent, () =>
+                Array.from(
+                    invoke(
+                        "ironstone.customerservice.AccessServices.get#Choices",
+                        Object.assign(
+                            {appRoot: "CustomerService", choice: "returnAssignees", selected: "EX_JOHN_DOE"},
+                            parameters
+                        )
+                    ).options
+                ).map(row => row.value)
+            )
+        const before = choices({returnId: state.returnId})
+        // the return given to somebody outside the teams, and back
+        const PARTY = "mantle.order.return.ReturnParty"
+        const assignees = partyId => ec.entity.find(PARTY).condition({returnId: state.returnId, roleTypeId: "Assignee", partyId})
+        const [assignee] = system(() =>
+            Array.from(ec.entity.find(PARTY).condition({returnId: state.returnId, roleTypeId: "Assignee"}).list())
+        ).map(row => row.partyId)
+        system(() => {
+            assignees(assignee).updateAll({thruDate: ec.user.nowTimestamp})
+            ec.entity
+                .makeValue(PARTY)
+                .setAll({
+                    returnId: state.returnId,
+                    partyId: "EX_JOHN_DOE",
+                    roleTypeId: "Assignee",
+                    fromDate: ec.user.nowTimestamp
+                })
+                .setSequencedIdPrimary()
+                .create()
+        })
+        try {
+            return {before, named: choices({returnId: state.returnId}), other: choices({})}
+        } finally {
+            system(() => {
+                assignees("EX_JOHN_DOE").deleteAll()
+                assignees(assignee).updateAll({thruDate: null})
+            })
+        }
+    },
+    then({before, named, other}) {
+        !before.includes("EX_JOHN_DOE") && before.length > 0
+        named.includes("EX_JOHN_DOE")
+        !other.includes("EX_JOHN_DOE")
+    }
+})
+
 feature("the order pickers find a customer's order older than their newest 30 by its number, ignoring case", {
     when() {
         // 31 approved orders of Joe Q Public's, the first the oldest by number and by placed date

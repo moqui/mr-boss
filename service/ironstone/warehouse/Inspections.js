@@ -185,6 +185,14 @@ function choices(p) {
     const userScope = scopeOf()
     const term = String(p.term || "").trim()
     const orgIds = userScope.organizationPartyIds.length ? userScope.organizationPartyIds : ["_NA_"]
+    // a product or a category of the user's organizations or of none: what a warehouse user may name
+    const factory = ec.entity.conditionFactory
+    const ownedHere = anyOf([
+        factory.makeCondition("ownerPartyId", "in", orgIds.concat(["_NA_"])),
+        factory.makeCondition("ownerPartyId", "is-null", null)
+    ])
+    const isShown = row =>
+        !!row && (userScope.unrestricted || !row.ownerPartyId || row.ownerPartyId === "_NA_" || orgIds.includes(row.ownerPartyId))
     const sources = {
         // the people of the user's organizations whose user may inspect (QUALITY_INSPECT in a group)
         inspectors: () => {
@@ -244,24 +252,21 @@ function choices(p) {
         },
         products: () => {
             let query = find("mantle.product.Product")
-                .condition(
-                    anyOf([
-                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "in", orgIds.concat(["_NA_"])),
-                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "is-null", null)
-                    ])
-                )
+                .condition(ownedHere)
                 .orderBy("productName")
                 .limit(choiceLimit)
             if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({value: row.productId, label: row.productName || row.productId}))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.product.Product", {productId: p.selected})
-                if (selected) options.push({value: selected.productId, label: selected.productName || selected.productId})
+                if (isShown(selected))
+                    options.push({value: selected.productId, label: selected.productName || selected.productId})
             }
             return options
         },
         categories: () => {
             let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
+            if (!userScope.unrestricted) query = query.condition(ownedHere)
             if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({
                 value: row.productCategoryId,
@@ -269,7 +274,8 @@ function choices(p) {
             }))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.product.category.ProductCategory", {productCategoryId: p.selected})
-                if (selected) options.push({value: selected.productCategoryId, label: selected.categoryName || p.selected})
+                if (isShown(selected))
+                    options.push({value: selected.productCategoryId, label: selected.categoryName || p.selected})
             }
             return options
         },

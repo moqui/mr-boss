@@ -794,7 +794,7 @@ const choiceSources = {
     // (a group holding PURCHASE_APPROVE) and product category (Approvals.js)
     approvers: (userScope, term, selected) => approvals().approverChoices(userScope, term, selected),
     approverGroups: (userScope, term, selected) => approvals().approverGroupChoices(term, selected),
-    productCategories: (userScope, term, selected) => approvals().categoryChoices(term, selected),
+    productCategories: (userScope, term, selected) => approvals().categoryChoices(userScope, term, selected),
     // P5: the approved order parts a receipt is prepared for, the rejection reasons and a receipt's locations (Receipts.js)
     receiptParts: (userScope, term, selected) => receipts().receiptParts(userScope, term, selected),
     rejectionReasons: () => receipts().rejectionReasons(),

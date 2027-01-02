@@ -236,6 +236,44 @@ feature("a change to a published characteristic on InspectionTemplates starts a 
     }
 })
 
+feature("the product and category choices of an inspection name those of the user's organizations and the shared ones", {
+    when() {
+        const categoryOf = ownerPartyId =>
+            asUser(
+                "john.doe",
+                () =>
+                    invoke("create#mantle.product.category.ProductCategory", {
+                        categoryName: "Inspected " + ownerPartyId,
+                        ownerPartyId
+                    }).productCategoryId,
+                false
+            )
+        const own = categoryOf("ORG_ZIZI_RETAIL"),
+            others = categoryOf("ORG_ZIZI_SERVICES")
+        const named = (choice, selected) =>
+            Array.from(
+                invoke("ironstone.warehouse.InspectionServices.get#InspectionChoices", {choice, selected, term: "zzz-none"})
+                    .options
+            ).map(row => row.value)
+        const found = () =>
+            Array.from(
+                invoke("ironstone.warehouse.InspectionServices.get#InspectionChoices", {choice: "categories", term: "Inspected"})
+                    .options
+            ).map(row => row.value)
+        return asUser("warehouse.quality", () => ({
+            own,
+            found: found(),
+            products: ["BOSS_WH_LOTTED", "BOSS_PRD_OWN"].flatMap(id => named("products", id)),
+            categories: [own, others].flatMap(id => named("categories", id))
+        }))
+    },
+    then({own, found, products, categories}) {
+        found == [own]
+        products == ["BOSS_WH_LOTTED"]
+        categories == [own]
+    }
+})
+
 feature("a state filter's caption is the label of its own value in each app that mounts the inspection screens (MFG-UI-001)", {
     when() {
         // the caption asks the choice for its value's label with the value as the term and takes the first option
