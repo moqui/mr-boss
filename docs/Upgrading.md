@@ -348,3 +348,8 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupSalesData.xml
 
 They write Mantle's topics and email templates and the setup rows of Sales as shipped, so redo a deployment's own changes to them
 afterwards.
+
+## The CAPTCHA of the public request form needs both keys (January 2027)
+
+A form that asks for a CAPTCHA now refuses requests while the `reCAPTCHA.site.key` preference is set and `reCAPTCHA.secret.key` is
+not. Set both, or neither (the CAPTCHA is then not asked). Projects, Settings, Intake says when a key is missing.

@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
             accountOptions = Array.from(info.accountList || [])
             projectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []
             formValue = Object.assign({}, info.publicForm || {})
-            captchaKeysGiven = !!info.captchaKeysGiven
+            captchaKeysSet = !!info.captchaKeysSet
         ]]></script>
     </actions>
 
@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="confirm"/><field-ref name="captcha"/><field-ref name="submitButton"/>
                         </field-layout>
                     </form-single>
-                    <label type="p" text="The CAPTCHA needs the reCAPTCHA keys (the reCAPTCHA.site.key and reCAPTCHA.secret.key preferences); none are set, so it is not asked." style="text-caption text-warning q-mb-xs" condition="formValue.captcha === 'Y' &amp;&amp; !captchaKeysGiven"/>
+                    <label type="p" text="The CAPTCHA needs both reCAPTCHA keys (the reCAPTCHA.site.key and reCAPTCHA.secret.key preferences) and a key is missing. With neither it is not asked; with only one the public form cannot be sent." style="text-caption text-warning q-mb-xs" condition="formValue.captcha === 'Y' &amp;&amp; !captchaKeysSet"/>
                     <label type="p" text="Each project turns its form on and rotates its link in its Settings. Pictures, PDF, text, office documents and archives are taken; never web pages or scripts." style="text-caption m-muted q-mb-none"/>
                 </box-body></container-box>
             </row-col>
