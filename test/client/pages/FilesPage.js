@@ -18,11 +18,11 @@
         methods: {addSubscreen() {}},
         template: '<files-screen ref="files"/>'
     })
-    app.use(Quasar)
+    app.use(Quasar, {plugins: moqui.qvt.quasarPlugins(Quasar)})
     // where what loads later, as the code editor, is registered
     moqui.qvt.app = app
     Object.entries({...moqui.qvt.components, ...moqui.qvtComponents}).forEach(([name, component]) => app.component(name, component))
     app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
-    window.vm = app.mount("#app")
+    window.vm = moqui.webrootVue = app.mount("#app")
     return true
 })()

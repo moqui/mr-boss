@@ -2,7 +2,7 @@
 // say closed all the same, whether it hears the message, missed it, or has no socket. The months are AccountingClientFixtures'.
 // Does not prove: the close dialog (the acceptance walk AccountingCloseWalk closes through it), nor a close that fails or takes
 // minutes (ProgressAsync has the questions asked for those).
-// Run: ./moq test-client mr-boss --spec AccountingQuickClose
+// Run: ./moq test-client mr-boss --serve --spec AccountingQuickClose
 feature("the page of a period says that it is closed after each of several quick closes, with a socket and without one", {
     expect() {
         const page = browser.newPage({user: "finance.approve", viewport: {width: 1280, height: 900}, timeout: 5})

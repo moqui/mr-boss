@@ -1,6 +1,6 @@
 // New payment for a user of several organizations with none chosen: the page is a server-static screen, whose template the browser
 // draws from names alone, and the organization picker in it is the one of all Accounting's pages.
-// Run: ./moq test-client mr-boss --spec AccountingNewPayment
+// Run: ./moq test-client mr-boss --serve --spec AccountingNewPayment
 feature("New payment lets a user of several organizations choose one, then has the payment's form", {
     expect() {
         const page = browser.newPage({user: "john.doe", viewport: {width: 1280, height: 900}, timeout: 5})

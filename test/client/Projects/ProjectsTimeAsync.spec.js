@@ -21,7 +21,7 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
             const day = '2026-11-09';
             window.weekAnswer = () => ({week: {partyId: 'WORKER', isMine: true, isThisWeek: true, weekStart: day, label: 'Nov 9–15',
                 personOptions: [], expectedTotal: 8, total: saved.A + saved.B, billableTotal: saved.A + saved.B,
-                serverNow: Date.now(), timer: runningTimer && Object.assign({}, runningTimer), timesheet: {statusId: 'TmshInProcess', returned: false},
+                timer: runningTimer && Object.assign({}, runningTimer), timesheet: {statusId: 'TmshInProcess', returned: false},
                 access: {canEdit: true, canApprove: !!window.approver, recordRevision: 'A' + saved.A + 'B' + saved.B}, dayList: [{day, label: 'Monday', dateLabel: 'Nov 9', expected: 8, total: saved.A + saved.B, isWorkday: true}],
                 rowList: ['A', 'B'].map(id => ({workEffortId: id, workEffortName: 'Item ' + id, isOpen: true, total: saved[id],
                     cells: {[day]: {hours: saved[id], entryIds: saved[id] ? [id + '-ENTRY'] : []}}})),

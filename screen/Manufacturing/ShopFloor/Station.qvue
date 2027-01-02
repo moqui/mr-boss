@@ -99,7 +99,7 @@ module.exports = {
     data() {
         return {
             scanText: '', scanMessage: null, matches: [], groups: [], rows: [], timer: null, plantId: null, plantOptions: [],
-            mine: false, can: {}, selectedId: null, loading: false, starting: false, failed: null
+            mine: false, can: {}, selectedId: null, loading: false, starting: false, failed: null, seq: 0
         };
     },
     computed: {
@@ -117,9 +117,11 @@ module.exports = {
         canStart(row) { return !!this.can.operate && ['ready', 'paused', 'running'].includes(row.state) && !row.timerHere; },
         load() {
             this.loading = true;
+            const seq = ++this.seq;
             const params = { mine: this.mine ? 'true' : 'false' };
             if (this.plantId) params.facilityId = this.plantId;
             moqui.request(this.screenPath + '/queueRows', { params }).then((result) => {
+                if (seq !== this.seq) return;
                 this.loading = false;
                 const json = result.json || {};
                 this.failed = json.failed ? (json.messageInfos || []).map((info) => info.message).join(' ') : null;
@@ -129,7 +131,7 @@ module.exports = {
                 this.can = json.can || {};
                 this.plantOptions = json.plantOptions || [];
                 if (!this.plantId && json.plantId) this.plantId = json.plantId;
-            }, (err) => { this.loading = false; moqui.handleAjaxError(err); });
+            }, (err) => { if (seq !== this.seq) return; this.loading = false; moqui.handleAjaxError(err); });
         },
         select(row) { this.selectedId = row.id; this.matches = []; this.scanMessage = null; },
         selectId(id) {
@@ -169,6 +171,7 @@ module.exports = {
             }, (err) => { this.starting = false; moqui.handleAjaxError(err); });
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['queueRows']); },
     mounted() { this.load(); }
 };
 </script>

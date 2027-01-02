@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             the rows added to it, each row's link; the running timer (own week); the work types the person's organization offers
             (mantle.work.TimesheetServices.get#WorkTypes, Settings' Time); the people the user may open (get#TimePeople: their own, the
             time keepers of the projects they manage and their live reports; ADMIN every time keeper); and lastWeekItemCount (the
-            items with time in the week before, for Copy last week's rows). serverNow: the server's clock, for the ticking timer.
+            items with time in the week before, for Copy last week's rows).
             The links follow the mount (appRoot, get#TimeLinks).</description>
         <in-parameters>
             <parameter name="partyId"/>
@@ -106,9 +106,11 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             const timer = person === me ? ec.service.sync().name('mantle.work.TimesheetServices.get#Timer').call()?.timer || null : null
             if (timer && timer.workEffortId) timer.url = timer.workEffortId === timer.rootWorkEffortId ? projectUrl(timer.workEffortId) : itemUrl(timer.workEffortId)
+            // the page counts from its start: as of now it would be another at each look at the week (Entity Watch)
+            if (timer) delete timer.elapsedMinutes
             if (timer) timer.startedText = ec.l10n.format(String(timer.fromDate), 'HH:mm')
             myWeek = Object.assign(week, {timer: timer, workTypeOptions: workTypeOptions, personOptions: personOptions.length > 1 ? personOptions : [],
-                lastWeekItemCount: lastWeekItemCount, serverNow: Number(String(ec.user.nowTimestamp)),
+                lastWeekItemCount: lastWeekItemCount,
                 timesheetUrl: week.timesheet.timesheetId ? links.timeBase + '/TimesheetDetail?timesheetId=' + encodeURIComponent(week.timesheet.timesheetId) : null,
                 approvedText: week.timesheet.approvedDate ? ec.l10n.format(String(week.timesheet.approvedDate), 'MMM d, h:mm a') : null,
                 submittedText: week.timesheet.submittedDate ? ec.l10n.format(String(week.timesheet.submittedDate), 'MMM d, h:mm a') : null})

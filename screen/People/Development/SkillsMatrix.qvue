@@ -130,7 +130,7 @@ module.exports = {
             evaluate: {open: false}, saving: false,
             available: {open: false, skillTypeEnumId: null, hoursPerWeek: '20', fromDate: null, thruDate: null, loading: false, searched: false,
                 failed: '', candidates: []},
-            requestPath: null, disposed: false
+            requestPath: null, disposed: false, asked: null
         };
     },
     computed: {
@@ -158,13 +158,15 @@ module.exports = {
             if (cell.qualificationState === 'expiring') return 'warning';
             return cell.state === 'met' ? 'positive' : 'grey-8';
         },
-        load(page) {
+        // as: what to ask for again, where the page shows others' changes; else a page of what the filter says now
+        load(page, as) {
             if (this.disposed) return;
             const seq = ++this.seq;
             this.loading = true;
             this.failed = '';
-            const params = Object.assign({pageIndex: page || 0}, this.filter);
+            const params = as || Object.assign({pageIndex: page || 0}, this.filter);
             for (const key of Object.keys(params)) if (params[key] == null || params[key] === '') delete params[key];
+            this.asked = params;
             return moqui.request(this.url('matrix'), {params}).then((result) => {
                 if (seq !== this.seq || this.disposed) return;
                 this.loading = false;
@@ -219,6 +221,8 @@ module.exports = {
             for (const key of Object.keys(this.filter)) if (current[key]) this.filter[key] = current[key];
         }
     },
+    // a filter that is being typed is asked for with Show
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(0, this.asked), ['matrix']); },
     mounted() { this.requestPath = this.screenPath; this.fromParameters(); this.load(0); },
     beforeUnmount() { this.disposed = true; }
 };
