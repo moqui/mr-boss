@@ -446,7 +446,9 @@ module.exports = {
             const own = was.find((one) => (isOld ? one.line.oldNo === draft.oldLine : one.line.newNo === draft.newLine));
             const beside = (one) => (own ? one.beside.filter((text, at) => text === own.beside[at]) : []);
             const between = are.filter((one) => beside(one).length === 2);
-            const found = between.length || was.length !== 1 || are.length !== 1 ? between : are.filter((one) => beside(one).some((text) => text !== null));
+            // one of several alike with the same lines beside them: which is left is not known
+            const alike = was.filter((one) => beside(one).length === 2).length !== 1;
+            const found = alike ? [] : between.length || was.length !== 1 || are.length !== 1 ? between : are.filter((one) => beside(one).some((text) => text !== null));
             const line = found.length === 1 ? found[0].line : null;
             Object.assign(draft, line ? { key: (isOld ? 'o' : 'n') + (isOld ? line.oldNo : line.newNo), [isOld ? 'oldLine' : 'newLine']: isOld ? line.oldNo : line.newNo }
                 : { key: 'lost', oldLine: null, newLine: null });

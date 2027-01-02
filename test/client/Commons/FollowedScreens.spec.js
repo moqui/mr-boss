@@ -700,6 +700,12 @@ feature("A merge request's changes are read again, and the comment and the reply
             const again = [typed("#boss-mr-comment"), lost(), await comment()]
             await push("a", "one", "b", "one", "c")
             const twice = [typed("#boss-mr-comment"), lost(), await comment()]
+            // of two blocks alike, the one with the comment goes: the other is not its line
+            await push("ret", "}", "", "x", "ret", "}", "")
+            screenVm.startComment(screenVm.changes.fileList[0], lines()[5])
+            await settle()
+            await push("ret", "}", "", "x")
+            const alike = [typed("#boss-mr-comment"), lost(), await comment()]
             window.down = true
             await apply(["changes"])
             const kept = [screenVm.notFound, !!screenVm.changes, typed("#boss-mr-comment"), problems]
@@ -710,7 +716,7 @@ feature("A merge request's changes are read again, and the comment and the reply
             changes().fileList = []
             await apply(["changes"])
             const replyLost = [typed('[name="replyBody"]'), !!document.querySelector("[data-reply-lost]")]
-            return {asked, reply, there, moved, gone, again, twice, kept, replyLost}
+            return {asked, reply, there, moved, gone, again, twice, alike, kept, replyLost}
         })
         page.close()
         return {follow, out}
@@ -720,6 +726,6 @@ feature("A merge request's changes are read again, and the comment and the reply
         follow.there == true
         out == {asked: ["changes"], reply: "Half a reply", there: ["Half a comm", false],
             moved: ["Half a comm", false, [["Half a comm", 3, "two"]]], gone: ["Half a comm", true, []], again: ["Half a comm", false, [["Half a comm", 2, "one"]]],
-            twice: ["Half a comm", true, []], kept: [false, true, "Half a comm", 1], replyLost: ["Half a reply", true]}
+            twice: ["Half a comm", true, []], alike: ["Half a comm", true, []], kept: [false, true, "Half a comm", 1], replyLost: ["Half a reply", true]}
     }
 })
