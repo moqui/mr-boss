@@ -327,10 +327,10 @@ along with this software (see the LICENSE.md file). If not, see
                 if (scope === 'all') ids = ids.concat(home.bookId() ? sharedByHome() : [], mine())
             } else if (scope === 'all' || scope === 'directory') {
                 // the directory is the parties with a role (customer, supplier, employee, contact, account, ...); a personal contact has none
-                const found = findParties(scope === 'directory' ? {personalContacts: 'exclude', hasRole: true} : {hasRole: true})
                 // at work nobody who is here by a household alone
-                ids = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').reached(found.ids)
-                total = found.count - (found.ids.length - ids.length)
+                const found = findParties(Object.assign({hasRole: true, withoutHousehold: true}, scope === 'directory' ? {personalContacts: 'exclude'} : {}))
+                ids = found.ids
+                total = found.count
             } else if (scope === 'mine') {
                 ids = mine()
             } else if (scope === 'recent') {
