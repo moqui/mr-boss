@@ -25,6 +25,17 @@ const shows = (page, selector, text) =>
         ([selector, text]) => Array.from(document.querySelectorAll(selector)).some(el => (el.value || el.innerText || "").includes(text)),
         {arg: [selector, text]}
     )
+// who else is here: the chip opens the window that says it
+const sees = (page, text) =>
+    page.waitFor(
+        text => {
+            const people = Array.from(document.querySelectorAll(".m-watch-person"))
+            const chip = document.querySelector("[data-watch=people]")
+            if (!people.length && chip) chip.click()
+            return people.some(el => el.innerText.includes(text))
+        },
+        {arg: text}
+    )
 const press = (page, selector) => {
     page.waitFor(selector => !!document.querySelector(selector), {arg: selector})
     page.evaluate(selector => {
@@ -63,12 +74,12 @@ feature("two people at an opportunity see each other, and one applies what the o
     expect() {
         john.goto(OPPORTUNITY).status == 200
         sales.goto(OPPORTUNITY).status == 200
-        shows(john, ".m-watch-person", "Sales Administrator")
-        shows(sales, ".m-watch-person", "John Doe")
+        sees(john, "Sales Administrator")
+        sees(sales, "John Doe")
         const name = "Fabrikam line " + Date.now()
         button(sales, "Edit") == true
         sales.fill("input[name=opportunityName]", name)
-        shows(john, ".m-watch-person", "editing")
+        sees(john, "editing")
         sales.locator("[role=dialog]").getByRole("button", {name: "Save", exact: true}).click()
         shows(john, ".m-watch-notice", "Sales Administrator changed what this page shows")
         john.text().includes(name) == false
@@ -113,7 +124,7 @@ feature("a Knowledge page goes live for who reads it, both write, and one versio
         const text = ".m-coedit .ProseMirror[contenteditable=true]"
         john.goto(KNOWLEDGE).status == 200
         sales.goto(KNOWLEDGE).status == 200
-        shows(john, ".m-watch-person", "Sales Administrator")
+        sees(john, "Sales Administrator")
         const stamp = String(Date.now())
         button(sales, "Edit") == true
         sales.waitFor(text => !!document.querySelector(text), {arg: text})
